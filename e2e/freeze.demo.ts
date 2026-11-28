@@ -46,8 +46,16 @@ async function open(page: Page, look: (typeof LOOKS)[number], query = "", size: 
       return s.ride.riding && !s.ride.gliding && s.tiles.loading === 0 && s.bodies.pending === 0 && s.assets.entries === s.assets.refs;
     }), { timeout: 30_000, message: "the ride's pictures have arrived and the ones it no longer needs are let go" }).toBe(true);
   } else {
-    // 800 ms for the pictures to arrive, and the second in which a reader who asked for reduced motion has the draws they ask for gathered (MODULES-1195)
-    await page.waitForTimeout(800 + 1000);
+    const turning = await page.locator("kazoku-view-controls").evaluate((el) => (el as HTMLElement & { state: { turning: boolean } }).state.turning);
+    if (turning) {
+      // The base pictures are already live. Wait for pending overlays without changing the turn.
+      await expect.poll(async () => page.locator(ELEMENT[look]).evaluate((el) => {
+        const stats = Reflect.get(el, "stats") as { tiles: { loading: number }; bodies?: { pending: number } };
+        return stats.tiles.loading === 0 && (stats.bodies?.pending ?? 0) === 0;
+      }), { timeout: 30_000, message: "the opening pictures have arrived" }).toBe(true);
+    } else {
+      await untilStill(page);
+    }
   }
 }
 
