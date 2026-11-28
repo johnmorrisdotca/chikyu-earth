@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The satellite and tile checks wait for the work they start** (MODULES-806). The measured wall-clock satellite cases drain the software GPU before they end. The tile freeze check waits for the finer tiles to draw, the coarser tiles to retire and the original texture tiers to return.
+
 ## 0.73.0 - 2026-11-28
 
 - **The fly-to drag check presses the part of the view that is on the screen** (MODULES-1582). At the test's small window the view sits partly below the fold, and the check pressed its middle, which was off the screen, so the drag never reached the view and the move arrived instead of stopping.

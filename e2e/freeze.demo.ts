@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { DOWNGRADE_AFTER_MS } from "../src/realistic/textures.ts";
 import { SEA_RADIUS } from "../src/sea-names/geometry.ts";
 import { MOON_KEEP_MS } from "../src/space/scene.ts";
-import { untilStill } from "./gl.ts";
+import { drawsAtRest, untilStill } from "./gl.ts";
 import { routeElements } from "./recorded.ts";
 import { routeTiles } from "./tiles-fixture.ts";
 
@@ -329,13 +329,22 @@ test("changing the look over and over gives back what it took: GPU objects stay 
 });
 
 test("the map tiles: zooming in and out over and over gives back what it took, holds few tiles, and draws nothing at rest", async ({ page }) => {
-  // six rounds, each waiting the tile set's 4 s for the coarser tiles to go before it counts rest: 10 to 15 s a round on a busy machine
+  // Six rounds wait for the coarser tiles to retire before measuring rest.
   test.setTimeout(150_000);
   const log = await routeTiles(page);
   await open(page, "realistic");
   const earth = page.locator("chikyu-earth-realistic");
   const tiles = () => earth.evaluate((el) => (Reflect.get(el, "stats") as { tiles: { ready: boolean; level: number | null; held: number; shown: number; loading: number; requested: number } }).tiles);
+  const wideState = () => earth.evaluate((el) => {
+    const { tiles, tiers, assets } = Reflect.get(el, "stats") as {
+      tiles: { held: number };
+      tiers: Record<string, number>;
+      assets: { entries: number; refs: number };
+    };
+    return { held: tiles.held, tiers, cacheSettled: assets.entries === assets.refs };
+  });
   await expect.poll(async () => (await tiles()).ready).toBe(true);
+  const homeTiers = (await wideState()).tiers;
   const radiusFor = async (radius: number) => {
     const box = (await earth.boundingBox())!;
     return radius / (Math.min(box.width, box.height) / 2 / 1.08 - 1);
@@ -355,22 +364,24 @@ test("the map tiles: zooming in and out over and over gives back what it took, h
       most = Math.max(most, now.held);
       return now;
     };
-    await expect.poll(async () => (await watched()).level, { timeout: 30_000 }).toBe(4);
-    await expect.poll(async () => (await watched()).loading, { timeout: 30_000 }).toBe(0);
-    await page.waitForTimeout(600);
+    await expect.poll(async () => {
+      const current = await watched();
+      return current.level === 4 && current.loading === 0 && current.shown > 2;
+    }, { timeout: 30_000, message: "the finer tiles are drawn" }).toBe(true);
     peaks.push(gpuObjects(await readCounts(page)));
-    heldMost = Math.max(heldMost, (await tiles()).held);
     // the tiles of the level before are let go TILE_KEEP_MS after the zoom, and the sphere is drawn once more when one of them was on it: that frame is the zoom's last, not one at rest, and
     // when the finer tiles take 2 to 3.5 s to come it fell inside the count. Wait for the page to let them go (its held count drops) and for that frame, then count.
     await expect.poll(async () => (await watched()).held, { timeout: 30_000 }).toBeLessThan(most);
+    heldMost = Math.max(heldMost, most);
     await untilStill(page);
     // at rest with the tiles on the sphere nothing is drawn
     const rest = await bounded(page, 1500);
     expect(rest.draws, "no GL draws at rest with the tiles loaded").toBe(0);
     expect(rest.frames).toBe(0);
     await view(1);
-    await expect.poll(async () => (await tiles()).held, { timeout: 20_000 }).toBe(0);
-    await page.waitForTimeout(2000);
+    // The shared cache can still hold the textures for a short time after a tier has let them go.
+    await expect.poll(wideState, { timeout: 20_000, message: "the wide view has released its tiles and larger textures" }).toEqual({ held: 0, tiers: homeTiers, cacheSettled: true });
+    await drawsAtRest(page, ELEMENT.realistic);
     const counted = await readCounts(page);
     settled.push(gpuObjects(counted));
     expect(counted.contexts, "one WebGL context").toBe(1);

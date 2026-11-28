@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { eciToGeodetic, gstime, json2satrec, sgp4 } from "satellite.js";
 import { readFileSync } from "node:fs";
-import { alive, counts, ownClock, settle, steppingOnly, untilArrived } from "./gl.ts";
+import { alive, counts, ownClock, payForDrawing, settle, steppingOnly, untilArrived } from "./gl.ts";
 import { routeElements } from "./recorded.ts";
 import { SPACE, T, addMany, drawnSince, measure, open, removeGroups, setSpeed, statsOf } from "./satellites-common.ts";
 
@@ -148,6 +148,7 @@ test.describe("on a phone with the CPU slowed to a quarter", () => {
     await goRealTime(page, "&earth-size=0.9&ride=iss");
     const riding = await cost(page, 8000);
     console.log(`16,000 + 2,252 satellites at real time riding the ISS on a phone, CPU 4x slower: ${fmt(riding)} ${JSON.stringify(await paceOf(page))}`);
+    await payForDrawing(page);
     expect(riding.frames, "riding").toBeGreaterThan(2);
     expect(riding.frames, "riding").toBeLessThanOrEqual(15 + 1);
     expect(riding.perFrameMs, "JavaScript a frame").toBeLessThan(1000 / 15);

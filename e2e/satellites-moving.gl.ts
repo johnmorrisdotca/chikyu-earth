@@ -1,6 +1,6 @@
 // Satellites in the space view, moving: the same performance budget as everything else, at 6,000 of them at 60 times real time and faster, and the streaks. The rest is in satellites.gl.ts.
 import { expect, test } from "@playwright/test";
-import { drainGpu, freezeClock, ownClock, settle, steppingOnly } from "./gl.ts";
+import { drainGpu, freezeClock, ownClock, payForDrawing, settle, steppingOnly } from "./gl.ts";
 import { routeElements } from "./recorded.ts";
 import { SPACE, T, addMany, measure, open, setSpeed, statsOf } from "./satellites-common.ts";
 
@@ -62,6 +62,7 @@ test.describe("moving", () => {
     expect(held.tooFast).toBe(false);
     expect(held.segments, "a held clock draws dots, not streaks").toBe(0);
     expect(held.placed).toBeGreaterThan(2000);
+    await payForDrawing(page);
   });
 
   test("at an hour a second the longest streak on the screen is the cap, as at 10 minutes a second, and off lets it run long", async ({ page }) => {
@@ -95,6 +96,7 @@ test.describe("moving", () => {
     const whole = await longest(3600);
     console.log(`satellite-streak-max off, an hour a second: ${whole.toFixed(1)} px`);
     expect(whole, "no cap: the whole stretch of a frame, about a seventh of the Earth's radius for a low satellite at an hour a second").toBeGreaterThan((await statsOf(page)).satellites.earthPx * 0.1);
+    await payForDrawing(page);
   });
 
   // Looked at as a reader who asked for reduced motion is: the Earth's size changes at once, with no glide, so the two pictures of each pair show the same frame of the view
