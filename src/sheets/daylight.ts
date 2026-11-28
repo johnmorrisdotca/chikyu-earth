@@ -1,4 +1,4 @@
-// How long the day is, and how high the Sun stands at noon, from a latitude and the Sun's declination. The Sun is a point and the air is ignored, so an equinox is twelve hours except at a pole. Pure.
+// Daylight and solar altitude from a latitude and the Sun's declination. The Sun is a point and the air is ignored, so an equinox is twelve hours except at a pole.
 const RAD = Math.PI / 180;
 
 function degrees(name: string, value: number): number {
@@ -43,8 +43,14 @@ export function dayLengthHours(latitude: number, declination: number): number {
  * ```
  */
 export function noonAltitude(latitude: number, declination: number): number {
+  return altitudeAtSolarHour(latitude, declination, 12);
+}
+
+/** Altitude in degrees during an ideal day. Solar hour 12 is when the Sun crosses the local meridian. */
+export function altitudeAtSolarHour(latitude: number, declination: number, solarHour: number): number {
   const lat = degrees("latitude", latitude);
   const dec = degrees("declination", declination);
-  const s = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec);
+  const angle = (solarHour - 12) * 15 * RAD;
+  const s = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(angle);
   return Math.asin(Math.min(1, Math.max(-1, s))) / RAD;
 }

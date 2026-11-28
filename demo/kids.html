@@ -32,6 +32,20 @@
         </div>
         <p class="fam-fine" id="info" role="status"></p>
         <p class="fam-fine"><span data-say="kd_pdfs">Ready-made PDFs:</span> <a id="pdfs" href="pdf/" data-say="kd_pdflink">PDF list</a></p>
+        <section class="fam-panel season-path" id="season-path" aria-labelledby="sun-path-title" hidden>
+          <h2 id="sun-path-title" data-say="kd_sunPath">The Sun’s path through the seasons</h2>
+          <p id="sun-path-place" role="status"></p>
+          <div id="sun-path-data" class="sun-path-layout">
+            <figure class="sun-path-plot">
+              <div id="sun-path-picture"></div>
+              <figcaption class="fam-fine" data-say="kd_solarTime">Local solar time, with the Sun at its highest at noon. The shaded area is below the horizon.</figcaption>
+            </figure>
+            <table class="sun-path-table">
+              <thead><tr><th scope="col" data-say="kd_seasons">The seasons</th><th scope="col" data-say="kd_sunDaylight">Daylight</th><th scope="col" data-say="kd_sunNoon">Noon height</th></tr></thead>
+              <tbody id="sun-path-values"></tbody>
+            </table>
+          </div>
+        </section>
         <div id="paper" class="kids-paper" role="group" data-say-label="kd_preview"><div id="paper-inner"></div></div>
       </section>
       <!--frame:credits-->

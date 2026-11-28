@@ -59,6 +59,27 @@ kazoku-view-controls, kazoku-speed-buttons, #replay { --kazoku-ink: var(--ink); 
 .kids-picks .fam-seg button, .kids-picks .fam-button, .kids-picks .fam-field { min-height: 48px; min-width: 48px; font-family: inherit; }
 .kids-picks .field { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .85rem; }
 .kids-flag { height: 48px; border: 1px solid var(--rule); border-radius: 4px; }
+.season-path { padding: 13px 16px; }
+.season-path h2 { margin: 0; font-size: 1.13rem; }
+#sun-path-place { margin: 5px 0 8px; }
+.sun-path-layout:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px 20px; align-items: center; }
+.sun-path-plot { margin: 0; min-width: 0; }
+.sun-path-plot svg { display: block; width: 100%; max-height: 260px; }
+.sun-night { fill: var(--rule); opacity: .32; }
+.sun-grid path { fill: none; stroke: var(--rule); stroke-width: 1; }
+.sun-grid .sun-horizon { stroke: var(--muted); }
+.sun-grid text { fill: var(--ink); font: 13px system-ui, sans-serif; }
+.sun-curves path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.sun-june { stroke: #bd4929; }
+.sun-equinox { stroke: var(--ink); stroke-dasharray: 6 4; }
+.sun-december { stroke: #2780bc; stroke-dasharray: 1 4; }
+.sun-path-table { border-collapse: collapse; text-align: left; font-size: .875rem; }
+.sun-path-table :is(th, td) { padding: 6px 4px; border-bottom: 1px solid var(--rule); }
+.sun-path-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sun-path-table svg { display: inline-block; width: 20px; height: 8px; margin-right: 5px; vertical-align: middle; stroke-width: 2; }
+@media (max-width: 640px) {
+  .sun-path-layout:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
 .kids-paper { position: relative; width: 100%; overflow: hidden; border-radius: 6px; background: #1a2233; }
 #paper-inner { transform-origin: 0 0; width: max-content; }
 #paper-inner .kazoku-sheet { display: flex; flex-direction: column; gap: 6mm; }

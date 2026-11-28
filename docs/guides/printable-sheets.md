@@ -13,6 +13,8 @@ description: The globe and a world map to colour, a "my country" sheet, day and 
 - **Day and night** (`dayNightSvg`): the Earth with the Sun's light coming from the right, the lit half white and the dark half hatched, for the date and time you give. The place where the Sun is straight overhead is the package's own (`subsolarPoint`, the same one the realistic Earth lights itself by), and the line between day and night is the great circle 90 degrees from it (`terminator`).
 - **The seasons** (`seasonsSvg`): the Earth at four points round the Sun (the March and September equinoxes, the June and December solstices), the axis tilted by 23.4 degrees and leaning the same way at all four, so in June the north leans toward the Sun and in December away from it. The dark half of each Earth is hatched. One fact gives the noon Sun's height and the length of the longest day at 45 degrees north. `dayLengthHours` and `noonAltitude` answer the same for any latitude.
 
+Choose a country in the [seasons demo](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=seasons) to compare the Sun at its capital. The curves show its height over a day at the June and December solstices and at the March and September equinoxes. Noon is local solar noon. The model treats the Sun as a point and ignores the atmosphere. The table gives daylight hours and noon height. Compare a capital north of the equator with one to the south to see which solstice has the longer day.
+
 ```js
 import { countrySheetSvg, dayNightSvg, globeSheetSvg, seasonsSvg, terminator, worldMapSvg } from "@johnmorrisdotca/chikyu-earth/sheets";
 

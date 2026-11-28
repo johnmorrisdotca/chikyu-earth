@@ -12,7 +12,7 @@ import { globeSheetSvg, worldMapSvg } from "../src/sheets/earth.ts";
 import { hatchPath } from "../src/sheets/hatch.ts";
 import { continentLines, countryCodes, countryShape, landShares } from "../src/sheets/land.ts";
 import { thickPath } from "../src/sheets/outline.ts";
-import { dayLengthHours, noonAltitude } from "../src/sheets/daylight.ts";
+import { altitudeAtSolarHour, dayLengthHours, noonAltitude } from "../src/sheets/daylight.ts";
 import { dayNightSvg, dayNightView, seasonsSvg, terminator } from "../src/sheets/sun.ts";
 import { GLOBE_VIEWS, PLACES, TILT_DEGREES, VIEW_LABELS, countryFacts, dayNightFacts, earthFacts, seasonsFacts } from "../src/sheets/text.ts";
 
@@ -290,6 +290,15 @@ test("the length of the day and the noon Sun come from the latitude and the Sun'
   assert.match(seasonsFacts("ja")[2]!, /しゅんぶん/);
   const ja = seasonsSvg({ widthMm: 184.6, heightMm: 182, lang: "ja" });
   assert.ok(ja.includes("げし") && ja.includes("しゅんぶん") && ja.includes("しゅうぶん") && ja.includes("とうじ"));
+});
+
+test("the Sun path crosses the horizon at the ends of its daylight interval", () => {
+  const halfDay = dayLengthHours(45, TILT_DEGREES) / 2;
+  assert.ok(Math.abs(altitudeAtSolarHour(45, TILT_DEGREES, 12 - halfDay)) < 1e-9);
+  assert.ok(Math.abs(altitudeAtSolarHour(45, TILT_DEGREES, 12 + halfDay)) < 1e-9);
+  assert.equal(altitudeAtSolarHour(45, TILT_DEGREES, 12), noonAltitude(45, TILT_DEGREES));
+  assert.ok(altitudeAtSolarHour(45, TILT_DEGREES, 0) < 0);
+  assert.ok(Math.abs(altitudeAtSolarHour(90, -TILT_DEGREES, 8) + TILT_DEGREES) < 1e-9);
 });
 
 test("wrap breaks the words and the Japanese to fit", () => {

@@ -5,7 +5,8 @@ import { buildSheet, printCss, printSheet, wordsFor, type Layout, type PageName 
 import { country, countryName } from "@johnmorrisdotca/kuni";
 import { facts } from "@johnmorrisdotca/kuni/facts";
 import { COUNTRIES } from "../src/countries.ts";
-import { GLOBE_VIEWS, SAY, TITLES, countrySheetSvg, dayNightSvg, globeSheetSvg, seasonsSvg, worldMapSvg, type GlobeView } from "../src/sheets/index.ts";
+import { GLOBE_VIEWS, SAY, TITLES, countrySheetSvg, dayLengthHours, dayNightSvg, globeSheetSvg, noonAltitude, seasonsSvg, worldMapSvg, type GlobeView } from "../src/sheets/index.ts";
+import { SEASON_CURVES, sunPathSvg } from "./season-path.ts";
 import { WORDS } from "./words.js";
 
 type Lang = "en" | "ja";
@@ -123,6 +124,35 @@ function capitalOf(code: string): { name: string; ja?: string; lon: number; lat:
 
 const nameOfCountry = (code: string): string => (lang() === "ja" ? (countryName(code as never, "ja") ?? code) : (countryName(code as never, "en") ?? code));
 
+function renderSunPath(): void {
+  const active = state.kind === "seasons";
+  $("#season-path").hidden = !active;
+  if (!active) return;
+
+  const place = capitalOf(state.country);
+  $("#sun-path-data").hidden = place === undefined;
+  if (!place) {
+    $("#sun-path-place").textContent = say("kd_sunNoPlace");
+    return;
+  }
+  const name = lang() === "ja" ? place.ja ?? place.name : place.name;
+  const latitude = Math.abs(place.lat).toFixed(1);
+  const bearing = say(place.lat < 0 ? "kd_sunSouth" : "kd_sunNorth", { latitude });
+  $("#sun-path-place").textContent = say("kd_sunPlace", { place: name, bearing });
+  $("#sun-path-picture").innerHTML = sunPathSvg(place.lat, say("kd_sunHorizon"));
+  $("#sun-path-values").replaceChildren(...SEASON_CURVES.map(({ id, label, declination }) => {
+    const row = document.createElement("tr");
+    const title = document.createElement("th");
+    title.scope = "row";
+    title.innerHTML = `<svg viewBox="0 0 20 8" aria-hidden="true" focusable="false"><line class="sun-${id}" x1="0" y1="4" x2="20" y2="4" /></svg>`;
+    title.append(say(label));
+    row.append(title);
+    row.insertCell().textContent = say("kd_sunHours", { hours: dayLengthHours(place.lat, declination).toFixed(1) });
+    row.insertCell().textContent = `${Math.round(noonAltitude(place.lat, declination))}°`;
+    return row;
+  }));
+}
+
 // ----- the sheet ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 let sheet: HTMLElement | undefined;
 
@@ -196,7 +226,7 @@ function render(): void {
   const mine = (token += 1);
   for (const refresh of rows) refresh();
   $("#row-view").hidden = state.kind !== "globe";
-  $("#row-country").hidden = state.kind !== "country";
+  $("#row-country").hidden = state.kind !== "country" && state.kind !== "seasons";
   $("#row-when").hidden = state.kind !== "daynight";
   $("#print").textContent = wordsFor(lang()).button;
   $<HTMLAnchorElement>("#pdfs").setAttribute("href", lang() === "ja" ? "pdf/ja.html" : "pdf/");
@@ -205,6 +235,7 @@ function render(): void {
   $<HTMLInputElement>("#time").value = iso.slice(11, 16);
   countrySelect.value = state.country;
   void showFlag(mine);
+  renderSunPath();
   let style = document.getElementById("kids-style");
   if (style === null) {
     style = document.createElement("style");
@@ -226,6 +257,7 @@ async function showFlag(mine: number): Promise<void> {
   toggle.setAttribute("aria-pressed", String(flagShown));
   const load = FLAGS[state.country];
   toggle.disabled = load === undefined;
+  toggle.hidden = state.kind !== "country";
   $("#flag-note").textContent = state.kind !== "country" ? "" : load === undefined ? say("kd_noFlag") : say("kd_flagNote");
   if (!flagShown || load === undefined || state.kind !== "country") {
     image.hidden = true;

@@ -55,6 +55,30 @@ test("the page has the five sheets as a row of buttons; a sheet has the brand, t
   expect(errors).toEqual([]);
 });
 
+test("the seasons compare the Sun path at a chosen capital in both hemispheres", async ({ page }) => {
+  const errors = await open(page, "kind=seasons&c=JP&lang=en");
+  const panel = page.locator("#season-path");
+  const daylight = async (season: string): Promise<number> =>
+    Number.parseFloat(await panel.getByRole("row", { name: season }).getByRole("cell").first().innerText());
+  await expect(panel.getByRole("heading")).toHaveText("The Sun’s path through the seasons");
+  await expect(panel.getByRole("status")).toContainText(/Tokyo.*° N/);
+  await expect(panel.locator(".sun-curves path")).toHaveCount(3);
+  expect(await daylight("June solstice")).toBeGreaterThan(await daylight("December solstice"));
+  await expect(page.locator("#flag-toggle")).toBeHidden();
+  await page.locator("#country").selectOption("AU");
+  await expect(panel.getByRole("status")).toContainText(/Canberra.*° S/);
+  await expect(page).toHaveURL(/c=AU/);
+  expect(await daylight("December solstice")).toBeGreaterThan(await daylight("June solstice"));
+  await page.goto(`${PAGE}?kind=seasons&c=AU&lang=ja`);
+  await expect(panel.getByRole("heading")).toHaveText("季節ごとの太陽の通り道");
+  await expect(panel.getByRole("status")).toContainText("南緯");
+  await expect(panel.getByRole("columnheader", { name: "昼の長さ" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+  await page.locator("#kinds [data-value=globe]").click();
+  await expect(panel).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("my country: a country, its capital as a star, the box to draw the flag; the flag to check against is beside the buttons, never on the sheet", async ({ page }) => {
   await open(page, "kind=country&c=JP");
   const sheet = page.locator("#paper-inner .kazoku-sheet");

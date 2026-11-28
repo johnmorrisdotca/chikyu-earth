@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The seasons page compares the Sun’s daily path at each capital** (MODULES-678). Choose a country to see the two solstices and the equinoxes on one local-solar-time chart, with daylight hours and noon height in English or Japanese.
+
 - **The satellite and tile checks wait for the work they start** (MODULES-806). The measured wall-clock satellite cases drain the software GPU before they end. The tile freeze check waits for the finer tiles to draw, the coarser tiles to retire and the original texture tiers to return.
 
 ## 0.73.0 - 2026-11-28

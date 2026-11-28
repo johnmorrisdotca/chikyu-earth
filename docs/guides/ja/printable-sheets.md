@@ -13,6 +13,8 @@ description: 色をぬる地球と世界地図、「わたしの国」のシー�
 - **昼と夜** (`dayNightSvg`): 右から太陽の光が来る地球です。光が当たる半分は白、暗い半分は斜めの線で塗ります。日にちと時間は自分で決められます。太陽が真上に来る場所はパッケージ自身のもの (リアルな地球が光を決めるのと同じ `subsolarPoint`) で、昼と夜の境の線は、そこから90度はなれた大円 (`terminator`) です。
 - **季節** (`seasonsSvg`): 太陽のまわりの4か所 (3月の春分と9月の秋分、6月の夏至と12月の冬至) の地球です。軸は23.4度かたむいて、4か所とも同じ向きです。だから6月は北が太陽のほうに、12月は太陽と反対にかたむきます。それぞれの地球の暗い半分は斜めの線です。事実の一つは、北緯45度の正午の太陽の高さと、そこでのいちばん長い昼の長さです。`dayLengthHours` は昼の長さを、`noonAltitude` は正午の太陽の高さを、どの緯度でも返します。
 
+[季節のデモ](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=seasons&lang=ja)で国を選ぶと、その首都での太陽の通り道を比べられます。6月と12月の至点、3月と9月の分点について、太陽の高さが一日の中でどう変わるかを線で示します。太陽がいちばん高くなる時刻を正午とし、太陽の大きさや大気の影響は省いています。表には昼の長さと正午の高さが出ます。赤道の北と南の首都を選び、どちらの月に昼が長くなるかを比べてみましょう。
+
 ```js
 import { countrySheetSvg, dayNightSvg, globeSheetSvg, seasonsSvg, terminator, worldMapSvg } from "@johnmorrisdotca/chikyu-earth/sheets";
 
