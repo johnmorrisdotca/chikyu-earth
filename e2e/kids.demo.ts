@@ -79,6 +79,23 @@ test("the seasons compare the Sun path at a chosen capital in both hemispheres",
   expect(errors).toEqual([]);
 });
 
+test("the Horizon label stays outside the seasonal curves", async ({ page }) => {
+  for (const [country, language, name, label] of [
+    ["JP", "en", /Tokyo.*° N/, "Horizon"],
+    ["AU", "ja", /キャンベラ.*南緯/, "地平線"],
+    ["IS", "en", /Reykjav[ií]k.*° N/, "Horizon"],
+  ] as const) {
+    await page.goto(`${PAGE}?kind=seasons&c=${country}&lang=${language}`);
+    const panel = page.locator("#season-path");
+    await expect(panel.getByRole("status")).toContainText(name);
+    const horizon = panel.locator("svg .sun-horizon-label");
+    await expect(horizon).toHaveText(label);
+    const caption = (await horizon.boundingBox())!;
+    const plot = (await panel.locator("svg .sun-night").boundingBox())!;
+    expect(caption.x + caption.width).toBeLessThan(plot.x);
+  }
+});
+
 test("my country: a country, its capital as a star, the box to draw the flag; the flag to check against is beside the buttons, never on the sheet", async ({ page }) => {
   await open(page, "kind=country&c=JP");
   const sheet = page.locator("#paper-inner .kazoku-sheet");

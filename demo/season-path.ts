@@ -8,7 +8,7 @@ export const SEASON_CURVES = [
 ] as const;
 
 export function sunPathSvg(latitude: number, horizon: string): string {
-  const left = 46;
+  const left = 62;
   const right = 423;
   const top = 13;
   const bottom = 177;
@@ -18,7 +18,8 @@ export function sunPathSvg(latitude: number, horizon: string): string {
     const gy = y(altitude);
     const label = altitude < 0 ? `−${-altitude}` : String(altitude);
     const axis = altitude === 0 ? ' class="sun-horizon"' : "";
-    return `<path${axis} d="M${left} ${gy}H${right}" /><text x="${left - 6}" y="${gy + 4}" text-anchor="end">${label}°</text>`;
+    const caption = altitude === 0 ? `<text class="sun-horizon-label" x="${left - 6}" y="${gy - 10}" text-anchor="end">${horizon}</text>` : "";
+    return `<path${axis} d="M${left} ${gy}H${right}" />${caption}<text x="${left - 6}" y="${gy + 4}" text-anchor="end">${label}°</text>`;
   }).join("");
   const timeLines = [0, 6, 12, 18, 24].map((hour) =>
     `<path d="M${x(hour)} ${top}V${bottom}" /><text x="${x(hour)}" y="${bottom + 22}" text-anchor="middle">${hour}:00</text>`,
@@ -31,5 +32,5 @@ export function sunPathSvg(latitude: number, horizon: string): string {
     return `<path class="sun-${id}" d="M${points.join("L")}" />`;
   }).join("");
   return `<svg viewBox="0 0 450 208" aria-hidden="true" focusable="false"><rect class="sun-night" x="${left}" y="${y(0)}" width="${right - left}" height="${bottom - y(0)}" />
-    <g class="sun-grid">${heightLines}${timeLines}<text x="${right - 6}" y="${y(0) + 15}" text-anchor="end">${horizon}</text></g><g class="sun-curves">${paths}</g></svg>`;
+    <g class="sun-grid">${heightLines}${timeLines}</g><g class="sun-curves">${paths}</g></svg>`;
 }
