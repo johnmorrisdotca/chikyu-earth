@@ -1,4 +1,4 @@
-// The date the page shows is the page's own local time (MODULES-955). CI runs in UTC, so a box that showed UTC would pass there and fail on a Mac. The check is made inside the page: the runner's time-zone data can disagree with the browser's (in November 2026 Node put America/Vancouver an hour away from Chromium).
+// The demo date boxes and fullscreen clock show the page's own local time (MODULES-955). The checks use the browser's time-zone data, which can differ from the runner's.
 import { expect, test, type Page } from "@playwright/test";
 
 const START = "2026-11-02T18:00:00Z";
@@ -26,11 +26,25 @@ async function boxesMatchThePage(page: Page, zone: string): Promise<void> {
   for (const input of read.inputs) expect(input.value, `${input.id} is the page's local time`).toBe(read.local);
 }
 
+async function fullscreenMatchesThePage(page: Page, zone: string): Promise<void> {
+  await page.goto(`/chikyu-earth/fullscreen.html?look=space&speed=0&time=${START}&lang=en`);
+  const local = await page.evaluate((iso) => {
+    const date = new Date(iso);
+    const words = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short" });
+    return { label: words.format(date), instant: date.toISOString(), zone: words.resolvedOptions().timeZone };
+  }, START);
+  expect(local.zone).toBe(zone);
+  const clock = page.locator("time#when");
+  await expect(clock).toHaveAttribute("datetime", local.instant);
+  await expect(clock).toHaveText(local.label);
+}
+
 test.describe("America/Vancouver", () => {
   test.use({ timezoneId: "America/Vancouver" });
 
   test("the shown time matches the page's own date", async ({ page }) => {
     await boxesMatchThePage(page, "America/Vancouver");
+    await fullscreenMatchesThePage(page, "America/Vancouver");
   });
 });
 
@@ -39,5 +53,6 @@ test.describe("Asia/Tokyo", () => {
 
   test("the shown time matches the page's own date", async ({ page }) => {
     await boxesMatchThePage(page, "Asia/Tokyo");
+    await fullscreenMatchesThePage(page, "Asia/Tokyo");
   });
 });
