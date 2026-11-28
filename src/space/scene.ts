@@ -1,5 +1,7 @@
 // The space view as a scene for kazoku-ui's shared renderer: the Earth (as in the realistic look), the Moon, the Sun and the planets in their real directions from
 // the Earth's centre, lit by the Sun so that the Moon's phase and the Earth's day side come out of the light, not out of a table. Draws only when asked.
+import type { AuroraForecast } from "../aurora/forecast.ts";
+import { createAuroraLayer } from "../aurora/layer.ts";
 import type * as THREE from "three";
 import type { AssetCache, BuildContext, Item3D, Scene3D } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { AIR_QUALITY, AIR_THICKNESS_DEFAULT, AIR_VERT, airFrag, airTop } from "../realistic/air.ts";
@@ -223,6 +225,7 @@ export interface Pose {
 }
 
 export interface SpaceModel {
+  aurora?: AuroraForecast | null;
   /** Moment shown, milliseconds since the epoch. */
   time: number;
   mode: ScaleMode;
@@ -735,6 +738,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
       });
 
       const earth = new three.Mesh(grid, earthMaterial);
+      const aurora = createAuroraLayer(three, earth, grid, sunLocal);
       // the finer map tiles, laid over the Earth's own picture where the camera is near enough to need them (they turn with the Earth: they are its children)
       const tiles: TileSet = createTileSet(
         three,
@@ -940,6 +944,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             const back = -(frame.spin + 90) * RAD;
             sunLocal.value.set(toSun[0] * Math.cos(back) + toSun[2] * Math.sin(back), toSun[1], -toSun[0] * Math.sin(back) + toSun[2] * Math.cos(back));
           }
+          aurora.sync(model.aurora ?? null);
           cloudShift.value = -(((model.time / 3_600_000) * model.cloudDrift) % 360) / 360;
           atmosphereMaterial.uniforms["thick"]!.value = model.airThickness;
           glow.scale.setScalar(airTop(model.airThickness));
@@ -1745,6 +1750,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             p.orbit.geometry.dispose();
             (p.orbit.material as THREE.Material).dispose();
           }
+          aurora.dispose();
           grid.dispose();
           solid.dispose();
           paint.dispose();

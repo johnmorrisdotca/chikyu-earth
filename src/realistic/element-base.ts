@@ -18,6 +18,8 @@ import { claimPress } from "../sky/claim.ts";
 import { bindPaths, emptyPathStats, pointerOf, readPathPriority, type PathControls, type PathStats } from "../space/path-controls.ts";
 import { styleTable, type PathHit, type PathRequest, type PathStyle } from "../space/paths.ts";
 import { bindSatelliteHover, hoverPathOn, hoverStyleOf, namesOnHover as namesHoverOn, type SatelliteHover } from "../space/satellite-hover.ts";
+import type { AuroraStatus } from "../aurora/forecast.ts";
+import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
 import { readMeteorStrength } from "../meteors/strength.ts";
 import { METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
 import type { Credit, DataSource } from "../data-door.ts";
@@ -211,9 +213,13 @@ export const readTime = (value: string | null): number | "now" => {
  * ```
  */
 export class ChikyuEarthRealistic extends HTMLElement {
-  static observedAttributes = ["cloud-drift", "cloud-fade", "center", "time", "speed", "clouds", "lights", "light", "live-seconds", "smooth-fps", "tiles", "tiles-finer", "tiles-finer-layer", "tiles-finer-date", "tiles-finer-timeout", "data", "camera", "immersive", "meteors", "meteors-label", "meteors-strength", ...BODY_LABEL_ATTRIBUTES, ...SKY_ATTRIBUTES, ...CITY_NAMES_ATTRIBUTES, ...BORDER_ATTRIBUTES, ...GRID_ATTRIBUTES, ...COUNTRY_NAMES_ATTRIBUTES, ...REGION_NAMES_ATTRIBUTES, ...SEA_NAMES_ATTRIBUTES, "air-thickness", "air-label", "lang", "places", "places-look", "place-groups", "place-layers", "here-city", "route", "satellite-tint", "satellite-streak-max", "hover-path", "names-on-hover", "selected-path", "path-light", "path-hit", "path-priority", "estimate-far"];
+  static observedAttributes = ["cloud-drift", "cloud-fade", "center", "time", "speed", "clouds", "lights", "light", "live-seconds", "smooth-fps", "tiles", "tiles-finer", "tiles-finer-layer", "tiles-finer-date", "tiles-finer-timeout", "data", "camera", "immersive", "meteors", "meteors-label", "meteors-strength", "aurora", ...BODY_LABEL_ATTRIBUTES, ...SKY_ATTRIBUTES, ...CITY_NAMES_ATTRIBUTES, ...BORDER_ATTRIBUTES, ...GRID_ATTRIBUTES, ...COUNTRY_NAMES_ATTRIBUTES, ...REGION_NAMES_ATTRIBUTES, ...SEA_NAMES_ATTRIBUTES, "air-thickness", "air-label", "lang", "places", "places-look", "place-groups", "place-layers", "here-city", "route", "satellite-tint", "satellite-streak-max", "hover-path", "names-on-hover", "selected-path", "path-light", "path-hit", "path-priority", "estimate-far"];
 
   #model: EarthModel = newModel();
+  #auroraHost = createAuroraHost(this, (forecast) => {
+    this.#model.aurora = forecast;
+    if (this.isConnected) this.#gate?.soon();
+  });
   #paint = createPaintState();
   #mode: number | "now" = "now";
   #view: View | undefined;
@@ -323,7 +329,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "The Earth from space, with its sunlit and dark sides");
 
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
-    root.innerHTML = `<div id="stage"></div><div id="places"></div><p id="place-live" role="status"></p><div id="overlay"></div><div id="notes"><p id="air-note" hidden></p><p id="meteor-note" hidden></p><p id="finer-credit" hidden></p></div>`;
+    root.innerHTML = `<div id="stage"></div><div id="places"></div><p id="place-live" role="status"></p><div id="overlay"></div><div id="notes"><p id="air-note" hidden></p><p id="meteor-note" hidden></p><p id="finer-credit" hidden></p><p id="aurora-note" role="status" hidden></p></div>`;
     adoptStyles(root, STYLE, this.nonce);
     this.#stage = root.getElementById("stage")!;
     this.#overlay = root.getElementById("overlay")!;
@@ -511,9 +517,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#pathControls.sync();
     this.#startTick();
     document.addEventListener("visibilitychange", this.#onVisible);
+    this.#auroraHost.connect(root.getElementById("aurora-note")!);
   }
 
   disconnectedCallback(): void {
+    this.#auroraHost.disconnect();
     this.#hover?.stop();
     this.#hover = undefined;
     this.#pathControls?.stop();
@@ -576,6 +584,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       this.#model.cloudFade = readCloudFade(value);
       this.#gate?.soon();
     }
+    else if (name === "aurora") this.#auroraHost.sync();
     else if (name === "meteors") this.meteors = this.#meteorsAsked();
     else if (name === "meteors-strength") {
       this.#model.meteors.strength = readMeteorStrength(value);
@@ -588,6 +597,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     else if (name === "meteors-label" || name === "lang") {
       this.#meteorNote();
       if (name === "lang") {
+        this.#auroraHost.sync();
         this.#applyBodyLabel();
         this.#sky?.refresh();
         this.#cities?.refresh();
@@ -647,6 +657,15 @@ export class ChikyuEarthRealistic extends HTMLElement {
       this.#gate?.soon();
     }
     if (name === "air-thickness" || name === "air-label" || name === "lang") setAirNote(this.#airNote, this, this.#model.airThickness);
+  }
+
+  /** Draw the NOAA SWPC aurora forecast (`aurora` attribute). Off until enabled. */
+  get aurora(): boolean {
+    return auroraEnabled(this);
+  }
+  set aurora(value: boolean) {
+    if (value) this.setAttribute("aurora", "");
+    else this.removeAttribute("aurora");
   }
 
   #meteorsAsked(): boolean {
@@ -1573,6 +1592,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
     contexts: number;
     canvas: { width: number; height: number; pixels: number };
     assets: { entries: number; refs: number };
+    /** State and UTC data of the NOAA aurora forecast. */
+    aurora: AuroraStatus;
     /** The meteors: whether they are on, the streaks alive now and started so far, the streaks a second being drawn, and the strongest active shower's code and rate. */
     meteors: { on: boolean; strength: number; alive: number; spawned: number; perSecond: number; shower: string | null; zhr: number };
     /** The name written on the Earth: whether `body-label` is set, its text, the label is made, and it is showing (it is hidden while the Earth is small). */
@@ -1617,6 +1638,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       contexts: stats?.contexts ?? 0,
       canvas: stats?.canvas ?? { width: 0, height: 0, pixels: 0 },
       assets: { entries: stats?.assets.entries ?? 0, refs: stats?.assets.refs ?? 0 },
+      aurora: this.#auroraHost.status,
       meteors: { on: this.#model.meteors.on, strength: this.#model.meteors.strength, ...this.#model.meteors.drawn },
       bodyLabel: { on: this.#model.bodyLabel.settings !== null, text: this.#model.bodyLabel.text, ...this.#model.bodyLabel.drawn },
       sky: this.#sky?.stats ?? { on: false, loaded: false, names: 0, figures: 0, picked: null, pick: null, hover: null, constellations: 0, culture: "iau", renders: 0, lang: "", stars: [] },

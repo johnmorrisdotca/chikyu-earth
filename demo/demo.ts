@@ -881,6 +881,7 @@ if (flat && controls && stage) {
       // the clock runs only while Play is on; a held space view draws nothing
       element.setAttribute("speed", clock.play ? String(clock.speed) : "0");
       if (address.get("meteors") === "on") element.setAttribute("meteors", "");
+      if (address.get("aurora") === "on") element.aurora = true;
       if (address.get("beam") === "on") element.setAttribute("beam", "selected");
       if (address.get("beam-cells")) element.setAttribute("beam-cells", address.get("beam-cells")!);
       if (address.get("star-names")) element.setAttribute("star-names", address.get("star-names")!);
@@ -974,6 +975,7 @@ if (flat && controls && stage) {
       if (clouds === "off") element.setAttribute("clouds", "off");
       if (lights === "off") element.setAttribute("lights", "off");
       if (address.get("meteors") === "on") element.setAttribute("meteors", "");
+      if (address.get("aurora") === "on") element.aurora = true;
       if (address.get("star-names")) element.setAttribute("star-names", address.get("star-names")!);
       if (address.get("constellation-lines")) element.setAttribute("constellation-lines", address.get("constellation-lines")!);
       for (const name of ["constellation-names", "constellation-culture"] as const) if (address.get(name) !== null) element.setAttribute(name, address.get(name)!);
@@ -1200,6 +1202,15 @@ if (flat && controls && stage) {
     if (real) real.meteors = on;
     if (space) space.meteors = on;
     address.set("meteors", on ? "on" : null);
+  });
+
+  const aurora = document.querySelector<HTMLButtonElement>("#aurora");
+  aurora?.addEventListener("click", () => {
+    const enabled = aurora.getAttribute("aria-pressed") !== "true";
+    aurora.setAttribute("aria-pressed", String(enabled));
+    if (real) real.aurora = enabled;
+    if (space) space.aurora = enabled;
+    address.set("aurora", enabled ? "on" : null);
   });
 
   // The beam from the chosen satellite to the ground (`beam=on` in the address, with `beam-cells`): the space view draws it for the satellite marked or ridden.
@@ -1532,6 +1543,7 @@ if (flat && controls && stage) {
   if (opened["clouds"] === "off") clouds?.setAttribute("aria-pressed", "false");
   if (opened["lights"] === "off") lights?.setAttribute("aria-pressed", "false");
   if (opened["meteors"] === "on") meteors?.setAttribute("aria-pressed", "true");
+  if (opened["aurora"] === "on") aurora?.setAttribute("aria-pressed", "true");
   if (opened["body-label"] !== undefined) markLabel(opened["body-label"]);
   if (opened["meteors-strength"] !== undefined) markStrength(readMeteorStrength(opened["meteors-strength"]));
   if (opened["air-thickness"] === "1") airTrue?.setAttribute("aria-pressed", "true");

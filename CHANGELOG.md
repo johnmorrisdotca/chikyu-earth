@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Aurora forecast on the 3D Earth** (MODULES-681). Turn on Aurora in Realistic or Space to see the NOAA SWPC forecast on Earth’s night side. The layer shows observation and forecast times and planetary Kp, and loads directly from NOAA when enabled.
+
 ## 0.74.0 - 2026-12-03
 
 - **Shuttle flights have a time slider** (MODULES-628). Seek from liftoff to landing with Kazoku UI’s shared scrubber. The globe stays held at the selected UTC instant, and the address reopens the flight at that time. The Hour and Minute scales provide finer control.
@@ -217,7 +219,6 @@
   - **Tests and docs.** Unit tests of the tilt range for every facing at 25 km and at 420 km (both ends of the range, nothing moving past them, something moving just inside), of `outsidePose`'s distance and of `rideGlideMs`; the ride guide in English and Japanese (the Japanese read by the Japanese reviewer) and `docs/ride-along.md`.
 
 ## 0.56.0 - 2026-11-17
-
 
 - **Real time is smooth: a frame each time the quickest thing has moved half a pixel** (MODULES-1448). At real time the globe and the satellites were drawn once a second, and zoomed in or riding along that stepped visibly. Now, at real time and up to 60 times it, `<chikyu-space>` and `<chikyu-earth-realistic>` draw each time the quickest thing in the picture has moved half a CSS pixel on the screen.
   - **What is measured.** The Earth's turn at the current zoom; a satellite dot, from the group's own quickest speed (the new `Satellites.fastest`, Earth radii a second, worked out from the two SGP4 places the group already holds, once for each pair, so about once a second and never at a frame) times the Earth's radius on the screen; and, in `<chikyu-space>`, the ridden craft and the camera in a ride. SGP4 still runs about once a second, with the places between interpolated.

@@ -1,6 +1,8 @@
 // The realistic Earth as a scene for kazoku-ui's shared renderer: a sphere with a day, a night and a water picture, a cloud
 // layer, and an atmosphere's glow, lit by the Sun where it really stands. It draws only when asked (`invalidate`), and holds only
 // the texture sizes the zoom needs. three.js is the page's own: this file takes it as an argument and never imports it.
+import type { AuroraForecast } from "../aurora/forecast.ts";
+import { createAuroraLayer } from "../aurora/layer.ts";
 import type * as THREE from "three";
 import type { AssetCache, BuildContext, Item3D, Scene3D } from "@johnmorrisdotca/kazoku-ui/renderer";
 import type { GeoPoint, GlobeView } from "../types.ts";
@@ -83,6 +85,7 @@ export type LightMode = "sun" | "lit" | "boost";
 export type CameraMode = "ground" | "space" | "sun";
 
 export interface EarthModel {
+  aurora?: AuroraForecast | null;
   /** The home centre; the shared controls' yaw and tilt are added to it as in the flat globe. */
   centre: GeoPoint;
   view: GlobeView;
@@ -329,6 +332,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
 
       const turned = new three.Group();
       const earth = new three.Mesh(grid, surface);
+      const aurora = createAuroraLayer(three, earth, grid, sunLocal);
       const tiles: TileSet = createTileSet(
         three,
         turned,
@@ -379,6 +383,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
           spun.rotation.set(0, -(spin + 90) * RAD, 0);
           const [sx, sy, sz] = unitVector(subsolarPoint(model.time));
           sunLocal.value.set(sx, sy, sz);
+          aurora.sync(model.aurora ?? null);
           sunDir.value.set(sx, sy, sz).applyEuler(turned.rotation);
           const fade = stepLightFade(model.lightFade, model.light === "lit", performance.now(), prefersLessMotion());
           // one more frame while it moves, and none once it has arrived
@@ -536,6 +541,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
           model.tiles = null;
           tiles.dispose();
           textures.dispose();
+          aurora.dispose();
           grid.dispose();
           paint.dispose();
           surface.dispose();

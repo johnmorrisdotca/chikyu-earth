@@ -44,6 +44,8 @@ import type { ThreeParts } from "../realistic/textures.ts";
 import type { LightMode } from "../realistic/earth.ts";
 import { NOTES_STYLE, setAirNote } from "../realistic/air-note.ts";
 import { IMMERSIVE_STYLE, immersiveWheel } from "../realistic/immersive.ts";
+import type { AuroraStatus } from "../aurora/forecast.ts";
+import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
 import { readMeteorStrength } from "../meteors/strength.ts";
 import { METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
 import { MAX_TEXTURE, type Layer } from "../realistic/tiers.ts";
@@ -417,9 +419,13 @@ const STYLE = `:host{display:block;aspect-ratio:1/1;position:relative;overflow:h
  * ```
  */
 export class ChikyuSpace extends HTMLElement {
-  static observedAttributes = ["cloud-drift", "cloud-fade", "camera", "earth-size", "earth-x", "earth-y", "center", "time", "speed", "scale", "labels", "orbits", "bodies", "light", "meteors", "meteors-label", "meteors-strength", ...BODY_LABEL_ATTRIBUTES, ...SKY_ATTRIBUTES, ...CITY_NAMES_ATTRIBUTES, ...BORDER_ATTRIBUTES, ...GRID_ATTRIBUTES, ...BEAM_ATTRIBUTES, ...COUNTRY_NAMES_ATTRIBUTES, ...REGION_NAMES_ATTRIBUTES, ...SEA_NAMES_ATTRIBUTES, "air-thickness", "air-label", "lang", "places", "places-look", "place-groups", "place-layers", "here-city", "route", "bodies-credit", "satellite-tint", "satellite-streak-max", "tiles", "tiles-finer", "tiles-finer-layer", "tiles-finer-date", "tiles-finer-timeout", "ride-viewpoint", "ride-outside-km", "ride-model-size", "ride-drag", "hover-path", "names-on-hover", "selected-path", "path-light", "path-hit", "path-priority", "estimate-far", "follow", "follow-ease", "dim-occluded", "ride-model-share", "ride-model-seat", "ride-zoom", "ride-up", "compass", "compass-place", "compass-offset", "smooth-fps"];
+  static observedAttributes = ["cloud-drift", "cloud-fade", "camera", "earth-size", "earth-x", "earth-y", "center", "time", "speed", "scale", "labels", "orbits", "bodies", "light", "meteors", "meteors-label", "meteors-strength", "aurora", ...BODY_LABEL_ATTRIBUTES, ...SKY_ATTRIBUTES, ...CITY_NAMES_ATTRIBUTES, ...BORDER_ATTRIBUTES, ...GRID_ATTRIBUTES, ...BEAM_ATTRIBUTES, ...COUNTRY_NAMES_ATTRIBUTES, ...REGION_NAMES_ATTRIBUTES, ...SEA_NAMES_ATTRIBUTES, "air-thickness", "air-label", "lang", "places", "places-look", "place-groups", "place-layers", "here-city", "route", "bodies-credit", "satellite-tint", "satellite-streak-max", "tiles", "tiles-finer", "tiles-finer-layer", "tiles-finer-date", "tiles-finer-timeout", "ride-viewpoint", "ride-outside-km", "ride-model-size", "ride-drag", "hover-path", "names-on-hover", "selected-path", "path-light", "path-hit", "path-priority", "estimate-far", "follow", "follow-ease", "dim-occluded", "ride-model-share", "ride-model-seat", "ride-zoom", "ride-up", "compass", "compass-place", "compass-offset", "smooth-fps"];
 
   #model: SpaceModel = newSpaceModel();
+  #auroraHost = createAuroraHost(this, (forecast) => {
+    this.#model.aurora = forecast;
+    if (this.isConnected) this.#gate?.request();
+  });
   /** The finer imagery (NASA's tile service), one source while the attributes stay the same. Off unless `tiles-finer="gibs"`. */
   #finerHold = createFinerHolder(() => new Date(this.#model.time), () => this.#gate?.request());
   #finerNote: HTMLElement | undefined;
@@ -543,7 +549,7 @@ export class ChikyuSpace extends HTMLElement {
     if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "The Earth, the Moon, the Sun and the planets in their places for the date shown");
 
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
-    root.innerHTML = `<div id="stage"></div><div id="places"></div><p id="place-live" role="status"></p><div id="labels" aria-hidden="true"></div>${COMPASS_HTML}<div id="notes"><p id="air-note" hidden></p><p id="meteor-note" hidden></p><p id="bodies-note" hidden></p><p id="finer-credit" hidden></p></div>`;
+    root.innerHTML = `<div id="stage"></div><div id="places"></div><p id="place-live" role="status"></p><div id="labels" aria-hidden="true"></div>${COMPASS_HTML}<div id="notes"><p id="air-note" hidden></p><p id="meteor-note" hidden></p><p id="bodies-note" hidden></p><p id="finer-credit" hidden></p><p id="aurora-note" role="status" hidden></p></div>`;
     adoptStyles(root, STYLE, this.nonce);
     this.#compass = createCompass(root);
     this.#placeCompass();
@@ -726,9 +732,11 @@ export class ChikyuSpace extends HTMLElement {
     });
     this.#labelBox.addEventListener("click", this.#labelClick);
     this.#labelBox.addEventListener("focusin", this.#labelFocus);
+    this.#auroraHost.connect(root.getElementById("aurora-note")!);
   }
 
   disconnectedCallback(): void {
+    this.#auroraHost.disconnect();
     document.fonts?.removeEventListener?.("loadingdone", this.#onFonts);
     this.#marks = [];
     this.#markSeen.clear();
@@ -806,6 +814,7 @@ export class ChikyuSpace extends HTMLElement {
     else if (name === "earth-size") this.earthSize = readNumber(value, DEFAULT_EARTH_SIZE, 0.02, 50);
     else if (name === "earth-x") this.earthX = readNumber(value, 0.5, -2, 3);
     else if (name === "earth-y") this.earthY = readNumber(value, 0.5, -2, 3);
+    else if (name === "aurora") this.#auroraHost.sync();
     else if (name === "meteors") this.meteors = this.#meteorsAsked();
     else if (name === "meteors-strength") {
       this.#model.meteors.strength = readMeteorStrength(value);
@@ -818,6 +827,7 @@ export class ChikyuSpace extends HTMLElement {
     else if (name === "meteors-label" || name === "lang") {
       setMeteorNote(this.#note, this, this.#model.meteors.on);
       if (name === "lang") {
+        this.#auroraHost.sync();
         this.#applyBodyLabel();
         this.#sky?.refresh();
         this.#cities?.refresh();
@@ -962,6 +972,15 @@ export class ChikyuSpace extends HTMLElement {
   }
   set immersive(value: boolean) {
     this.toggleAttribute("immersive", value);
+  }
+
+  /** Draw the NOAA SWPC aurora forecast (`aurora` attribute). Off until enabled. */
+  get aurora(): boolean {
+    return auroraEnabled(this);
+  }
+  set aurora(value: boolean) {
+    if (value) this.setAttribute("aurora", "");
+    else this.removeAttribute("aurora");
   }
 
   #meteorsAsked(): boolean {
@@ -3154,6 +3173,8 @@ export class ChikyuSpace extends HTMLElement {
     camera: { position: [number, number, number]; quaternion: [number, number, number, number]; fov: number };
     /** What the body painter has made at the last draw: the Sun and planets with a drawing, the moons shown round a planet that is near and the moons held (shown, or gone from the view for less than four seconds), whether the Moon is the painter's (`moon`), and the bodies with finer map tiles on them (`tiles`). `mapped` is how many drawings are the painter's, with its pictures: a body out of the view, or too small to show its map, is a plain sphere and the painter is not asked for it. `pending` is how many pictures asked of the painter have not yet arrived, and one more while a gathered draw (reduced motion) waits for its second: while it is above 0 a draw is still to come that nothing but the view itself asked for. */
     bodies: { look: string; painted: number; moons: number; held: number; moon: boolean; tiles: number; mapped: number; pending: number };
+    /** State and UTC data of the NOAA aurora forecast. */
+    aurora: AuroraStatus;
     /** The meteors: whether they are on, the streaks alive now and started so far, the streaks a second being drawn, and the strongest active shower's code and rate. */
     meteors: { on: boolean; strength: number; alive: number; spawned: number; perSecond: number; shower: string | null; zhr: number };
     /** The name written on the Earth: whether `body-label` is set, its text, the label is made, and it is showing (it is hidden while the Earth is small). */
@@ -3212,6 +3233,7 @@ export class ChikyuSpace extends HTMLElement {
       ride: { track: this.#model.rideTrack ? { ...this.#model.rideTrack } : null, compass: this.#compass?.shown ? { ...this.#compass.shown } : null, riding: this.#model.ride !== null, lost: this.#model.rideLost, gliding: this.#model.transition !== null || this.#model.rideFrame.moving, facing: this.facing, groundKm: this.#model.rideFrame.groundKm },
       camera: { position: [this.#model.pose.p[0], this.#model.pose.p[1], this.#model.pose.p[2]], quaternion: [this.#model.pose.q[0], this.#model.pose.q[1], this.#model.pose.q[2], this.#model.pose.q[3]], fov: this.#model.pose.fov },
       bodies: { look: this.#model.bodies || painter?.looks?.[0] || "plain", painted: this.#model.painted.bodies, moons: this.#model.painted.moons, held: this.#model.painted.held, moon: this.#model.painted.moon, tiles: this.#model.painted.tiles, mapped: this.#model.painted.mapped, pending: this.#model.painted.pending },
+      aurora: this.#auroraHost.status,
       meteors: { on: this.#model.meteors.on, strength: this.#model.meteors.strength, ...this.#model.meteors.drawn },
       bodyLabel: { on: this.#model.bodyLabel.settings !== null, text: this.#model.bodyLabel.text, ...this.#model.bodyLabel.drawn },
       sky: this.#sky?.stats ?? { on: false, loaded: false, names: 0, figures: 0, picked: null, pick: null, hover: null, constellations: 0, culture: "iau", renders: 0, lang: "", stars: [] },
