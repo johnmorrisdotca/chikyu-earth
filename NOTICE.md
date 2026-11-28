@@ -110,11 +110,11 @@ The demo credits them on the screen: the space view writes "Planet and Moon pict
 Shashwat Kandadai and contributors), the page's own optional peer dependency: this package does not bundle or ship it.
 
 The demo's files `demo/elements/*.json` (the demo site only, not the npm package) hold element sets, one file for each of fourteen groups, from one download of each of CelesTrak's lists on 2026-11-03 (about 16:00 UTC), with every fifth
-Starlink satellite kept (2,231 of 11,155), within the same usage policy, credited the same way and with the same grey tier. The files are refreshed by a scheduled build every six hours (`.github/workflows/pages.yml`, `scripts/elements.ts`), one download of each list each time, within the same policy; `test/recorded/celestrak-snapshot-2026-11-02.json` below is the older snapshot of 2026-11-02, kept only for the tests. It holds element sets from **CelesTrak** (https://celestrak.org, T.S. Kelso), which serves the U.S. Space Force's
+Starlink satellite kept (2,231 of 11,155), within the same usage policy and with the same credit. The files are refreshed by a scheduled build every six hours (`.github/workflows/pages.yml`, `scripts/elements.ts`), one download of each list each time, within the same policy; `test/recorded/celestrak-snapshot-2026-11-02.json` below is the older snapshot of 2026-11-02, kept only for the tests. It holds element sets from **CelesTrak** (https://celestrak.org, T.S. Kelso), which serves the U.S. Space Force's
 18th Space Defense Squadron's general-perturbation (GP) data and, for Starlink, SpaceX's own supplemental elements. It is one download of the `stations` list and one of the `starlink` list on 2026-11-02
 (about 17:07 UTC), within CelesTrak's usage policy (https://celestrak.org/usage-policy.php, read 2026-11-02: one download per update per list, nothing fetched at a visitor's request), with every fifth Starlink satellite
-kept (2,232 of 11,156), as numbers only. CelesTrak states no licence or credit rule for the data; it is credited on the demo page, and the demo shows the age of the elements. The tier is "grey" in John's
-terms: a snapshot with credit, never a live fetch. The catalogue (`src/satellites/catalogue.ts`) holds names, NORAD numbers and orbit kinds, which are facts, and lines written for this package in its own words (English and Japanese); nothing is copied from NASA, ESA, Wikipedia or any other page. docs/satellite-sources.md has every source's terms, read 2026-11-03.
+kept (2,232 of 11,156), as numbers only. CelesTrak states no licence or credit rule for the data; it is credited on the demo page, and the demo shows the age of the elements. John's 2026-11-08 decision allows
+this credited snapshot under the project's rule for sources with no stated licence. CelesTrak data will be removed on request. The catalogue (`src/satellites/catalogue.ts`) holds names, NORAD numbers and orbit kinds, which are facts, and lines written for this package in its own words (English and Japanese); nothing is copied from NASA, ESA, Wikipedia or any other page. docs/satellite-sources.md has every source's terms, read 2026-11-03.
 
 The other names a catalogue row lists (`aka` on `catalogueRows`) are taken from this package's own catalogue and short names (`src/satellites/names.ts`), read 2026-11-13. Where a short name is shown (Hubble, the ISS, Tiangong), the catalogue's own name is the other name (HST, ISS (ZARYA), CSS (TIANHE)). A designation written in parentheses in that name is listed too (ZARYA, TIANHE, JPSS-1, JPSS-2, GLAST, MTG-I1, AO-7, AO-73, SO-50, AO-85). Nothing was added from any other list. A satellite with no short Japanese name uses its English name in Japanese as well: Sentinel-2A is written the same way. The hiragana readings on those rows are this package's own readings of the Japanese words already in the catalogue, for a search box, read 2026-11-13.
 
@@ -149,7 +149,7 @@ The tests' references (`test/recorded/`, never in the npm package; `scripts/pass
 
 The guide says that the results were also compared by hand on 2026-11-09 with the published predictions of a sky-watching site. None of that site's data, text or design is in this repository: the figures were read once for the comparison and kept outside it.
 
-The demo's `elements/bright.json` is made by the scheduled build from the files described under Satellites, with the same source, citation and grey tier.
+The demo's `elements/bright.json` is made by the scheduled build from the files described under Satellites, with the same source, citation and removal-on-request policy.
 
 ## Space Shuttle missions
 

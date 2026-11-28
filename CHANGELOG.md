@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The satellite-source guides record the reuse decisions** (MODULES-333). CelesTrak snapshots carry credit and removal on request, Space-Track basic data carry the required citation, and the project excludes SatNOGS DB under its share-alike rule.
+
 - **The CI-image command example forwards Playwright options** (MODULES-1763). Put options directly after `pnpm test:e2e:image`, for example `pnpm test:e2e:image --project=chromium-desk`.
 
 - **The seasons sheet names the equinoxes and the solstices** (MODULES-678). March and September are the equinoxes and June and December the solstices. One fact gives the noon Sun's height and the length of the longest day at 45 degrees north. `dayLengthHours` and `noonAltitude` answer the same for any latitude. The Sun is taken as a point and the air is ignored, so an equinox is twelve hours.
