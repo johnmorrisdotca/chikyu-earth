@@ -7,10 +7,11 @@ import type { ReplayBarElement, ReplayDetail } from "@johnmorrisdotca/kazoku-ui/
 import type { Mission, MissionFile, Orbiter } from "../src/satellites/index.ts";
 import type { ElementSet, SatelliteRef } from "../src/satellites/index.ts";
 import type { ChikyuSpace } from "../src/space/element.ts";
+import { missionFacts, type MissionWords } from "./mission-facts.ts";
 
 export interface MissionHost {
   space(): ChikyuSpace | null;
-  say(key: string, values?: Record<string, string | number>): string;
+  say: MissionWords;
   address: { get(key: string): string | null | undefined; set(key: string, value: string | null): void };
   /** Hold the page's own clock still (the replay moves the time itself). */
   holdClock(): void;
@@ -97,11 +98,8 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
       return;
     }
     readout!.hidden = false;
-    const visit = flight.hubble ? ` ${say(`hubble_${flight.hubble}`)}.` : "";
-    const lost = flight.landing === null ? ` ${say("missionLost")}` : "";
-    const ja = locale().startsWith("ja");
     info!.hidden = false;
-    info!.textContent = `${say("missionFact", { name: flight.name, orbiter: say(`orbiter_${flight.orbiter}`), launch: day(Date.parse(flight.launch)), landing: flight.landing ? day(Date.parse(flight.landing)) : "-", crew: flight.crew, payload: ja ? flight.payloadJa : flight.payload })}${visit}${lost}`;
+    info!.textContent = missionFacts(flight, say, day);
     const orbiterSets = flight.noradId ? (sets[flight.noradId] ?? []) : [];
     note!.hidden = false;
     const hubble = flight.hubble ? (sets[HUBBLE]?.length ?? 0) : 0;

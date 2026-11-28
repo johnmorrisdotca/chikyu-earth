@@ -6,12 +6,35 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { missionElements, missionOf, missionPosition, missions, type Mission, type MissionFile } from "../src/satellites/index.ts";
 import type { ElementSet } from "../src/satellites/types.ts";
 import { utcOf, type NasaFlight } from "../scripts/missions.ts";
+import { missionFacts, type MissionWords } from "../demo/mission-facts.ts";
+import { WORDS } from "../demo/words.js";
 
 const NASA = JSON.parse(readFileSync(new URL("./recorded/nasa-sts-2026-11-08.json", import.meta.url), "utf8")) as { read: string; flights: NasaFlight[] };
 const DIR = new URL("../demo/missions/", import.meta.url);
 const fileOf = (id: string): MissionFile | undefined => (existsSync(new URL(`${id}.json`, DIR)) ? (JSON.parse(readFileSync(new URL(`${id}.json`, DIR), "utf8")) as MissionFile) : undefined);
 const epochOf = (set: ElementSet): number => Date.parse(`${set.EPOCH}Z`);
 const DAY = 86_400_000;
+
+test("every English and Japanese flight note has each sentence once and one full stop at the join", () => {
+  for (const language of ["en", "ja"] as const) {
+    const words = WORDS[language];
+    const say: MissionWords = (key, values) => (words[key] ?? key).replace(/\{(\w+)\}/g, (placeholder, name: string) => String(values?.[name] ?? placeholder));
+    const sentences = new Intl.Segmenter(language, { granularity: "sentence" });
+    const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+    for (const flight of missions()) {
+      const label = `${flight.name} (${language})`;
+      const note = missionFacts(flight, say, day);
+      assert.doesNotMatch(note, /\.\.|。\.|\.。|。。/, label);
+      const parts = [...sentences.segment(note)].map(({ segment }) => segment.trim().replace(/[.!?。！？]+$/, "").toLocaleLowerCase(language));
+      assert.equal(parts.length, new Set(parts).size, label);
+      if (flight.hubble) {
+        const telescope = language === "en" ? /Hubble/g : /ハッブル宇宙望遠鏡/g;
+        assert.equal([...note.matchAll(telescope)].length, 1, label);
+      }
+      if (flight.landing === null) assert.equal([...note.matchAll(/73/g)].length, 1, label);
+    }
+  }
+});
 
 test("there are 135 flights, in the order they launched, with the orbiters' real totals and the six Hubble visits", () => {
   const all = missions();
