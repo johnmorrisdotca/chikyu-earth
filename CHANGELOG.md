@@ -2,13 +2,15 @@
 
 ## Unreleased
 
+## 0.73.0 - 2026-11-28
+
 - **The fly-to drag check presses the part of the view that is on the screen** (MODULES-1582). At the test's small window the view sits partly below the fold, and the check pressed its middle, which was off the screen, so the drag never reached the view and the move arrived instead of stopping.
 
-## 0.73.0 - 2026-11-28
+- **The demo home's globe and first controls fit the first screen again** (MODULES-812). The four audience links follow the control bar, and the gaps around the shared header and the globe are tighter on a phone, so the globe and the first row of controls end inside a 390 by 844 phone screen and a 1440 by 900 desktop screen.
 
 - **The freeze tests wait for the opening view to settle** (MODULES-1198). A held view waits for stable draw and frame-request counts. A turning view waits for its pictures while it keeps turning.
 
-- **The demo home links directly to four ways to use Chikyu Earth** (MODULES-812). In English and Japanese, readers can find the day and night sheet, ISS passes, the accuracy guide and the web component guide before the globe controls.
+- **The demo home links directly to four ways to use Chikyu Earth** (MODULES-812). In English and Japanese, readers can find the day and night sheet, ISS passes, the accuracy guide and the web component guide, in a row right after the globe's control bar.
 
 - **The satellite-source guides record the reuse decisions** (MODULES-333). CelesTrak snapshots carry credit and removal on request, Space-Track basic data carry the required citation, and the project excludes SatNOGS DB under its share-alike rule.
 
