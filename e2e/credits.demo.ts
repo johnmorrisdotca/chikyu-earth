@@ -27,6 +27,25 @@ async function coversNothing(page: Page, path: string): Promise<void> {
 }
 
 for (const lang of ["en", "ja"] as const) {
+  test(`the home page in ${lang} offers all four audience links before the controls`, async ({ page }) => {
+    await page.goto(`/chikyu-earth/?lang=${lang}`);
+    const nav = page.getByRole("navigation", { name: lang === "ja" ? "地球儀でできること" : "Explore Chikyu Earth" });
+    const link = (name: string) => nav.getByRole("link", { name, exact: true });
+    const readers = lang === "ja"
+      ? ["印刷用シートで昼と夜を学ぶ", "今いる場所で次にISSが見える時刻を調べる", "太陽の位置と軌道計算の精度を確かめる", "ウェブコンポーネントで地球儀を作る"]
+      : ["Teach day and night with printable sheets", "Find the next ISS pass over your place", "Check the accuracy of the Sun and orbit models", "Build a globe with the web component"];
+    const docs = lang === "ja" ? "docs/ja/guides" : "docs/guides";
+    const destinations = ["kids.html?kind=daynight", "passes.html", `${docs}/accuracy.html`, `${docs}/getting-started.html`];
+    await expect(nav.getByRole("link")).toHaveCount(4);
+    for (const [index, name] of readers.entries()) {
+      await expect(link(name)).toHaveAttribute("href", destinations[index]!);
+      await expect(link(name)).toBeInViewport();
+    }
+    const links = (await nav.boundingBox())!;
+    const controls = (await page.locator(".kazoku-stage").boundingBox())!;
+    expect(links.y + links.height).toBeLessThanOrEqual(controls.y);
+  });
+
   for (const path of PAGES) {
     test(`${path || "the home page"} in ${lang} shows its sources and a link to every credit in the footer`, async ({ page }) => {
       await page.goto(`/chikyu-earth/${path}${path.includes("?") ? "&" : "?"}lang=${lang}`);

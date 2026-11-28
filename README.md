@@ -23,7 +23,7 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
 
 - **Teachers and students:** the Earth lit by the real Sun, so [day and night](https://johnmorrisdotca.github.io/chikyu-earth/?look=realistic) can be seen for any date and time, and [sheets to print](https://johnmorrisdotca.github.io/chikyu-earth/kids.html) in English and Japanese: the globe to colour, a world map, my country, [day and night](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=daynight) and the seasons.
 - **Satellite spotters and space enthusiasts:** [when the ISS passes over your place](https://johnmorrisdotca.github.io/chikyu-earth/passes.html), with the direction, the height and how bright, and [all 135 Space Shuttle flights](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z) put on the globe.
-- **Researchers and outreach staff:** the orbit model (SGP4) and how far it can be trusted, every source with its terms in [NOTICE.md](NOTICE.md), the [passes checked against Skyfield](docs/guides/passes.md#how-well-it-matches). Read [Limits](#limits) first, and see [How to cite](#how-to-cite).
+- **Researchers and outreach staff:** the [accuracy guide](docs/guides/accuracy.md) gives the measured errors in the Sun position and the SGP4 orbit model. See [NOTICE.md](NOTICE.md) for data terms, [Limits](#limits) for scope, and [How to cite](#how-to-cite) for the citation.
 - **Developers and sites with a place on them:** one tag, no build step, no canvas, an SVG that prints sharply, markers that move with the globe, and countries as data (outlines, English and Japanese names and two-letter codes, no network). The install and the API are below.
 
 ## Try it now, nothing to install
@@ -31,6 +31,8 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
 **Learn:** **[Day and night now](https://johnmorrisdotca.github.io/chikyu-earth/?look=realistic)** · **[Sheets to print](https://johnmorrisdotca.github.io/chikyu-earth/kids.html)** · **[The day and night sheet](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=daynight)**
 
 **Look up:** **[When can I see the ISS?](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)** (pick a place, search, or press My location) · **[The Earth, the Moon and the planets](https://johnmorrisdotca.github.io/chikyu-earth/?look=space)** · **[Space Shuttle STS-31, which put the Hubble telescope up](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)**
+
+**Check:** **[Accuracy and limits of the Sun and orbit models](https://johnmorrisdotca.github.io/chikyu-earth/docs/guides/accuracy.html)**
 
 **Make:** **[The code builder](https://johnmorrisdotca.github.io/chikyu-earth/builder.html)** · **[The embed page](https://johnmorrisdotca.github.io/chikyu-earth/embed.html)** · **[The demo in Japanese](https://johnmorrisdotca.github.io/chikyu-earth/?lang=ja)** · **[in English](https://johnmorrisdotca.github.io/chikyu-earth/?lang=en)**
 

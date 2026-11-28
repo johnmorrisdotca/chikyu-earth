@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The demo home links directly to four ways to use Chikyu Earth** (MODULES-812). In English and Japanese, readers can find the day and night sheet, ISS passes, the accuracy guide and the web component guide before the globe controls.
+
 - **The satellite-source guides record the reuse decisions** (MODULES-333). CelesTrak snapshots carry credit and removal on request, Space-Track basic data carry the required citation, and the project excludes SatNOGS DB under its share-alike rule.
 
 - **The CI-image command example forwards Playwright options** (MODULES-1763). Put options directly after `pnpm test:e2e:image`, for example `pnpm test:e2e:image --project=chromium-desk`.

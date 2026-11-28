@@ -1,4 +1,17 @@
 /* Chikyu's own part of the demo: the globe's stage, the controls and the embed frame. family.css is the shared look. */
+.audience-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 16px;
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 0.875rem;
+}
+html:not([lang="ja"]) .audience-links a[lang="ja"], html[lang="ja"] .audience-links a[lang="en"] { display: none; }
+@media (max-width: 640px) {
+  .audience-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .earth-stage { display: grid; justify-items: center; align-content: center; padding: 18px 12px; }
 .globe-view {
   width: min(420px, 100%);
