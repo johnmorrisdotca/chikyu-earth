@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The fly-to drag check presses the part of the view that is on the screen** (MODULES-1582). At the test's small window the view sits partly below the fold, and the check pressed its middle, which was off the screen, so the drag never reached the view and the move arrived instead of stopping.
+
 ## 0.73.0 - 2026-11-28
 
 - **The freeze tests wait for the opening view to settle** (MODULES-1198). A held view waits for stable draw and frame-request counts. A turning view waits for its pictures while it keeps turning.

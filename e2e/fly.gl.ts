@@ -193,10 +193,13 @@ test.describe("a fly-to", () => {
     // a drag on the view ends a move where it is
     const going = space.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { phase?: string }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { phase: "across" }), TOKYO);
     await expect.poll(async () => (await flyOf(space)).flying).toBe(true);
+    // at this size the view sits partly below the fold, and a press has to land on the part of it that is on the screen
     const box = (await space.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const x = box.x + box.width / 2;
+    const y = (Math.max(box.y, 0) + Math.min(box.y + box.height, page.viewportSize()!.height)) / 2;
+    await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.move(x + 40, y, { steps: 4 });
     await page.mouse.up();
     expect((await going).reason).toBe("stopped");
     expect((await flyOf(space)).flying).toBe(false);
