@@ -1,6 +1,8 @@
 // The demo's Space Shuttle missions: pick an orbiter and a flight, and the craft (and the Hubble telescope on its visits) is replayed over the days of the flight from the element sets Space-Track kept at the time
-// (missions/<id>.json, made once by scripts/missions.ts). The clock is the replay bar's: nothing draws unless it is playing or the reader moves the time.
+// (missions/<id>.json, made once by scripts/missions.ts). The replay bar and time scrubber share one clock.
 import "@johnmorrisdotca/kazoku-ui/replay-bar/define";
+import "@johnmorrisdotca/kazoku-ui/time-scrubber/define";
+import type { TimeChangeDetail, TimeScrubberElement } from "@johnmorrisdotca/kazoku-ui/time-scrubber/element";
 import type { ReplayBarElement, ReplayDetail } from "@johnmorrisdotca/kazoku-ui/replay-bar/element";
 import type { Mission, MissionFile, Orbiter } from "../src/satellites/index.ts";
 import type { ElementSet, SatelliteRef } from "../src/satellites/index.ts";
@@ -34,7 +36,8 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
   const note = document.querySelector<HTMLElement>("#mission-note");
   const bar = document.querySelector<ReplayBarElement>("#mission-replay");
   const readout = document.querySelector<HTMLElement>("#mission-clock");
-  if (!box || !orbitBox || !listBox || !info || !note || !bar || !readout) return null;
+  const scrubber = document.querySelector<TimeScrubberElement>("#mission-scrubber");
+  if (!box || !orbitBox || !listBox || !info || !note || !bar || !readout || !scrubber) return null;
 
   const { say } = host;
   let api: typeof import("../src/satellites/index.ts") | null = null;
@@ -53,7 +56,7 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
 
   const locale = (): string => say("locale");
   const day = (ms: number): string => new Date(ms).toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-  const stamp = (ms: number): string => `${day(ms)} ${new Date(ms).toISOString().slice(11, 16)} UTC`;
+  const stamp = (ms: number): string => `${day(ms)} ${new Date(ms).toISOString().slice(11, 19)} UTC`;
   const start = (): number => Date.parse(flight!.launch);
   const end = (): number => (flight!.landing ? Date.parse(flight!.landing) : start() + 3_600_000);
 
@@ -82,6 +85,7 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     if (!api) return;
     for (const [id, button] of orbiterButtons) button.textContent = id === "hubble" ? say("missionHubble") : say(`orbiter_${id}`);
     bar!.words = { group: say("missionReplay"), play: say("missionPlay"), pause: say("missionPause"), start: say("missionStart"), repeat: say("missionRepeat") };
+    scrubber!.words = { group: say("missionSeek"), slider: say("missionSeek") };
     describe();
   }
 
@@ -143,10 +147,11 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     if (force || now - clockShown > 250) {
       clockShown = now;
       host.dated?.(clock);
-      const minutes = Math.round((clock - start()) / 60_000);
+      if (!scrubber!.hidden) scrubber!.value = clock;
+      const minutes = Math.floor((clock - start()) / 60_000);
       readout!.textContent = say("missionClock", { elapsed: `${Math.floor(minutes / 1440)}:${String(Math.floor((minutes % 1440) / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`, at: stamp(clock) });
     }
-    if (force) host.address.set("time", new Date(clock).toISOString().slice(0, 16) + "Z");
+    if (force) host.address.set("time", new Date(clock).toISOString().replace(/\.000Z$/, "Z"));
   }
 
   async function choose(id: string): Promise<void> {
@@ -154,26 +159,34 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     const picked = api.missionOf(id);
     if (!picked) return;
     const mine = ++loading;
-    flight = picked;
+    const asked = Date.parse(host.address.get("time") ?? "");
+    flight = null;
+    scrubber!.hidden = true;
     for (const [key, button] of flightButtons) button.setAttribute("aria-pressed", String(key === picked.id));
     host.address.set("mission", picked.id);
-    sets = {};
-    shown = [];
     stop();
+    let nextSets: Record<number, ElementSet[]> = {};
     try {
       const answer = await fetch(`missions/${picked.id}.json`);
-      if (answer.ok) sets = api.missionElements((await answer.json()) as MissionFile);
-      else if (picked.noradId) host.notice(say("missionLoadFail"));
+      if (answer.ok) nextSets = api.missionElements((await answer.json()) as MissionFile);
+      else if (picked.noradId && mine === loading) host.notice(say("missionLoadFail"));
     } catch {
-      host.notice(say("missionLoadFail"));
+      if (mine === loading) host.notice(say("missionLoadFail"));
     }
     if (mine !== loading) return;
+    flight = picked;
+    sets = nextSets;
+    shown = [];
+    stop();
     host.holdClock();
     for (const spec of CRAFT) host.space()?.setSatellites(spec.group, null);
+    if (picked.landing !== null) {
+      scrubber!.setAttribute("from", picked.launch);
+      scrubber!.setAttribute("to", picked.landing);
+      scrubber!.hidden = false;
+    }
     describe();
-    const asked = Date.parse(host.address.get("time") ?? "");
-    setClock(Number.isFinite(asked) && asked >= start() && asked <= end() ? asked : start() + 1, true);
-    bar!.playing = false;
+    setClock(Number.isFinite(asked) && asked >= start() && asked <= end() ? asked : start(), true);
   }
 
   function stop(): void {
@@ -202,15 +215,30 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     frame = requestAnimationFrame(tick);
   }
 
+  // The scrubber's programmatic changes follow the clock. A reader's seek holds both clocks and writes the new moment.
+  scrubber.addEventListener("kazoku-timechange", (event) => {
+    const detail = (event as CustomEvent<TimeChangeDetail>).detail;
+    if (detail.reason !== "user" || !flight || scrubber.hidden) return;
+    stop();
+    if (host.space()?.speed) host.holdClock();
+    setClock(detail.value, true);
+  });
+  // Pause before the field gets typed into, so advancing the clock cannot replace the text.
+  scrubber.addEventListener("focusin", () => {
+    if (!flight || !bar.playing) return;
+    stop();
+    setClock(clock, true);
+  });
+
   bar.addEventListener("kazoku-replay", (event) => {
     const detail = (event as CustomEvent<ReplayDetail>).detail;
     if (!flight) return;
     if (detail.action === "start") {
-      setClock(start() + 1, true);
+      setClock(start(), true);
       return;
     }
     if (detail.playing && detail.action !== "repeat") {
-      if (clock >= end()) setClock(start() + 1);
+      if (clock >= end()) setClock(start());
       host.holdClock();
       lastFrame = performance.now();
       if (!frame) frame = requestAnimationFrame(tick);
@@ -235,9 +263,13 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
   });
 
   async function enter(): Promise<void> {
+    if (!box!.hidden) return;
     box!.hidden = false;
+    const mine = loading;
     if (!api) {
-      api = await import("../src/satellites/index.ts");
+      const loaded = await import("../src/satellites/index.ts");
+      if (mine !== loading) return;
+      api = loaded;
       for (const id of ["hubble", ...ORBITERS]) {
         const button = document.createElement("button");
         button.type = "button";
@@ -254,14 +286,17 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
       if (asked) filter = asked.hubble ? "hubble" : asked.orbiter;
       paintChips();
       relabel();
-      if (asked) void choose(asked.id);
     }
+    const asked = api.missionOf(host.address.get("mission") ?? "");
+    if (asked) void choose(asked.id);
   }
 
   return {
     enter: () => void enter(),
     leave: () => {
+      loading++;
       stop();
+      scrubber.hidden = true;
       box.hidden = true;
       info.hidden = true;
       note.hidden = true;

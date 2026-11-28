@@ -77,11 +77,73 @@ test("the address brings back the flight and the moment", async ({ page }) => {
   expect(outside).toEqual([]);
 });
 
+test("the flight slider restores an exact UTC time and holds when a reader seeks with the keyboard", async ({ page }) => {
+  const launch = "1990-04-24T12:33:51Z";
+  const landing = "1990-04-29T13:49:57Z";
+  const asked = "1990-04-25T09:15:37Z";
+  await open(page, `&mission=sts-31&time=${asked}`);
+  const control = page.locator("#mission-scrubber");
+  const slider = control.getByRole("slider", { name: "Choose a time in the flight" });
+  const urlTime = (): string | null => new URL(page.url()).searchParams.get("time");
+  await expect(slider).toHaveAttribute("aria-valuemin", String(Date.parse(launch)));
+  await expect(slider).toHaveAttribute("aria-valuemax", String(Date.parse(landing)));
+  await expect(slider).toHaveAttribute("aria-valuenow", String(Date.parse(asked)));
+  expect(await time(page)).toBe(Date.parse(asked));
+  await control.getByRole("button", { name: "Hour", exact: true }).click();
+  await slider.press("ArrowRight");
+  await expect.poll(() => time(page)).toBe(Date.parse("1990-04-25T10:15:37Z"));
+  await control.getByRole("button", { name: "Minute", exact: true }).click();
+  await slider.press("ArrowRight");
+  await expect.poll(urlTime).toBe("1990-04-25T10:16:37Z");
+  await slider.press("End");
+  await expect.poll(() => time(page)).toBe(Date.parse(landing));
+  await expect.poll(urlTime).toBe(landing);
+  await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(slider).toHaveAttribute("aria-valuenow", String(Date.parse(landing)));
+  await expect.poll(() => time(page)).toBe(Date.parse(landing));
+  await slider.press("Home");
+  await expect.poll(urlTime).toBe(launch);
+  await expect(page.locator("#mission-clock")).toContainText("12:33:51 UTC");
+  await play(page).click();
+  await expect.poll(async () => Number(await slider.getAttribute("aria-valuenow"))).toBeGreaterThan(Date.parse(launch));
+  await slider.press("End");
+  await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(urlTime).toBe(landing);
+});
+
+test.describe("touch flight time", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a tap seeks the held globe, and the scrubber fits on a phone", async ({ page }) => {
+    const launch = Date.parse("1990-04-24T12:33:51Z");
+    const landing = Date.parse("1990-04-29T13:49:57Z");
+    await open(page, "&mission=sts-31");
+    const slider = page.locator("#mission-scrubber").getByRole("slider");
+    await slider.scrollIntoViewIfNeeded();
+    const track = (await slider.boundingBox())!;
+    expect(track.x).toBeGreaterThanOrEqual(0);
+    expect(track.x + track.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    expect(track.height).toBeGreaterThanOrEqual(44);
+    await page.touchscreen.tap(track.x + track.width * 0.55, track.y + track.height / 2);
+    await expect.poll(() => time(page)).toBeGreaterThan(launch);
+    const held = await time(page);
+    expect(held).toBeLessThan(landing);
+    await expect.poll(() => Date.parse(new URL(page.url()).searchParams.get("time") ?? "")).toBe(held);
+    await expect(play(page)).toHaveAttribute("aria-pressed", "false");
+    await page.evaluate(async () => {
+      for (let frame = 0; frame < 12; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    expect(await time(page)).toBe(held);
+  });
+});
+
 test("a flight with no orbit says so and shows nothing: STS-51L was lost 73 seconds after liftoff", async ({ page }) => {
   await open(page, "&mission=sts-51l");
   await expect(page.locator("#mission-info")).toContainText("STS-51L");
   await expect(page.locator("#mission-info")).toContainText("lost 73 seconds after liftoff");
   await expect(page.locator("#mission-note")).toContainText("no element sets");
+  await expect(page.locator("#mission-scrubber")).toBeHidden();
   expect(await groups(page)).toEqual([]);
 });
 

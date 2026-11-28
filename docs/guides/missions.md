@@ -7,6 +7,8 @@ description: Every Space Shuttle flight from STS-1 to STS-135 with NASA's facts,
 
 The `satellites` entry has the 135 Space Shuttle flights, STS-1 (12 April 1981) to STS-135 (8 July 2011): the orbiter, the liftoff and landing in UTC, the people NASA's page lists, and the main payload in a few words (English and Japanese). The facts are NASA's mission pages (public domain, read on 2026-11-08); the flights that deployed or serviced the Hubble Space Telescope (STS-31, STS-61, STS-82, STS-103, STS-109 and STS-125) say so in `hubble`. The orbiter's place at a moment of a flight is worked out by the same SGP4 as the rest of the satellites, from the element sets Space-Track kept while the orbiter was up.
 
+In the demo’s Space view, choose a flight to move through it with the time slider. Use Hour or Minute for finer steps, the arrow keys to step, or Home and End to go to liftoff and landing. Seeking holds playback and saves the selected UTC instant in the address. Use Play to continue. The slider is available for flights with a recorded end.
+
 ## The facts and a place
 
 `missions()` lists the flights in the order they launched, `missionOf` finds one by `"STS-31"`, `"31"` or `31`, and `missionPosition(sets, ms, flight)` gives the latitude, longitude, height and speed from the element set nearest in time. It needs satellite.js, like the rest of the entry, and runs in a browser or on a server:

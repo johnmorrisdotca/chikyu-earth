@@ -12,8 +12,8 @@ importers:
         specifier: ^1.17.1
         version: 1.17.1(@johnmorrisdotca/kuni@1.8.0)
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^0.54.5
-        version: 0.54.5(three@0.186.1)
+        specifier: ^0.55.0
+        version: 0.55.0(three@0.186.1)
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
@@ -426,8 +426,8 @@ packages:
       three:
         optional: true
 
-  '@johnmorrisdotca/kazoku-ui@0.54.5':
-    resolution: {integrity: sha512-jbDcBlO1trRUT1Z08a/XOoY+ybsfQTKQRLMiXCnkVfGnkOf3q0s0+wUv6FFSkTO35vWKMp/fQjKNRktN4ZY/jg==}
+  '@johnmorrisdotca/kazoku-ui@0.55.0':
+    resolution: {integrity: sha512-kjVMWOKoskM3lz70+6C2oizi5u8CnWE3PUcrp4Y7J9n++w+paE1qqvITnS0+kUunN1SBBtZ8SofWUxYHX6oQsw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1888,7 +1888,7 @@ snapshots:
     optionalDependencies:
       three: 0.186.1
 
-  '@johnmorrisdotca/kazoku-ui@0.54.5(three@0.186.1)':
+  '@johnmorrisdotca/kazoku-ui@0.55.0(three@0.186.1)':
     optionalDependencies:
       three: 0.186.1
 
