@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The CI-image command example forwards Playwright options** (MODULES-1763). Put options directly after `pnpm test:e2e:image`, for example `pnpm test:e2e:image --project=chromium-desk`.
+
 - **The seasons sheet names the equinoxes and the solstices** (MODULES-678). March and September are the equinoxes and June and December the solstices. One fact gives the noon Sun's height and the length of the longest day at 45 degrees north. `dayLengthHours` and `noonAltitude` answer the same for any latitude. The Sun is taken as a point and the air is ignored, so an equinox is twelve hours.
 
 - **The Japanese meteors guide uses the reviewer's wording** (MODULES-883). The line-drawn globe is named as the other guides name it, the out-of-sight heading is no longer easy to read as a held clock, and the limits heading matches the other guides. Four shower names (the Daytime Arietids, the Aurigids, the Daytime Sextantids and the Puppid-Velids) are marked as usual names, not yet confirmed against a Japanese meteor society's list. The zenithal hourly rate's Japanese term and the calendar's fuller Japanese name stay until that source is read.
@@ -49,7 +51,7 @@
 
 - **Every demo page says what it is and credits its data** (MODULES-1764). The build writes kazoku-ui's page header and credit line where the page marks `<!--frame:header-->` and `<!--frame:credits-->`. An embed has the credit line only, fixed in the corner so the picture still fills the frame, and the corner link stays the one control. On a phone the line globe draws smaller, so the globe and the bar's first row stay in the first screen under that header. In a short window the tools row steps aside, so the space view keeps its height and its middle stays on screen, where a drag can reach it. The family's checker is kazoku-ui's of 2026-11-11b. Tests: `test/page-frame.test.ts`, `test/standard.test.ts`.
 
-- **The CI-image browser run is a script** (MODULES-1763). `pnpm test:e2e:image` runs the demo tests in Microsoft's Playwright image at 4 CPUs. Playwright arguments go after `--`.
+- **The CI-image browser run is a script** (MODULES-1763). `pnpm test:e2e:image` runs the demo tests in Microsoft's Playwright image at 4 CPUs.
 
 ## 0.68.1 - 2026-11-23
 
