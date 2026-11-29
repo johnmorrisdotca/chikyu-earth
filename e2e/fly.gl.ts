@@ -87,13 +87,14 @@ function steps(list: { t: number; p: number[]; h: number }[]): { t: number; turn
   return out;
 }
 
-/** The mean of a speed over the two steps between draws just before a moment, and the two just after it. */
-const aroundOf = (list: { t: number; turn: number; lift: number }[], key: "turn" | "lift", at: number): { before: number; after: number } => {
-  const before = list.filter((s) => s.t < at).slice(-2);
-  const after = list.filter((s) => s.t > at).slice(0, 2);
-  const mean = (some: typeof list): number => some.reduce((sum, s) => sum + s[key], 0) / Math.max(1, some.length);
-  return { before: mean(before), after: mean(after) };
-};
+/**
+ * A speed over the step between draws just before a moment, and the one just after it. One step each side, not more: when the software drawing is slow a step is long, and a wider window would measure
+ * how the move slows (a descent cut short coasts to rest in under a second) instead of whether its speed carried across.
+ */
+const aroundOf = (list: { t: number; turn: number; lift: number }[], key: "turn" | "lift", at: number): { before: number; after: number } => ({
+  before: list.filter((s) => s.t < at).at(-1)?.[key] ?? 0,
+  after: list.find((s) => s.t > at)?.[key] ?? 0,
+});
 
 /** No draw is a jump: each step is no more than twice the larger of its neighbours (and a floor for the slow end), and no draw stops the camera while it is still moving on either side. */
 function noJumpNoStop(list: { t: number; turn: number; lift: number }[], key: "turn" | "lift", from: number, to: number, label: string): void {
@@ -184,21 +185,24 @@ test.describe("a fly-to", () => {
     // the height slows to rest without turning back, then the turn sets off: neither jumps nor stops part way
     const rest = s.filter((step) => step.t > at && step.t < at + 900);
     expect(Math.max(...rest.map((step) => step.lift)), "the height does not turn back up").toBeLessThan(0.05);
-    noJumpNoStop(s, "lift", at - 1500, at + 800, "the height");
+    // from where the descent began: the height is held still while the turn goes across, and how long before the change the descent began depends on the height the view opened at
+    const down = s.find((step) => step.t < at && step.lift < 0)!.t;
+    expect(at - down, "it had been coming down a while").toBeGreaterThan(500);
+    noJumpNoStop(s, "lift", down, at + 800, "the height");
     // with no finer pictures asked for, the descent stops where the package's own stay sharp, and says so
     expect(result.second.held).toBe("no-finer");
     expect(Math.abs(result.second.heightKm - 400)).toBeLessThan(5);
     await expect.poll(() => offMiddle(space), { timeout: 10_000 }).toBeLessThan(4);
 
-    // a drag on the view ends a move where it is
-    const going = space.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { phase?: string }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { phase: "across" }), TOKYO);
-    await expect.poll(async () => (await flyOf(space)).flying).toBe(true);
+    // a drag on the view ends a move where it is. The press comes first: the turn across from Lima takes about two seconds, and on a busy machine a press that waits for the move to be seen can come after it has arrived
     // at this size the view sits partly below the fold, and a press has to land on the part of it that is on the screen
     const box = (await space.boundingBox())!;
     const x = box.x + box.width / 2;
     const y = (Math.max(box.y, 0) + Math.min(box.y + box.height, page.viewportSize()!.height)) / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
+    const going = space.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { phase?: string }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { phase: "across" }), TOKYO);
+    await expect.poll(async () => (await flyOf(space)).flying).toBe(true);
     await page.mouse.move(x + 40, y, { steps: 4 });
     await page.mouse.up();
     expect((await going).reason).toBe("stopped");
