@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coveringTile, parseManifest, pointOnEarth, tileColumns, tileLevel, tileRect, tileRows, tilesInView, TEXEL_SLACK, type TileCamera, type TileLayer } from "../src/realistic/tiles.ts";
+import { aheadLevel, coveringTile, parseManifest, pointOnEarth, tileColumns, tileLevel, tileRect, tileRows, tilesInView, TEXEL_SLACK, type TileCamera, type TileLayer } from "../src/realistic/tiles.ts";
 
 const day: TileLayer = { tileSize: 512, levels: [0, 1, 2, 3, 4].map((level) => ({ level, width: 1024 * 2 ** level })) };
 const night: TileLayer = { tileSize: 512, levels: [0, 1, 2, 3].map((level) => ({ level, width: 1024 * 2 ** level })) };
@@ -18,6 +18,28 @@ test("the pyramid is 2^(L+1) columns by 2^L rows, and a tile's edges are where t
   const last = tileRect({ level: 3, col: 15, row: 7 });
   assert.ok(Math.abs(last[2] - Math.PI) < 1e-12);
   assert.ok(Math.abs(last[3] + Math.PI / 2) < 1e-12);
+});
+
+test("the camera ahead of a move asks for the level it needs, at most one finer than the view's, and coarser ones as they are", () => {
+  const levels: TileLayer = { tileSize: 512, levels: [5, 0, 3, 1, 4, 2].map((level) => ({ level, width: 1024 * 2 ** level })) };
+  // from the package's own picture: the first level past it, whatever the camera ahead needs
+  assert.equal(aheadLevel(null, 3, levels, 4096), 3);
+  assert.equal(aheadLevel(null, 5, levels, 4096), 3);
+  // one level finer than the view's at most
+  assert.equal(aheadLevel(3, 5, levels, 4096), 4);
+  assert.equal(aheadLevel(4, 5, levels, 4096), 5);
+  assert.equal(aheadLevel(5, 5, levels, 4096), 5);
+  // the same or coarser, as the camera ahead needs (a move that climbs)
+  assert.equal(aheadLevel(4, 4, levels, 4096), 4);
+  assert.equal(aheadLevel(5, 3, levels, 4096), 3);
+  // nothing needed ahead, or a level the set lacks
+  assert.equal(aheadLevel(3, undefined, levels, 4096), undefined);
+  assert.equal(aheadLevel(3, 7, levels, 4096), undefined);
+  // the levels a set skips are skipped: one level finer is the next the set has
+  const gappy: TileLayer = { tileSize: 512, levels: [3, 5].map((level) => ({ level, width: 1024 * 2 ** level })) };
+  assert.equal(aheadLevel(3, 5, gappy, 4096), 5);
+  // it agrees with the level the camera's own radius needs
+  assert.equal(aheadLevel(3, tileLevel(40_000, levels, 4096), levels, 4096), 4);
 });
 
 test("no tile is loaded while the package's 4096 picture is as sharp as the screen", () => {

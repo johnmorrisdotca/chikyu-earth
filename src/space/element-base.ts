@@ -38,7 +38,7 @@ import { createGate, frameCap, smallDevice, type Gate } from "../realistic/gate.
 import { framesPerSecond, readSmoothFps, smoothCap, SMOOTH_UP_TO, waitFor, watchLowBattery } from "../realistic/pace.ts";
 import { createFinerHolder, GIBS_ID } from "../door/gibs.ts";
 import { folderSource } from "../door/map.ts";
-import type { TileSources, TileStats } from "../realistic/tile-set.ts";
+import { TILE_AHEAD_MS, type TileSources, type TileStats } from "../realistic/tile-set.ts";
 import { setThreeLoader, takeRenderer } from "../realistic/shared.ts";
 import type { ThreeParts } from "../realistic/textures.ts";
 import type { LightMode } from "../realistic/earth.ts";
@@ -675,6 +675,7 @@ export class ChikyuSpace extends HTMLElement {
       sources: () => this.#tileSources(),
       onTiles: (layers) => this.dispatchEvent(new CustomEvent("chikyu-tiles", { detail: { layers } })),
       onTilesDrawn: () => this.#showFinerCredit(),
+      ahead: () => this.#flyAhead(),
     });
     this.#view = taken.renderer.view(this.#stage, item, { still: null });
     this.#set("loading");
@@ -1310,6 +1311,17 @@ export class ChikyuSpace extends HTMLElement {
       return;
     }
     this.#askFlyFrame();
+  }
+
+  /**
+   * Where the move running has the camera `TILE_AHEAD_MS` from now, for the tiles to fetch ahead, or `null` at rest. Never below half the height it has now: a tile level is twice as fine as the one
+   * before, so the camera ahead is at most one level ahead and sees the whole of that level where the camera will first need it.
+   */
+  #flyAhead(): FlyPoint | null {
+    if (!this.#flight) return null;
+    const now = performance.now();
+    const next = flyAt(this.#flight.plan, now + TILE_AHEAD_MS);
+    return { aim: next.aim, heightKm: Math.max(next.heightKm, flyAt(this.#flight.plan, now).heightKm / 2) };
   }
 
   /** Ask for the next frame of the move running, once: a move that takes over another goes on in the frame already asked for. */
@@ -3204,7 +3216,7 @@ export class ChikyuSpace extends HTMLElement {
       bodyLabel: { on: this.#model.bodyLabel.settings !== null, text: this.#model.bodyLabel.text, ...this.#model.bodyLabel.drawn },
       sky: this.#sky?.stats ?? { on: false, loaded: false, names: 0, figures: 0, picked: null, pick: null, hover: null, constellations: 0, culture: "iau", renders: 0, lang: "", stars: [] },
       followModel: this.#model.followModel,
-      tiles: this.#model.tiles?.stats ?? { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 0, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false },
+      tiles: this.#model.tiles?.stats ?? { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 0, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false, ahead: { requested: 0, ready: 0 } },
       places: { ...(this.#placeLayer?.stats ?? { places: 0, hidden: 0, shown: 0, labels: 0, renders: 0, rings: 0, satelliteNames: 0, marks: 0, groups: 0, sprites: 0, dots: 0, omitted: 0 }) },
       hereCity: this.#here?.stats ?? { on: false, maxKm: 0, loaded: false, pending: false },
       cityNames: this.#cities?.stats ?? { on: false, max: 0, radius: 0, tiers: [], cities: 0, names: 0, renders: 0 },

@@ -8,7 +8,7 @@ import { sphere } from "../realistic/earth.ts";
 import { BODY_FRAG, CLOUD_FRAG, GLOW_FRAG, GLOW_VERT, SURFACE_FRAG, SURFACE_VERT } from "../realistic/shaders.ts";
 import { createTextureSet, type ThreeParts } from "../realistic/textures.ts";
 import { createTileSet, type TileSet, type TileSources } from "../realistic/tile-set.ts";
-import type { TilePerspective } from "../realistic/tiles.ts";
+import type { TileCamera, TilePerspective } from "../realistic/tiles.ts";
 import type { Layer } from "../realistic/tiers.ts";
 import type { LightMode } from "../realistic/earth.ts";
 import { createTrack, orbitPath, PLANETS, type Frame, type PlanetName, type Vec3 } from "./ephemeris.ts";
@@ -561,6 +561,8 @@ export interface SpaceDeps {
   onTiles?: (layers: Record<string, number>) => void;
   /** Told at the end of a draw, after the map tiles are placed, so a credit line can follow which tiles are on screen. */
   onTilesDrawn?: () => void;
+  /** While a fly-to runs: where it has the camera `TILE_AHEAD_MS` from now (the unit vector of the point under it in the Earth's axes, and its height), for the tiles to fetch ahead; else `null`. */
+  ahead?: () => { aim: Vec3; heightKm: number } | null;
 }
 
 /** An inertial direction from the Earth's centre, in scene axes, for right ascension and declination in degrees. */
@@ -896,6 +898,8 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
       const upAxis = new three.Vector3(0, 1, 0);
       const eye = new three.Vector3();
       const ray = new three.Vector3();
+      const aheadCamera = new three.PerspectiveCamera();
+      const aheadEye = new three.Vector3();
 
       const placeAll = (at: Frame): Record<BodyName, Vec3> => {
         const sunAt = placeSun(model.mode, at.sun);
@@ -1298,28 +1302,44 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             eye.copy(camera.position).applyAxisAngle(upAxis, -turn);
             const away = Math.max(1e-4, eye.length() - 1);
             const focal = size.height / 2 / half;
-            const look: TilePerspective = {
-              eye: [eye.x, eye.y, eye.z],
+            const perspective = (seen: THREE.PerspectiveCamera, at: THREE.Vector3): TilePerspective => ({
+              eye: [at.x, at.y, at.z],
               project: (point) => {
-                projected.set(point[0], point[1], point[2]).applyAxisAngle(upAxis, turn).project(camera);
+                projected.set(point[0], point[1], point[2]).applyAxisAngle(upAxis, turn).project(seen);
                 if (projected.z > 1 || projected.z < -1) return null;
                 return { x: ((projected.x + 1) / 2) * size.width, y: ((1 - projected.y) / 2) * size.height };
               },
               ground: (x, y) => {
-                ray.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2, 0.5).unproject(camera).sub(camera.position).normalize().applyAxisAngle(upAxis, -turn);
+                ray.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2, 0.5).unproject(seen).sub(seen.position).normalize().applyAxisAngle(upAxis, -turn);
                 // the nearer point where the line from the camera meets the unit sphere, if it does
-                const b = eye.dot(ray);
-                const rest = b * b - (eye.lengthSq() - 1);
+                const b = at.dot(ray);
+                const rest = b * b - (at.lengthSq() - 1);
                 if (rest < 0) return null;
                 const t = -b - Math.sqrt(rest);
-                return t < 0 ? null : [eye.x + t * ray.x, eye.y + t * ray.y, eye.z + t * ray.z];
+                return t < 0 ? null : [at.x + t * ray.x, at.y + t * ray.y, at.z + t * ray.z];
               },
-            };
+            });
+            const look = perspective(camera, eye);
+            // a fly-to's camera a moment from now, looking at the Earth's centre as the view's own does, for the tiles it will need
+            const next = focus === "Earth" && !ride ? deps.ahead?.() : null;
+            let ahead: TileCamera | undefined;
+            if (next) {
+              const distance = 1 + next.heightKm / 6371;
+              aheadEye.set(next.aim[0] * distance, next.aim[1] * distance, next.aim[2] * distance);
+              aheadCamera.copy(camera);
+              aheadCamera.position.copy(aheadEye).applyAxisAngle(upAxis, turn);
+              aheadCamera.up.set(0, 1, 0);
+              aheadCamera.lookAt(0, 0, 0);
+              aheadCamera.near = Math.max(1e-6, (distance - 1) * 0.5);
+              aheadCamera.updateProjectionMatrix();
+              aheadCamera.updateMatrixWorld();
+              ahead = { lon: 0, lat: 0, width: size.width, height: size.height, panX: 0, panY: 0, radius: focal / Math.max(1e-4, distance - 1), perspective: perspective(aheadCamera, aheadEye) };
+            }
             // the clouds give way as their texels grow past the map tiles' pixels, fragment by fragment: the tiles' radius is `focal / distance`, so a texel is `texelK / distance` pixels wide; `cloudShown` is the nearest ground's
             model.cloudShown = cloudFade((focal / away) * model.ratio(), model.cloudFade);
             cloudMaterial.uniforms["fadeGone"]!.value = model.cloudFade;
             cloudMaterial.uniforms["texelK"]!.value = (2 * Math.PI * focal * model.ratio()) / CLOUD_WIDTH;
-            tiles.sync({ lon: 0, lat: 0, width: size.width, height: size.height, panX: 0, panY: 0, radius: focal / away, perspective: look }, [sunLocal.value.x, sunLocal.value.y, sunLocal.value.z], true, model.ratio());
+            tiles.sync({ lon: 0, lat: 0, width: size.width, height: size.height, panX: 0, panY: 0, radius: focal / away, perspective: look }, [sunLocal.value.x, sunLocal.value.y, sunLocal.value.z], true, model.ratio(), ahead);
             deps.onTilesDrawn?.();
           }
           let paintedBodies = sunSlot.drawing ? 1 : 0;

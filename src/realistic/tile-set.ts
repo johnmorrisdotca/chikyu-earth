@@ -8,7 +8,7 @@ import { DEFAULT_LEVELS, tileKeyParts, tilePlace, type EarthMapSource } from "..
 import { TILE_FRAG, TILE_VERT } from "./shaders.ts";
 import type { ThreeParts } from "./textures.ts";
 import { MAX_TEXTURE, TIERS } from "./tiers.ts";
-import { coveringTile, gridTilesInView, TEXEL_SLACK, tileColumns, tileLevel, tileRect, tileRows, tilesInView, type TileCamera, type TileId, type TileLayer, type VisibleTile } from "./tiles.ts";
+import { aheadLevel, coveringTile, gridTilesInView, TEXEL_SLACK, tileColumns, tileLevel, tileRect, tileRows, tilesInView, type TileCamera, type TileId, type TileLayer, type VisibleTile } from "./tiles.ts";
 
 /**
  * The most tiles held at once, day and night together, about a megabyte and a third of graphics memory each (a 512 pixel square with its mipmaps).
@@ -33,6 +33,19 @@ export const TILE_LIMIT = 48;
  * ```
  */
 export const TILE_KEEP_MS = 4000;
+
+/**
+ * How far ahead a move looks for its tiles, in milliseconds: the element hands the tile set the camera where the move has it this long from now, and the tiles that camera needs are fetched after
+ * those in view, so they are in hand when the camera gets there.
+ *
+ * @example
+ * ```ts
+ * import { TILE_AHEAD_MS } from "@johnmorrisdotca/chikyu-earth/realistic";
+ *
+ * console.log(TILE_AHEAD_MS); // 600
+ * ```
+ */
+export const TILE_AHEAD_MS = 600;
 
 /**
  * The bytes of decoded tiles the view holds, all sources together: 72 MB, which is the 48 tiles it has always held (`TILE_LIMIT`, a 512 pixel square with its mipmaps is 1.4 MB). A tile that arrives when the view needs every tile it holds,
@@ -157,10 +170,16 @@ export interface TileStats {
   finer: number | null;
   /** True while a finer tile is still fading in. At rest, after the fade, this is false and nothing is drawn for it. */
   fading: boolean;
+  /**
+   * The tiles held for where a move takes the camera next and not in view yet: those asked for (loading or arrived), and those of them that have arrived. They are not drawn until the view needs them,
+   * and count in the budget. Both are 0 at rest.
+   */
+  ahead: { requested: number; ready: number };
 }
 
 export interface TileSet {
-  sync(camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number): void;
+  /** Put the tiles right for a draw. `ahead`, while a move runs, is where it has the camera `TILE_AHEAD_MS` from now: its tiles, at most one level finer than the view's, are fetched after those in view. */
+  sync(camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, ahead?: TileCamera): void;
   readonly stats: TileStats;
   dispose(): void;
 }
@@ -233,6 +252,14 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
   const failed = new Map<string, number>();
   let queue: { layer: "day" | "night" | "finer"; id: TileId; key: string; grid?: MapGridLevel }[] = [];
   let wantedKeys = new Set<string>();
+  /** The tiles the camera ahead needs that the view does not, and those of them that failed or did not fit (not asked for again while they stay ahead). */
+  let aheadKeys = new Set<string>();
+  const aheadSkipped = new Set<string>();
+  /**
+   * What the camera ahead asked for in the last `TILE_AHEAD_MS`, by key, with when it last did. A descent sees less ground as it comes down, so the camera ahead soon stops seeing the edge of a level it
+   * asked for; the camera itself still comes past there, so those tiles are still fetched.
+   */
+  const aheadAsked = new Map<string, { layer: "day" | "night"; id: TileId; key: string; at: number }>();
   /** Grid tiles in view this frame, by the key the source named. */
   let gridSeen = new Set<string>();
   let finerLevel: number | null = null;
@@ -330,6 +357,9 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     for (const entry of [...entries.values()]) drop(entry);
     queue = [];
     wantedKeys = new Set();
+    aheadKeys = new Set();
+    aheadSkipped.clear();
+    aheadAsked.clear();
     failed.clear();
     manifestFetch?.abort();
     manifestFetch = undefined;
@@ -387,19 +417,23 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
         () => {
           if (entries.get(key) === entry) {
             entry.ready = true;
-            // a tile that does not fit under the budget even when everything not needed is let go is refused, and counted: the view draws what it holds
-            if (heldBytes() > budget) sweep(true);
+            // a tile that does not fit under the budget even when everything not needed is let go is refused, and counted: the view draws what it holds. A tile fetched ahead makes room only from
+            // tiles nobody wants, and is not drawn until the view needs it
+            const inView = wantedKeys.has(key);
+            if (heldBytes() > budget) sweep(inView ? "view" : "ahead");
             if (heldBytes() > budget) {
               refused += 1;
-              failed.set(key, clock());
+              if (inView) failed.set(key, clock());
+              else aheadSkipped.add(key);
               drop(entry);
-            } else deps.invalidate();
+            } else if (inView) deps.invalidate();
           }
           settled();
         },
         () => {
           if (entries.get(key) === entry) {
-            failed.set(key, clock());
+            if (wantedKeys.has(key)) failed.set(key, clock());
+            else aheadSkipped.add(key);
             drop(entry);
           }
           settled();
@@ -420,11 +454,13 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     return coveringTile(tile, level);
   };
 
-  const choose = (camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number): { level: number | null; day: VisibleTile[]; night: TileId[] } => {
+  /** The level and the tiles a camera needs; `now`, for a camera ahead, is the view's level, which it goes no more than one level finer than. */
+  const choose = (camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, now?: number | null): { level: number | null; day: VisibleTile[]; night: TileId[] } => {
     const day = manifest?.layers["day"];
     if (!day || deps.cap() < MAX_TEXTURE) return { level: null, day: [], night: [] };
     const nightLayer = night ? nightLevels() : undefined;
     let level = tileLevel(camera.radius * ratio, day, baseDay);
+    if (now !== undefined) level = aheadLevel(now, level, day, baseDay);
     while (level !== undefined) {
       const tiles = tilesInView(level, camera, sun);
       const seen = new Set<string>();
@@ -551,11 +587,17 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     }
   };
 
-  /** Free what is no longer wanted: past its time, or the oldest first when over the limit or the budget (`all`: everything not wanted, for room). True when something on the sphere went. */
-  const sweep = (all = false): boolean => {
+  /**
+   * Free what is no longer wanted: past its time, or the oldest first when over the limit or the budget. For room under the budget, everything not wanted goes until it fits: for a tile in view
+   * (`view`), the tiles fetched ahead too, last; for a tile fetched ahead (`ahead`), only tiles nobody wants. True when something on the sphere went.
+   */
+  const sweep = (room?: "view" | "ahead"): boolean => {
     const now = clock();
+    const all = room !== undefined;
     let changed = false;
-    const unwanted = [...entries.values()].filter((entry) => !wantedKeys.has(entry.key)).sort((a, b) => a.lastWanted - b.lastWanted);
+    const unwanted = [...entries.values()]
+      .filter((entry) => !wantedKeys.has(entry.key) && (room === "view" || !aheadKeys.has(entry.key)))
+      .sort((a, b) => Number(aheadKeys.has(a.key)) - Number(aheadKeys.has(b.key)) || a.lastWanted - b.lastWanted);
     for (const entry of unwanted) {
       if (!all && now - entry.lastWanted < TILE_KEEP_MS && entries.size <= limit && heldBytes() <= budget) continue;
       if (all && heldBytes() <= budget) break;
@@ -568,7 +610,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
 
   const arm = (): void => {
     if (timer !== undefined || disposed) return;
-    const unwanted = [...entries.values()].filter((entry) => !wantedKeys.has(entry.key));
+    const unwanted = [...entries.values()].filter((entry) => !wantedKeys.has(entry.key) && !aheadKeys.has(entry.key));
     if (unwanted.length === 0) return;
     const oldest = Math.min(...unwanted.map((entry) => entry.lastWanted));
     timer = setTimeout(
@@ -586,6 +628,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
 
   return {
     get stats(): TileStats {
+      const aheadHeld = [...entries.values()].filter((entry) => aheadKeys.has(entry.key));
       return {
         ready: manifest != null,
         level: wantedLevel,
@@ -599,9 +642,10 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
         used: Object.fromEntries(used),
         finer: finerLevel,
         fading,
+        ahead: { requested: aheadHeld.length, ready: aheadHeld.filter((entry) => entry.ready).length },
       };
     },
-    sync(camera, sun, night, ratio) {
+    sync(camera, sun, night, ratio, ahead) {
       if (disposed) return;
       const now = deps.sources();
       if (now.day !== current.day || now.night !== current.night || now.finer !== current.finer) {
@@ -665,9 +709,25 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
       if (current.finer?.grid && floor !== undefined) finerLevel = addGrid(current.finer, "finer", floor, wanted.day.length + wanted.night.length + jobs.length);
       gridSeen = new Set(jobs.map((job) => job.key));
       wantedKeys = new Set([...wanted.day.map((tile) => keyOf("day", tile)), ...wanted.night.map((id) => keyOf("night", id)), ...jobs.map((job) => job.key)]);
+      // where a move takes the camera next: the tiles it needs and the view does not, after those in view and no more than the limit leaves room for
+      const next = ahead && pyramidReady ? choose(ahead, sun, night, ratio, wanted.level) : { level: null, day: [] as VisibleTile[], night: [] as TileId[] };
+      if (!ahead) aheadAsked.clear();
+      for (const item of [
+        ...next.day.map((tile) => ({ layer: "day" as const, id: { level: tile.level, col: tile.col, row: tile.row }, key: keyOf("day", tile) })),
+        ...next.night.map((id) => ({ layer: "night" as const, id, key: keyOf("night", id) })),
+      ]) {
+        aheadAsked.delete(item.key);
+        aheadAsked.set(item.key, { ...item, at });
+      }
+      for (const [key, item] of aheadAsked) if (wantedKeys.has(key) || at - item.at > TILE_AHEAD_MS) aheadAsked.delete(key);
+      // the camera ahead's own first, the middle of its view first, then what it saw a moment ago, the newest first
+      const asked = [...aheadAsked.values()];
+      const nextItems = [...asked.filter((item) => item.at === at), ...asked.filter((item) => item.at < at).reverse()].slice(0, Math.max(0, limit - wantedKeys.size));
+      aheadKeys = new Set(nextItems.map((item) => item.key));
+      for (const key of [...aheadSkipped]) if (!aheadKeys.has(key)) aheadSkipped.delete(key);
       // a tile that failed is asked for again only after it has left the view and come back (the view changed), never on a timer and never while it stays in view: at rest the door sends nothing
       for (const key of [...failed.keys()]) if (!wantedKeys.has(key)) failed.delete(key);
-      for (const key of wantedKeys) {
+      for (const key of [...wantedKeys, ...aheadKeys]) {
         const entry = entries.get(key);
         if (entry) entry.lastWanted = at;
       }
@@ -675,6 +735,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
         ...wanted.day.map((tile) => ({ layer: "day" as const, id: { level: tile.level, col: tile.col, row: tile.row }, key: keyOf("day", tile) })),
         ...wanted.night.map((id) => ({ layer: "night" as const, id, key: keyOf("night", id) })),
         ...jobs.map((job) => ({ layer: job.layer, id: job.id, key: job.key, grid: job.grid })),
+        ...nextItems.filter((item) => !aheadSkipped.has(item.key) && !failed.has(item.key)),
       ].filter((item) => !failed.has(item.key) && !entries.has(item.key));
       pump();
 

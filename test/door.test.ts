@@ -76,7 +76,7 @@ interface Rig {
   invalidated: number;
   set: ReturnType<typeof createTileSet>;
   assets: ReturnType<typeof createAssetCache>;
-  sync(camera?: TileCamera): void;
+  sync(camera?: TileCamera, ahead?: TileCamera): void;
   dispose(): void;
 }
 
@@ -88,8 +88,8 @@ function rig(sources: TileSources, options: { budgetBytes?: number; limit?: numb
     invalidated: 0,
     assets,
     set: undefined as never,
-    sync(camera = CAMERA) {
-      state.set.sync(camera, SUN, true, 1);
+    sync(camera = CAMERA, ahead) {
+      state.set.sync(camera, SUN, true, 1, ahead);
     },
     dispose() {
       state.set.dispose();
@@ -257,7 +257,7 @@ test("3. removing, switching off or ignoring a source gives the first picture ba
   earth.sync();
   await until(() => day.aborted.length === started.length, "the aborts");
   assert.deepEqual([...day.aborted].sort(), [...started].sort());
-  assert.deepEqual(earth.set.stats, { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 6, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false });
+  assert.deepEqual(earth.set.stats, { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 6, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false, ahead: { requested: 0, ready: 0 } });
   assert.equal(earth.assets.stats().entries, 0, "nothing of it is kept");
   // and it comes back when the page puts it back
   const again = mine("mine");
@@ -477,6 +477,65 @@ test("6. more tiles than the budget leaves the held bytes at or under it, refuse
   assert.ok(stats.held <= 3 && stats.held > 0, `${stats.held} tiles held`);
   assert.ok(stats.refused > 0, "the tiles that did not fit are counted");
   assert.ok(stats.shown <= stats.held, "what is drawn is what is held");
+  earth.dispose();
+});
+
+/** Where a descent has the camera a moment from now: four times nearer, so level 4 is wanted there (`tileLevel`). */
+const NEARER: TileCamera = { ...CAMERA, radius: 4000 };
+const isLevel = (n: number) => (key: string) => key.includes(`/${n}/`);
+
+test("6b. while a move runs, the tiles of the camera ahead are fetched after those in view, held and counted but not drawn and no draw asked for, kept, and in hand when the camera gets there; none at rest", async () => {
+  const day = mine();
+  const earth = rig({ day: day.source });
+  earth.sync();
+  await until(() => earth.set.stats.ready, "the levels");
+  earth.sync(CAMERA, NEARER);
+  await until(() => earth.set.stats.loading === 0 && earth.set.stats.ahead.requested > 0, "the loads");
+  const first = day.calls.findIndex(isLevel(4));
+  assert.ok(first > 0 && day.calls.slice(0, first).every(isLevel(3)) && day.calls.slice(first).every(isLevel(4)), "the tiles in view (level 3) first, then the camera ahead's (level 4)");
+  assert.equal(earth.set.stats.level, 3);
+  const { ahead } = earth.set.stats;
+  assert.equal(ahead.ready, ahead.requested, "every tile ahead has arrived");
+  assert.equal(ahead.requested, day.calls.filter(isLevel(4)).length);
+  // the next draws put the tiles in view on the sphere (eight a draw), and only those: a tile ahead is not drawn, and the draws after ask for nothing
+  for (let draw = 0; draw < 4; draw += 1) earth.sync(CAMERA, NEARER);
+  const shown = earth.set.stats.shown;
+  assert.equal(shown, day.calls.filter(isLevel(3)).length);
+  const invalidated = earth.invalidated;
+  earth.sync(CAMERA, NEARER);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(earth.set.stats.shown, shown);
+  assert.equal(earth.invalidated, invalidated, "nothing new to draw");
+  // the camera gets there: level 4 is wanted, and every tile of it is already in hand
+  const calls = day.calls.length;
+  for (let draw = 0; draw < 4; draw += 1) earth.sync(NEARER);
+  assert.equal(earth.set.stats.level, 4);
+  assert.equal(day.calls.length, calls, "no tile is fetched when the camera gets there");
+  assert.equal(earth.set.stats.loading, 0);
+  assert.ok(earth.set.stats.shown >= ahead.requested, "the tiles fetched ahead are on the sphere");
+  assert.deepEqual(earth.set.stats.ahead, { requested: 0, ready: 0 }, "at rest nothing is held ahead");
+  earth.dispose();
+});
+
+test("6c. tiles fetched ahead count in the budget: one that does not fit is refused and counted, and never pushes out a tile in view", async () => {
+  const day = mine();
+  const tile = imageBytes({ width: 512, height: 512, image: { width: 512, height: 512 } });
+  const probe = rig({ day: mine().source });
+  probe.sync();
+  await until(() => probe.set.stats.ready, "the levels");
+  probe.sync();
+  await until(() => probe.set.stats.loading === 0 && probe.set.stats.held > 0, "the loads");
+  const inView = probe.set.stats.held;
+  probe.dispose();
+  const earth = rig({ day: day.source }, { budgetBytes: tile * (inView + 2) });
+  earth.sync();
+  await until(() => earth.set.stats.ready, "the levels");
+  earth.sync(CAMERA, NEARER);
+  await until(() => earth.set.stats.loading === 0 && earth.set.stats.refused > 0, "the loads");
+  const stats = earth.set.stats;
+  assert.ok(stats.heldBytes <= tile * (inView + 2), `${stats.heldBytes} bytes held`);
+  assert.equal(stats.ahead.ready, 2, "two tiles ahead fit");
+  assert.equal(stats.held - stats.ahead.requested, inView, "every tile in view is kept");
   earth.dispose();
 });
 

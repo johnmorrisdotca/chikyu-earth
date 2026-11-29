@@ -167,6 +167,33 @@ export function tileLevel(radiusPx: number, layer: TileLayer, baseWidth: number)
 }
 
 /**
+ * The level to fetch ahead for where a move takes the camera next: the level that camera needs (`ahead`, from `tileLevel`), but at most one level finer than the view has now (`now`, `null` when the
+ * package's own picture is sharp enough), so a fast descent never asks for a level it will pass straight through.
+ *
+ * @param now - The level the view wants now, or `null`.
+ * @param ahead - The level the camera ahead needs, or `undefined` when it needs none.
+ * @param layer - The levels the set has for this layer.
+ * @param baseWidth - The width of the picture the tiles are laid over, 4096 for the day map.
+ * @returns A level in `layer`, or `undefined` when nothing is worth fetching ahead.
+ *
+ * @example
+ * ```ts
+ * import { aheadLevel, type TileLayer } from "@johnmorrisdotca/chikyu-earth/realistic";
+ *
+ * const day: TileLayer = { tileSize: 512, levels: [3, 4, 5].map((level) => ({ level, width: 1024 * 2 ** level })) };
+ * console.log(aheadLevel(null, 5, day, 4096), aheadLevel(3, 5, day, 4096), aheadLevel(5, 3, day, 4096)); // 3 4 3
+ * ```
+ */
+export function aheadLevel(now: number | null, ahead: number | undefined, layer: TileLayer, baseWidth: number): number | undefined {
+  if (ahead === undefined) return undefined;
+  const finer = layer.levels.filter((entry) => entry.width > baseWidth).sort((a, b) => a.width - b.width);
+  const want = finer.findIndex((entry) => entry.level === ahead);
+  if (want < 0) return undefined;
+  const top = now === null ? 0 : finer.findIndex((entry) => entry.level === now) + 1;
+  return finer[Math.min(want, Math.max(0, top))]!.level;
+}
+
+/**
  * The tile of a coarser or the same level that holds a tile.
  *
  * @param tile - A tile.

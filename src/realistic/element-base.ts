@@ -1400,7 +1400,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       lightFade: { mix: this.#model.lightFade.mix, fading: this.#model.lightFade.fading },
       cloudFade: this.#model.cloudShown,
       paths: this.#pathControls?.stats() ?? emptyPathStats(),
-      tiles: this.#model.tiles?.stats ?? { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 0, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false },
+      tiles: this.#model.tiles?.stats ?? { ready: false, level: null, held: 0, shown: 0, loading: 0, failed: 0, requested: 0, heldBytes: 0, refused: 0, used: {}, finer: null, fading: false, ahead: { requested: 0, ready: 0 } },
       draws: stats?.draws ?? 0,
       contexts: stats?.contexts ?? 0,
       canvas: stats?.canvas ?? { width: 0, height: 0, pixels: 0 },
