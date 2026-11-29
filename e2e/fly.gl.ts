@@ -3,7 +3,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { DOWNGRADE_AFTER_MS } from "../src/realistic/textures.ts";
 import { MOON_KEEP_MS } from "../src/space/scene.ts";
-import { COUNT_SCRIPT, counts, untilStill } from "./gl.ts";
+import { COUNT_SCRIPT, counts, EARTH, untilStill } from "./gl.ts";
 import { routeTiles } from "./tiles-fixture.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -23,13 +23,14 @@ interface FlyStats {
 }
 const flyOf = (space: Locator): Promise<FlyStats> => space.evaluate((el) => (Reflect.get(el, "stats") as { fly: FlyStats }).fly);
 
-async function openSpace(page: Page, query = ""): Promise<Locator> {
+async function openSpace(page: Page, query = "", look: "space" | "realistic" = "space"): Promise<Locator> {
+  const tag = look === "space" ? SPACE : EARTH;
   // a smaller view, so the software drawing gives enough frames a second to read speeds from
   await page.setViewportSize({ width: 720, height: 560 });
   await page.addInitScript(COUNT_SCRIPT);
-  await page.goto(`/chikyu-earth/?look=space&speed=0&time=2026-11-02T03:00Z&center=10,20${query}`);
-  const space = page.locator(SPACE);
-  await page.locator(`${SPACE}[data-state=live]`).waitFor({ timeout: 60_000 });
+  await page.goto(`/chikyu-earth/?look=${look}&speed=0&time=2026-11-02T03:00Z&center=10,20${query}`);
+  const space = page.locator(tag);
+  await page.locator(`${tag}[data-state=live]`).waitFor({ timeout: 60_000 });
   // with motion allowed the demo opens with the view turning: hold it, so what moves is the fly-to alone
   await page.locator("kazoku-view-controls").evaluate((el) => (el as HTMLElement & { pause(): void }).pause());
   await untilStill(page);
@@ -52,12 +53,12 @@ const offMiddle = async (space: Locator): Promise<number> => {
  * Record each step of the move as the controls hand it to the page (`kazoku-viewchange`, reason `fly`), with the time it was made: the point under the camera (from the yaw and the tilt, the view's
  * centre being at latitude 20) and the height the element then has. The software drawing comes late and at uneven times, so the steps are read where the move makes them, not from the draws.
  */
-const record = (space: Locator): Promise<void> =>
-  space.evaluate((el) => {
+const record = (space: Locator, reasons = ["fly"]): Promise<void> =>
+  space.evaluate((el, reasons) => {
     const samples: { t: number; p: number[]; h: number }[] = [];
     const listen = (event: Event): void => {
       const detail = (event as CustomEvent<{ yaw: number; tilt: number; reason: string }>).detail;
-      if (detail.reason !== "fly") return;
+      if (!reasons.includes(detail.reason)) return;
       const lon = (-detail.yaw * Math.PI) / 180;
       const lat = ((20 - detail.tilt) * Math.PI) / 180;
       const height = (Reflect.get(el, "stats") as { fly: { heightKm: number } }).fly.heightKm;
@@ -65,7 +66,7 @@ const record = (space: Locator): Promise<void> =>
     };
     document.addEventListener("kazoku-viewchange", listen);
     Reflect.set(window, "__fly", { samples, stop: () => document.removeEventListener("kazoku-viewchange", listen), marks: {} as Record<string, number> });
-  });
+  }, reasons);
 const mark = (page: Page, name: string): Promise<void> => page.evaluate((key) => void ((Reflect.get(window, "__fly") as { marks: Record<string, number> }).marks[key] = performance.now()), name);
 const samples = (page: Page): Promise<{ samples: { t: number; p: number[]; h: number }[]; marks: Record<string, number> }> =>
   page.evaluate(() => {
@@ -227,6 +228,115 @@ test.describe("a fly-to", () => {
   });
 });
 
+test.describe("a fly-to on the realistic Earth", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("a goToPlace to London during the turn to Tokyo bends the turn, a flyTo during the descent bends the zoom, both end at the new place, and a drag or the signal ends a move where it is", async ({ page }) => {
+    test.setTimeout(150_000);
+    const earth = await openSpace(page, "", "realistic");
+    await earth.evaluate((el, [tokyo, london]) => Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "favourite" }, { id: "london", ...london, label: "London", kind: "here" }]), [TOKYO, LONDON]);
+    await untilStill(page);
+
+    // the turn: goToPlace hands its steps on as "place", as it always has
+    await record(earth, ["place"]);
+    await mark(page, "tokyo");
+    expect(await earth.evaluate(async (el) => ((await (el as HTMLElement & { goToPlace(text: string): Promise<{ id: string } | undefined> }).goToPlace("tokyo")) as { id: string }).id)).toBe("tokyo");
+    await page.waitForTimeout(400);
+    await mark(page, "london");
+    expect(await earth.evaluate(async (el) => ((await (el as HTMLElement & { goToPlace(text: string): Promise<{ id: string } | undefined> }).goToPlace("London")) as { id: string }).id)).toBe("london");
+    await expect.poll(async () => (await flyOf(earth)).flying, { timeout: 20_000 }).toBe(false);
+    await page.waitForTimeout(300);
+    const turned = await samples(page);
+    const t = steps(turned.samples);
+    const { before, after } = aroundOf(t, "turn", turned.marks["london"]!);
+    console.log(`turn speed before ${before.toFixed(3)} rad/s, after ${after.toFixed(3)} rad/s; ${t.length} steps; ${JSON.stringify(await flyOf(earth))}`);
+    expect(before, "the turn to Tokyo was moving").toBeGreaterThan(0.2);
+    expect(after / before, "the speed carries across the change").toBeGreaterThan(0.6);
+    expect(after / before).toBeLessThan(1.6);
+    noJumpNoStop(t, "turn", turned.marks["tokyo"]! + 60, turned.marks["london"]! + 700, "the turn");
+    expect((await flyOf(earth)).redirects).toBe(1);
+    await expect.poll(() => offMiddle(earth), { timeout: 10_000 }).toBeLessThan(4);
+
+    // the descent: with no tile set the zoom stops at the pictures' own limit, and says so
+    const startKm = (await flyOf(earth)).heightKm;
+    expect(startKm, "the whole disc stands for a camera far out").toBeGreaterThan(10_000);
+    await record(earth);
+    const ends = earth.evaluate((el, [tokyo, lima]) => {
+      const fly = el as HTMLElement & { flyTo(lat: number, lon: number, options?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> };
+      const told: string[] = [];
+      el.addEventListener("chikyu-fly-start", () => told.push("start"));
+      el.addEventListener("chikyu-fly-end", (event) => told.push(`end ${(event as CustomEvent<{ reason: string }>).detail.reason}`));
+      const first = fly.flyTo(tokyo.lat, tokyo.lon, { height: 30 });
+      return new Promise<{ first: { reason: string }; second: { reason: string; heightKm: number; held: string | null }; told: string[]; at: number }>((resolve) => {
+        const wait = (): void => {
+          const stats = Reflect.get(el, "stats") as { fly: { phase: string | null; heightKm: number } };
+          if (stats.fly.phase === "down" && stats.fly.heightKm < 9000) {
+            const at = performance.now();
+            const second = fly.flyTo(lima.lat, lima.lon, { height: 30 });
+            void Promise.all([first, second]).then(([a, b]) => resolve({ first: a, second: b, told, at }));
+          } else requestAnimationFrame(wait);
+        };
+        requestAnimationFrame(wait);
+      });
+    }, [TOKYO, LIMA]);
+    const result = await ends;
+    await page.waitForTimeout(300);
+    const down = steps((await samples(page)).samples);
+    const lift = aroundOf(down, "lift", result.at);
+    console.log(`height speed before ${lift.before.toFixed(3)}, after ${lift.after.toFixed(3)} (log a second); ${JSON.stringify(result)}`);
+    expect(result.first.reason).toBe("redirected");
+    expect(result.second.reason).toBe("arrived");
+    expect(result.told).toEqual(["start", "end redirected", "start", "end arrived"]);
+    expect(lift.before, "it was coming down").toBeLessThan(-0.2);
+    expect(lift.after / lift.before, "the height's speed carries across the change").toBeGreaterThan(0.6);
+    expect(lift.after / lift.before).toBeLessThan(1.6);
+    const rest = down.filter((step) => step.t > result.at && step.t < result.at + 900);
+    expect(Math.max(...rest.map((step) => step.lift)), "the height does not turn back up").toBeLessThan(0.05);
+    expect(result.second.held).toBe("zoom-max");
+    const limit = await page.locator("kazoku-view-controls").evaluate((bar) => (Reflect.get(bar, "controller") as { state: { zoom: number } }).state.zoom);
+    expect(Math.abs(limit - Number((await earth.getAttribute("zoom-max")) ?? 5))).toBeLessThan(1e-6);
+
+    // a drag on the view ends a move where it is: the press first, then the move, then the drag
+    const box = (await earth.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = (Math.max(box.y, 0) + Math.min(box.y + box.height, page.viewportSize()!.height)) / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const going = earth.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { phase?: string }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { phase: "across" }), TOKYO);
+    await expect.poll(async () => (await flyOf(earth)).flying).toBe(true);
+    await page.mouse.move(x + 40, y, { steps: 4 });
+    await page.mouse.up();
+    expect((await going).reason).toBe("stopped");
+    expect((await flyOf(earth)).flying).toBe(false);
+    // and so does the signal, for flyTo and for goToPlace
+    const signalled = earth.evaluate((el, tokyo) => {
+      const stop = new AbortController();
+      setTimeout(() => stop.abort(), 200);
+      return (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { signal?: AbortSignal }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { signal: stop.signal });
+    }, TOKYO);
+    expect((await signalled).reason).toBe("stopped");
+    const placeStopped = await earth.evaluate(async (el) => {
+      const stop = new AbortController();
+      const going = el as HTMLElement & { goToPlace(text: string, o?: { signal?: AbortSignal }): Promise<unknown> };
+      await going.goToPlace("London", { signal: stop.signal });
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const flying = (Reflect.get(el, "stats") as { fly: { flying: boolean } }).fly.flying;
+      stop.abort();
+      return { flying, after: (Reflect.get(el, "stats") as { fly: { flying: boolean } }).fly.flying };
+    });
+    expect(placeStopped).toEqual({ flying: true, after: false });
+
+    // nothing at rest after
+    await page.waitForTimeout(DOWNGRADE_AFTER_MS + 500);
+    await untilStill(page);
+    const rest0 = await counts(page);
+    await page.waitForTimeout(2000);
+    const rest1 = await counts(page);
+    expect(rest1.draws, "no draw at rest").toBe(rest0.draws);
+    expect(rest1.rafRequests, "no frame asked for at rest").toBe(rest0.rafRequests);
+  });
+});
+
 test.describe("the tiles of a descent", () => {
   test.use({ reducedMotion: "no-preference" });
 
@@ -311,5 +421,21 @@ test.describe("for a reader who asked for reduced motion", () => {
     const sea = await space.evaluate((el) => (el as HTMLElement & { flyTo(lat: number, lon: number): Promise<{ heightKm: number; held: string | null }> }).flyTo(30, -40));
     expect(sea.held).toBe("no-finer");
     expect(Math.abs(sea.heightKm - 400)).toBeLessThan(1);
+  });
+
+  test("on the realistic Earth a flyTo goes straight to the place, in one change, held at the zoom limit", async ({ page }) => {
+    test.setTimeout(120_000);
+    const earth = await openSpace(page, "", "realistic");
+    await earth.evaluate((el, tokyo) => Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "here" }]), TOKYO);
+    await untilStill(page);
+    const before = await counts(page);
+    const end = await earth.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 }), TOKYO);
+    expect(end.reason).toBe("arrived");
+    expect(end.held).toBe("zoom-max");
+    expect((await flyOf(earth)).flying).toBe(false);
+    await untilStill(page);
+    const after = await counts(page);
+    expect(after.rafRequests - before.rafRequests, "no frames of a move are asked for").toBeLessThanOrEqual(3);
+    await expect.poll(() => offMiddle(earth), { timeout: 10_000 }).toBeLessThan(4);
   });
 });

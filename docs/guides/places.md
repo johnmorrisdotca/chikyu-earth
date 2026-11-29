@@ -120,11 +120,12 @@ if (!place) console.log("no such place");
 - **The zoom stays.** Only the turn changes; the page zooms if it wants to.
 - **Looking at the Earth.** In the space view the camera must be looking at the Earth: while it rides along or looks at another body, nothing moves and the call resolves `undefined`.
 - **The tilt is held to 90 degrees** either way from `center`, as a drag is: a place more than 90 degrees of latitude from `center` comes as near the middle as that allows. Set `center` near the reader's own place.
-- **A new place bends the turn.** A `goToPlace` while one is still turning does not stop it and start again: the view keeps the speed and the way it is going and curves smoothly toward the new place (on both elements, and in the space view also into and out of a `flyTo`).
+- **A new place bends the turn.** A `goToPlace` while one is still turning does not stop it and start again: the view keeps the speed and the way it is going and curves smoothly toward the new place (on both elements, and also into and out of a `flyTo`).
+- **A signal ends it.** `goToPlace(text, { signal })` takes an `AbortSignal`: aborting it, or a hand on the view, ends the turn where it is. The call still resolves the place once the turn has started.
 
 ## Fly to a place
 
-In the space view, `flyTo(lat, lon, options)` takes the camera to a place in two parts: **across**, the Earth turns under the camera at the height it has until the place is below (along a great circle), then **down**, a descent to `height` kilometres over it (30 by default: the whole of a city in view, still sharp with the finer 30 m pictures). It resolves once the move has ended:
+In the space view and on the realistic Earth, `flyTo(lat, lon, options)` takes the camera to a place in two parts: **across**, the Earth turns under the camera at the height it has until the place is below (along a great circle), then **down**, a descent to `height` kilometres over it (30 by default: the whole of a city in view, still sharp with the finer 30 m pictures). It resolves once the move has ended:
 
 ```js no-run
 const space = document.querySelector("chikyu-space");
@@ -140,6 +141,8 @@ console.log(end.reason, Math.round(end.heightKm), end.held); // "arrived" 30 nul
 - **The zoom follows it down.** Once a fly-to has come lower than about 320 km, the zoom reaches as low as it came, so a reader can zoom out and back in. The view's own turn (Auto-turn) is paused, so the place stays below.
 - **Less motion.** A reader who asked for less motion, `smooth: false`, or a picture that is not live yet goes straight there, height and all.
 - **Events and stats.** `chikyu-fly-start` (`{ lon, lat, phase, heightKm, held }`) and `chikyu-fly-end` (what `flyTo` resolves to) are sent; `stats.fly` says whether a move is going and in which part, the height now, what held the last descent and how many moves were taken over. Nothing runs at rest: a move asks for one frame at a time, at the view's own frame cap, and none once it ends.
+- **The next pictures come first.** While a move runs, the Earth's tile set also fetches the tiles of where the move has the camera 600 ms on (`TILE_AHEAD_MS`), after the tiles in view and no more than one level finer than the view's. They are held, not drawn, until the view needs them, they count in the same memory budget, and `stats.tiles.ahead` counts them (`requested`, and of those `ready`). So the next level is already in hand when the camera comes down to it, and the picture sharpens without a blurred step. Nothing is held ahead at rest.
+- **On the realistic Earth.** `<chikyu-earth-realistic>` has the same `flyTo`, with the same parts, bends, hands, signal, floor, events and `stats.fly`. Its disc has no camera, so its height is the one a camera with the space view's field of view would need to see the ground as large (`stats.fly.heightKm`; about 22,000 km at Fit in a 720 by 560 box). The descent stops at the zoom limit: `zoom-max`, which a tile set raises to 20 or 40 times, is about 550 km in that box, and `held` is `"zoom-max"`. The pan stays, so the place comes to the middle of the disc where the page put it. Its `goToPlace` hands its steps on with the reason `"place"`, as before, and `flyTo` with `"fly"`.
 - **The pure parts.** `planFly`, `flyAt` and `flyStateAt` in `@johnmorrisdotca/chikyu-earth/space` are the move itself, for a test or a page's own camera: the turn and the height are each a quintic that starts with the speed and acceleration the camera has, so the speed and the way it goes are continuous at a change.
 
 ## The reader's own place

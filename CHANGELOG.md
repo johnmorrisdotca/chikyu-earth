@@ -8,6 +8,8 @@
 
 - **The seasons page compares the Sun’s daily path at each capital** (MODULES-678). Choose a country to see the two solstices and the equinoxes on one local-solar-time chart, with daylight hours and noon height in English or Japanese.
 
+- **A fly-to fetches the next pictures ahead, and the realistic Earth can fly too** (MODULES-1582). While a move runs, the tile set also fetches the tiles of where the camera will be 600 ms on, no more than one level finer than the view's, after the tiles in view. It holds them undrawn and counts them in the budget (`stats.tiles.ahead`), so a descent finds each finer level already in hand. `<chikyu-earth-realistic>` gains `flyTo` and a `goToPlace` that takes a `signal`. A new move curves out of the running one, a hand or the signal ends it where it is, and the element sends `chikyu-fly-start` and `chikyu-fly-end` and fills `stats.fly`. The space view's `goToPlace` takes a `signal` too. The fly-to browser checks no longer depend on the height the view opens at or on how fast the machine draws.
+
 - **The satellite and tile checks wait for the work they start** (MODULES-806). The measured wall-clock satellite cases drain the software GPU before they end. The tile freeze check waits for the finer tiles to draw, the coarser tiles to retire and the original texture tiers to return.
 
 ## 0.73.0 - 2026-11-28

@@ -166,6 +166,8 @@ export interface EarthDeps {
   placeSprites?: () => PlaceSpriteData | null;
   /** Told once, when the rings of the places that are not markers of their own were first wanted: whether the picture can draw them (false when the three.js parts handed over lack `Points`). */
   onPlaceRings?: (drawn: boolean) => void;
+  /** While a fly-to runs: the view it has `TILE_AHEAD_MS` from now, for the tiles to fetch ahead; else `null`. */
+  ahead?: () => GlobeView | null;
   /** The painted satellite trail, when the element has one. Read at every draw; nothing is uploaded while `step` returns false. */
   paint?: { data(): Uint8Array; width: number; height: number; step(ms: number): boolean; span(): number; on(): boolean };
 }
@@ -426,7 +428,10 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
           }
           model.drawn = { view: { ...view }, time: model.time, radius, centre: { ...centre } };
           textures.sync(radius * model.ratio());
-          tiles.sync({ lon: look.lon, lat: look.lat, width: size.width, height: size.height, panX: view.panX, panY: view.panY, radius }, [sunDir.value.x, sunDir.value.y, sunDir.value.z], true, model.ratio());
+          const next = deps.ahead?.();
+          const nextLook = next ? lookAt(centre, next) : null;
+          const ahead = next && nextLook ? { lon: nextLook.lon, lat: nextLook.lat, width: size.width, height: size.height, panX: next.panX, panY: next.panY, radius: discRadius(size.width, size.height, next.zoom) } : undefined;
+          tiles.sync({ lon: look.lon, lat: look.lat, width: size.width, height: size.height, panX: view.panX, panY: view.panY, radius }, [sunDir.value.x, sunDir.value.y, sunDir.value.z], true, model.ratio(), ahead);
           deps.onTiled?.();
           // the name written on the Earth: the layer is made the first time the settings ask for it, and keeps itself right
           if (model.bodyLabel.settings && !nameOn) nameOn = createBodyLabelLayer(three, turned, model.bodyLabel, { invalidate: deps.invalidate, ...(deps.onLabelError ? { onError: deps.onLabelError } : {}) });

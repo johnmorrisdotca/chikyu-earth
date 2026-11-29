@@ -1175,17 +1175,17 @@ export class ChikyuSpace extends HTMLElement {
    * Turn the view so a place of `places` is in the middle, at a pace a reader can follow (at once with `smooth: false`, for a reader who asked for less motion, or before the picture is live); the zoom stays.
    * The place is named by its `id`, or by its label in any case. The camera must be looking at the Earth: while it rides along or looks at another body nothing moves. The tilt is held to 90 degrees either
    * way, so a place more than 90 degrees of latitude from `center` comes as near the middle as that allows. A new `goToPlace` or `flyTo` while it turns does not stop it: the turn keeps its speed and
-   * the way it is going and curves to the new place. A hand on the view ends it where it is.
+   * the way it is going and curves to the new place. A hand on the view, or `signal`, ends it where it is.
    *
    * @param text - The place's id or label.
-   * @param options - `smooth` (true by default).
+   * @param options - `smooth` (true by default) and `signal`.
    * @returns The place, once the turn has started; `undefined` when there is no such place or the camera is not looking at the Earth.
    */
-  async goToPlace(text: string, options: { smooth?: boolean } = {}): Promise<Place | undefined> {
+  async goToPlace(text: string, options: { smooth?: boolean; signal?: AbortSignal } = {}): Promise<Place | undefined> {
     const place = findPlace(this.#placeList, text);
     if (!place || !this.#model.lookBase || this.#model.ride) return undefined;
     this.#flyAsks += 1;
-    this.#startFlight(place, { phase: "across", heightKm: null, acrossMs: PLACE_GLIDE_MS, smooth: options.smooth !== false, held: null });
+    if (!options.signal?.aborted) this.#startFlight(place, { phase: "across", heightKm: null, acrossMs: PLACE_GLIDE_MS, smooth: options.smooth !== false, held: null, ...(options.signal ? { signal: options.signal } : {}) });
     return { ...place };
   }
 

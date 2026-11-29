@@ -35,7 +35,9 @@ import { readHereCity } from "../markers/here-city.ts";
 import { createHereCity, type HereCityHost } from "../markers/here-city-host.ts";
 import { bindPlaceKeys, type PlaceKeys } from "../markers/place-keys.ts";
 import { createPlaceLayer, PLACE_STYLE, placeClick, placesLostNotice, readPlaceLook, type PlaceLayer } from "../markers/place-layer.ts";
-import { aimAt, findPlace, glideView } from "../markers/go-to-place.ts";
+import { aimAt, findPlace, PLACE_GLIDE_MS } from "../markers/go-to-place.ts";
+import { descentFloorKm, FLY_HEIGHT_KM, FLY_MIN_KM, flyAim, flyAt, flyLonLat, flyStateAt, flyStill, planFly, type FlyPhase, type FlyPlan, type FlyPoint } from "../space/fly.ts";
+import type { FlyEnd, FlyHeld, FlyOptions } from "../space/element-base.ts";
 import { subsolarPoint } from "./sun.ts";
 import { CITY_NAMES_ATTRIBUTES, CITY_NAMES_STYLE, createCityHost, type CityHost, type CityNamesStyle } from "../cities/host.ts";
 import { project } from "../markers/project.ts";
@@ -59,8 +61,9 @@ export type { CameraMode };
 import type { OverlayHost, OverlayPose } from "../markers/layer.ts";
 import { MAX_TEXTURE, TIERS, type Layer } from "./tiers.ts";
 import { readCloudFade } from "./cloud-fade.ts";
-import type { TileSources, TileStats } from "./tile-set.ts";
-import { mayWriteZoomMax, raisedZoomMax } from "./zoom-reach.ts";
+import { TILE_AHEAD_MS, type TileSources, type TileStats } from "./tile-set.ts";
+import { discHeightKm, discZoom, mayWriteZoomMax, raisedZoomMax } from "./zoom-reach.ts";
+export type { FlyEnd, FlyHeld, FlyOptions };
 
 type EarthLayer = Extract<Layer, "day" | "night" | "clouds" | "water">;
 
@@ -89,6 +92,10 @@ const TIME_EVENT_MS = 250;
 const SUN_RATE = 360 / 86_400;
 /** Tilt to the poles; zoom from a tenth of Fit, which leaves the whole Earth small in the view, to 5 times: the package's own pictures are sharp to about 5 times. */
 const LIMITS = { tiltMax: 90, zoomMin: 0.1, zoomMax: 5 };
+/** A fly-to moving: its plan, the part asked for, the reason its steps are handed on with, the box it was planned in, and how it ends. */
+type Flight = { plan: FlyPlan; phase: FlyPhase; why: "fly" | "place"; box: { width: number; height: number }; finish(reason: FlyEnd["reason"]): void };
+/** What the controls say a reader's own hand did: any of these ends a fly-to where it is. */
+const HANDS = new Set(["drag", "pinch", "wheel", "key", "zoom", "pan", "front", "fit"]);
 
 const readCentre = (value: string | null): GeoPoint | null => {
   if (!value) return null;
@@ -260,8 +267,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** Whether the page has been told that places in sight were left undrawn. */
   #placesLost = { told: false };
   #placeList: Place[] = [];
-  /** Counts the turns to a place, so a new one stops the one before. */
-  #placeGlide = 0;
+  /** The fly-to moving now (`flyTo`, and `goToPlace`'s turn), or null. */
+  #flight: Flight | null = null;
+  /** Counts the asks for a move, so one that is still finding its floor knows a later one took over. */
+  #flyAsks = 0;
+  #flyAsked = false;
+  #flyStats = { moves: 0, redirects: 0, held: null as FlyHeld };
   #hands: ElementControls | undefined;
   /** The view from before a satellite group was framed, put back when the focus is cleared. */
   #focusView: GlobeView | null = null;
@@ -416,6 +427,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.#showFinerCredit();
         this.#door.announce();
       },
+      ahead: () => this.#flyAhead(),
       onSky: (sky) => this.#sky?.frame(sky),
       onLabelError: (error) => this.dispatchEvent(new CustomEvent("chikyu-body-label-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
       placeSprites: () => this.#placeLayer?.sprites ?? null,
@@ -465,7 +477,15 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.addEventListener("focusin", this.#take);
     // before the shared hands (which hear it after this): a plain wheel in an immersive view zooms
     this.addEventListener("wheel", this.#wheel, { capture: true, passive: false });
-    this.#hands = carryControls(this, { initial: this.#model.view, limits: LIMITS, onChange: (state, info) => this.setView(state, info.final) });
+    this.#hands = carryControls(this, {
+      initial: this.#model.view,
+      limits: LIMITS,
+      onChange: (state, info) => {
+        // a hand on the view ends a fly-to where it is
+        if (HANDS.has(info.reason)) this.#flight?.finish("stopped");
+        this.setView(state, info.final);
+      },
+    });
     this.#hover = bindSatelliteHover({
       element: this,
       state: this.#model.satellites,
@@ -852,27 +872,214 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /**
    * Turn the Earth so a place of `places` is in the middle, at a pace a reader can follow (at once with `smooth: false`, for a reader who asked for less motion, or before the picture is live); the zoom
    * and pan stay. The place is named by its `id`, or by its label in any case. The tilt is held to 90 degrees either way, so a place more than 90 degrees of latitude from `center` comes as near the middle
-   * as that allows.
+   * as that allows. A new `goToPlace` or `flyTo` while it turns does not stop it: the turn keeps its speed and the way it is going and curves to the new place. A hand on the view, or `signal`, ends it
+   * where it is.
    *
    * @param text - The place's id or label.
-   * @param options - `smooth` (true by default).
+   * @param options - `smooth` (true by default) and `signal`.
    * @returns The place, once the turn has started; `undefined` when there is no such place.
    */
-  async goToPlace(text: string, options: { smooth?: boolean } = {}): Promise<Place | undefined> {
+  async goToPlace(text: string, options: { smooth?: boolean; signal?: AbortSignal } = {}): Promise<Place | undefined> {
     const place = findPlace(this.#placeList, text);
     if (!place) return undefined;
-    const view = this.#model.view;
-    const from = { yaw: view.yaw, tilt: view.tilt };
-    const to = aimAt(cameraCentre(this.#model), place, from);
-    const bar = this.hasAttribute("data-kazoku-bar") && this.id ? (this.getRootNode() as Document | ShadowRoot).querySelector?.(`kazoku-view-controls[for="${CSS.escape(this.id)}"]`) : null;
-    const controls = (bar ? (Reflect.get(bar, "controller") as ViewController | undefined) : undefined) ?? this.#hands?.controller;
-    const glide = (this.#placeGlide += 1);
-    const set = (yaw: number, tilt: number, final: boolean): void => {
-      if (controls) controls.set({ yaw, tilt }, final, "place");
-      else this.setView({ ...this.#model.view, yaw, tilt }, final);
-    };
-    glideView(set, from, to, options.smooth !== false && !prefersLessMotion() && this.#view?.live === true, () => glide === this.#placeGlide && this.isConnected);
+    this.#flyAsks += 1;
+    if (!options.signal?.aborted) this.#startFlight(place, { phase: "across", heightKm: null, acrossMs: PLACE_GLIDE_MS, smooth: options.smooth !== false, held: null, why: "place", ...(options.signal ? { signal: options.signal } : {}) });
     return { ...place };
+  }
+
+  /**
+   * Fly the view to a place: across, the Earth turns until the place is in the middle of the disc (along a great circle, eased), then down, the disc grows until it shows the place as the space view
+   * does from `height` kilometres (30 by default; the disc has no camera, so its height is the one a camera with the space view's field of view would have to see the ground as large). `phase` asks for
+   * one part alone. A new `flyTo` or `goToPlace` while one is moving does not stop it: the view keeps its speed and the way it is going and curves smoothly into the new move. A hand on the view (a drag,
+   * a pinch, the wheel, a key) or `signal` ends it where it is; a reader who asked for reduced motion, `smooth: false` or a picture that is not live yet goes there at once. The pan stays, so the place
+   * comes to the middle of the disc where the page put it. The controls' own turn (Auto-turn) is paused.
+   *
+   * The descent comes all the way down only where finer pictures lie under the place (`tiles-finer`, over land from 60 degrees south to 80 degrees north); elsewhere it stops at `FLY_FLOOR_KM` (400 km).
+   * It also stops at the zoom limit (`zoom-max`, which a tile set raises to 20 or 40 times), and says so in `held` and `stats.fly`. `chikyu-fly-start` is sent when it starts, with
+   * `{ lon, lat, phase, heightKm, held }`, and `chikyu-fly-end` when it ends, with what it resolves to.
+   *
+   * @param lat - Degrees north.
+   * @param lon - Degrees east.
+   * @param options - `height`, `phase`, `smooth` and `signal` (`FlyOptions`).
+   * @returns How it ended, once it has; `undefined` when a latitude or longitude is not a number.
+   *
+   * @example
+   * ```ts no-run
+   * import type { ChikyuEarthRealistic } from "@johnmorrisdotca/chikyu-earth/realistic/element";
+   *
+   * const earth = document.querySelector("chikyu-earth-realistic") as ChikyuEarthRealistic;
+   * const end = await earth.flyTo(35.69, 139.69, { height: 30 });
+   * console.log(end?.reason, end?.held);
+   * ```
+   */
+  async flyTo(lat: number, lon: number, options: FlyOptions = {}): Promise<FlyEnd | undefined> {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90) return undefined;
+    const ask = (this.#flyAsks += 1);
+    const phase = options.phase ?? "both";
+    let heightKm = phase === "across" ? null : Math.max(FLY_MIN_KM, Number.isFinite(options.height) ? options.height! : FLY_HEIGHT_KM);
+    let held: FlyHeld = null;
+    if (heightKm !== null) {
+      const finer = this.tilesFiner !== null;
+      // only with finer pictures asked for is it worth knowing whether the place is on land: the outlines are loaded then, and once
+      const land = finer ? await import("../place/land.ts").then(({ landAt }) => landAt(lon, lat)).then((answer) => answer.country !== null || answer.near !== null) : false;
+      const floor = descentFloorKm({ finer, land, lat });
+      if (floor !== null && floor > heightKm) {
+        heightKm = floor;
+        held = "no-finer";
+      }
+    }
+    const where = { lon, lat, phase, heightKm: this.#heightKm(), held };
+    // a later move was asked for while this one found its floor
+    if (ask !== this.#flyAsks) return { ...where, reason: "redirected" };
+    if (options.signal?.aborted) return { ...where, reason: "stopped" };
+    return new Promise((resolve) => {
+      this.#startFlight({ lon, lat }, {
+        phase,
+        heightKm,
+        smooth: options.smooth !== false,
+        held,
+        why: "fly",
+        ...(options.signal ? { signal: options.signal } : {}),
+        pause: true,
+        start: (detail) => this.dispatchEvent(new CustomEvent("chikyu-fly-start", { detail, bubbles: true, composed: true })),
+        done: (end) => {
+          this.dispatchEvent(new CustomEvent("chikyu-fly-end", { detail: end, bubbles: true, composed: true }));
+          resolve(end);
+        },
+      });
+    });
+  }
+
+  /** The box the disc is drawn in, never empty. */
+  #flyBox(): { width: number; height: number } {
+    const box = this.getBoundingClientRect();
+    return { width: Math.max(1, box.width), height: Math.max(1, box.height) };
+  }
+
+  /** The height the disc stands for at `zoom`, in kilometres (`discHeightKm`). */
+  #heightKm(zoom = this.#model.view.zoom, box = this.#flight?.box ?? this.#flyBox()): number {
+    return discHeightKm(box.width, box.height, zoom);
+  }
+
+  /** The `<kazoku-view-controls for="...">` bound to this view, when there is one. */
+  #bar(): Element | null {
+    if (!this.hasAttribute("data-kazoku-bar") || !this.id) return null;
+    return (this.getRootNode() as Document | ShadowRoot).querySelector?.(`kazoku-view-controls[for="${CSS.escape(this.id)}"]`) ?? null;
+  }
+
+  /** The controls that drive the view: the bound bar's, else the element's own hands. */
+  #controls(): (ViewController & { limits?: { zoomMin: number; zoomMax: number }; pause?(): void }) | undefined {
+    const bar = this.#bar();
+    return (bar ? (Reflect.get(bar, "controller") as ViewController | undefined) : undefined) ?? this.#hands?.controller;
+  }
+
+  /** Start a move to `to`: the one running hands its speed and turn on to it and ends `redirected`. A descent is held at the controls' zoom limit. */
+  #startFlight(
+    to: GeoPoint,
+    options: { phase: FlyPhase; heightKm: number | null; acrossMs?: number; smooth: boolean; held: FlyHeld; why: "fly" | "place"; signal?: AbortSignal; pause?: boolean; start?: (detail: { lon: number; lat: number; phase: FlyPhase; heightKm: number; held: FlyHeld }) => void; done?: (end: FlyEnd) => void },
+  ): void {
+    const at = performance.now();
+    const box = this.#flight?.box ?? this.#flyBox();
+    const view = this.#model.view;
+    const look = lookAt(cameraCentre(this.#model), view);
+    const now = this.#flight ? flyStateAt(this.#flight.plan, at) : flyStill(flyAim(look.lon, look.lat), this.#heightKm(view.zoom, box));
+    if (this.#flight) {
+      this.#flyStats.redirects += 1;
+      this.#flight.finish("redirected");
+    }
+    let heightKm = options.heightKm;
+    let held = options.held;
+    if (heightKm !== null) {
+      const limits = this.#controls()?.limits ?? LIMITS;
+      const zoom = discZoom(box.width, box.height, heightKm);
+      if (zoom > limits.zoomMax * (1 + 1e-9)) {
+        heightKm = this.#heightKm(limits.zoomMax, box);
+        held = "zoom-max";
+      } else if (zoom < limits.zoomMin) heightKm = this.#heightKm(limits.zoomMin, box);
+    }
+    this.#flyStats.moves += 1;
+    this.#flyStats.held = held;
+    // the view's own turn would carry the place away from the middle
+    if (options.pause) this.#controls()?.pause?.();
+    const plan = planFly(now, flyAim(to.lon, to.lat), { at, phase: options.phase, ...(heightKm !== null ? { heightKm } : {}), ...(options.acrossMs !== undefined ? { acrossMs: options.acrossMs } : {}) });
+    const abort = (): void => flight.finish("stopped");
+    const flight: Flight = {
+      plan,
+      phase: options.phase,
+      why: options.why,
+      box,
+      finish: (reason) => {
+        if (this.#flight !== flight) return;
+        this.#flight = null;
+        options.signal?.removeEventListener("abort", abort);
+        bar?.removeEventListener("kazoku-viewchange", hand);
+        options.done?.({ reason, lon: to.lon, lat: to.lat, phase: options.phase, heightKm: this.#heightKm(this.#model.view.zoom, box), held });
+      },
+    };
+    // a bar bound to the view has the hands: a change it makes for one ends the move too
+    const bar = this.#bar();
+    const hand = (event: Event): void => {
+      if (HANDS.has((event as CustomEvent<{ reason?: string }>).detail?.reason ?? "")) flight.finish("stopped");
+    };
+    this.#flight = flight;
+    options.signal?.addEventListener("abort", abort, { once: true });
+    bar?.addEventListener("kazoku-viewchange", hand);
+    options.start?.({ lon: to.lon, lat: to.lat, phase: options.phase, heightKm: heightKm ?? this.#heightKm(view.zoom, box), held });
+    if (!options.smooth || prefersLessMotion() || this.#view?.live !== true) {
+      this.#flyView(flyAt(plan, plan.end), true, flight);
+      flight.finish("arrived");
+      return;
+    }
+    this.#askFlyFrame();
+  }
+
+  /** Ask for the next frame of the move running, once: a move that takes over another goes on in the frame already asked for. */
+  #askFlyFrame(): void {
+    if (this.#flyAsked) return;
+    this.#flyAsked = true;
+    requestAnimationFrame(this.#flyFrame);
+  }
+
+  /** One frame of the move running: the point it has now handed to the view, until it ends or the element leaves the page. */
+  #flyFrame = (): void => {
+    this.#flyAsked = false;
+    const flight = this.#flight;
+    if (!flight) return;
+    if (!this.isConnected) {
+      flight.finish("stopped");
+      return;
+    }
+    const now = performance.now();
+    const last = now >= flight.plan.end;
+    this.#flyView(flyAt(flight.plan, now), last, flight);
+    if (last) flight.finish("arrived");
+    else this.#askFlyFrame();
+  };
+
+  /** The view that puts a point of a move in the middle of the disc: its yaw and tilt, and the zoom of its height when the move changes the height. */
+  #flyViewOf(point: FlyPoint, flight: { plan: FlyPlan; box: { width: number; height: number } }): GlobeView {
+    const view = this.#model.view;
+    const turn = aimAt(cameraCentre(this.#model), flyLonLat(point.aim), view);
+    return { ...view, yaw: turn.yaw, tilt: turn.tilt, zoom: flight.plan.lifts.length > 0 ? discZoom(flight.box.width, flight.box.height, point.heightKm) : view.zoom };
+  }
+
+  /** Hand one point of a move to the controls (or the view, with none). */
+  #flyView(point: FlyPoint, final: boolean, flight: { plan: FlyPlan; why: "fly" | "place"; box: { width: number; height: number } }): void {
+    const next = this.#flyViewOf(point, flight);
+    const controls = this.#controls();
+    if (controls) controls.set(next, final, flight.why);
+    else this.setView(next, final);
+  }
+
+  /**
+   * Where the move running has the view `TILE_AHEAD_MS` from now, for the tiles to fetch ahead, or `null` at rest. Never more than twice the zoom it has now: a tile level is twice as fine as the one
+   * before, so the view ahead is at most one level ahead and sees the whole of that level where the view will first need it.
+   */
+  #flyAhead(): GlobeView | null {
+    const flight = this.#flight;
+    if (!flight) return null;
+    const next = this.#flyViewOf(flyAt(flight.plan, performance.now() + TILE_AHEAD_MS), flight);
+    return { ...next, zoom: Math.min(next.zoom, 2 * this.#model.view.zoom) };
   }
 
   /**
@@ -1390,6 +1597,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
     regionNames: CountryNamesStats;
     /** The names of oceans, seas and continents: whether `sea-names` is on, the Earth's radius on the screen, the names shown at the last draw, and how many times the layer was laid out. */
     seaNames: SeaNamesStats;
+    /**
+     * The fly-to (`flyTo`, and `goToPlace`'s turn): whether one is moving and in which part, the height the disc stands for in kilometres (`discHeightKm`), what held the last descent up (`held`, as in
+     * `FlyEnd`), and how many moves have started and how many were taken over by a new one.
+     */
+    fly: { flying: boolean; phase: "across" | "down" | null; heightKm: number; held: FlyHeld; moves: number; redirects: number };
   } {
     const stats = this.#taken?.renderer.stats;
     return {
@@ -1417,6 +1629,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
       countryNames: this.#countries?.stats ?? { on: false, max: 0, countries: 0, names: 0, renders: 0, failed: false },
       regionNames: this.#regions?.stats ?? { on: false, max: 0, countries: 0, names: 0, renders: 0, failed: false },
       seaNames: this.#seas?.stats ?? { on: false, radius: 0, names: 0, renders: 0 },
+      fly: {
+        flying: this.#flight !== null,
+        phase: this.#flight ? (this.#flight.phase === "across" || performance.now() < this.#flight.plan.across ? "across" : "down") : null,
+        heightKm: this.#heightKm(),
+        ...this.#flyStats,
+      },
     };
   }
 

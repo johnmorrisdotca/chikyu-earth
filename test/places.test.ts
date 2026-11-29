@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cleanPlaces, groupCell, groupPlaces, layoutPlaces, MAX_PLACE_RING, MAX_PLACES, MIN_PLACE_RING, nearby, orthoView, placeLabels, readPlaceLayers, readPlaces, ringOf, shownPlaces, type Place } from "../src/markers/index.ts";
-import { aimAt, findPlace, glideView } from "../src/markers/go-to-place.ts";
+import { aimAt, findPlace } from "../src/markers/go-to-place.ts";
 
 const view = (lon: number, lat: number) => orthoView({ lon, lat, radius: 200, cx: 210, cy: 210, width: 420, height: 420 });
 const size = () => ({ width: 60, height: 18 });
@@ -161,9 +161,6 @@ test("going to a place: by id or by name, the shorter way round, the tilt held t
   assert.ok(Math.abs(aim.yaw - (10 - 139.69)) < 1e-9 && Math.abs(aim.tilt - (20 - 35.69)) < 1e-9);
   assert.equal(aimAt({ lon: 170, lat: 0 }, { lon: -170, lat: 0 }, { yaw: 0, tilt: 0 }).yaw, -20, "across the date line, not the long way");
   assert.equal(aimAt({ lon: 0, lat: 60 }, { lon: 0, lat: -60 }, { yaw: 0, tilt: 0 }).tilt, 90);
-  let done: [number, number, boolean] | null = null;
-  glideView((yaw, tilt, final) => (done = [yaw, tilt, final]), { yaw: 0, tilt: 0 }, { yaw: 30, tilt: -10 }, false, () => true);
-  assert.deepEqual(done, [30, -10, true]);
 });
 
 test("a place can have a layer, a size, a look and a name priority of its own, and only plain values are kept", () => {
