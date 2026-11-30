@@ -25,7 +25,23 @@
 //     A guide has `##` and `###` headings (its title is the page's one `#`), names a fenced block's language, links to
 //     another guide by its file (`other.md#a-heading`), to an export by `api:name` (or `api:entry.name` where two entry
 //     points export different things under one name), to an entry point by `entry:slug` (`entry:main` for the package's
-//     own), and to a file of the repository by its relative path. `CHANGELOG.md` becomes the Changelog page;
+//     own), and to a file of the repository by its relative path. `CHANGELOG.md` becomes the Changelog page.
+//
+//     Tabs, for one snippet in several frameworks: two or more fenced blocks in a row at the guide's top level, with only
+//     blank lines between, each naming its tab after its language, are one set of tabs, labelled with those names:
+//
+//       ```tsx tab="React"
+//       <Flag code="JP" />
+//       ```
+//
+//       ```vue tab="Vue"
+//       <Flag code="JP" />
+//       ```
+//
+//     The name is in double quotes and is shown as written (a framework's name, the same in both languages). A set names
+//     each tab once, and a tabbed block never stands alone (`pnpm docs:check` says so). Without JavaScript every block is
+//     shown under its name. With it, one block shows at a time under a tab list (a click, or the arrow keys, Home and End),
+//     every set on the page turns to the same name, and the page remembers the last pick in localStorage where it may;
 //   - docs/site.json: { "job": "Japanese text tools for JavaScript", "icon": "<data: URI>", "pitch": { "en", "ja" },
 //     "name": { "en", "ja" }, "entries": { "./wareki": { "en": "Era years", "ja": "和暦" } } }. Only "job" is required: the
 //     plain English words for what the package does, which every title a search engine reads carries beside the Japanese
@@ -46,6 +62,9 @@
 //   site/docs/**/*.md                        each page as Markdown, for tools and language models
 //   site/api.html                            the old one-page reference, kept as an index with its old anchors
 //   site/llms.txt, site/llms-full.txt        the site for language models (llmstxt.org)
+//
+// A page of a family member loads the demo's site/kazoku-parts.js (the family's header parts) when the demo built one:
+// the file is looked for in site/ when the pages are written, so a package without kazoku-ui asks for no missing file.
 //
 //   node scripts/docs-site.mjs build         run the examples, write the pages, index them for search (after `pnpm build`)
 //   node scripts/docs-site.mjs check         the same checks and the examples, writing nothing
@@ -72,7 +91,7 @@ const ts = tsModule.default?.createProgram ? tsModule.default : tsModule.createP
 import { FAMILY, FAMILY_PITCH, FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
 
 /** The day this file was last changed, in every repository at once. A test records the file's hash beside it. */
-export const DOCS_SITE_VERSION = "2026-11-27-sidebar-names";
+export const DOCS_SITE_VERSION = "2026-11-29-tabs-parts";
 
 const OWNER = "johnmorrisdotca";
 /** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). */
@@ -531,11 +550,13 @@ export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href
         const code = `<code>${escapeHtml(text)}</code>`;
         return page ? `<a href="${escapeHtml(page)}">${code}</a>` : code;
       },
-      code({ text, lang = "" }) {
+      code({ text, lang = "", tabs }) {
         const [language] = (lang ?? "").split(/\s+/);
         const output = outputs.get(block);
         block += 1;
-        return `<div class="docs-code"><pre data-lang="${escapeHtml(language)}"><code>${highlight(text, language)}</code></pre>${output ? `<pre class="docs-output" aria-label="output"><code>${escapeHtml(output)}</code></pre>` : ""}</div>\n`;
+        const html = `<div class="docs-code"><pre data-lang="${escapeHtml(language)}"><code>${highlight(text, language)}</code></pre>${output ? `<pre class="docs-output" aria-label="output"><code>${escapeHtml(output)}</code></pre>` : ""}</div>\n`;
+        if (tabs === undefined) return html;
+        return `${tabs.first ? `<div class="docs-tabs">\n` : ""}<div class="docs-tab-panel"><p class="docs-tab-name">${escapeHtml(tabOf(lang))}</p>${html}</div>\n${tabs.last ? "</div>\n" : ""}`;
       },
       html({ text }) {
         return escapeHtml(text);
@@ -545,7 +566,25 @@ export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href
       },
     },
   });
-  return marked.parse(markdown);
+  const tokens = marked.lexer(markdown);
+  for (const run of tabRuns(tokens)) if (run.length > 1) run.forEach((token, index) => { token.tabs = { first: index === 0, last: index === run.length - 1 }; });
+  return marked.parser(tokens);
+}
+
+/** A fenced block's tab name, from `tab="React"` in its info string, or null. */
+const tabOf = (info) => /(?:^|\s)tab="([^"]*)"/.exec(info ?? "")?.[1].trim() || null;
+
+/** The runs of tabbed blocks among Markdown's top-level tokens: fenced blocks with a tab name, one after another with only blank lines between. */
+function tabRuns(tokens) {
+  const runs = [];
+  let run = [];
+  for (const token of [...tokens, { type: "end" }]) {
+    if (token.type === "space") continue;
+    if (token.type === "code" && tabOf(token.lang) !== null) { run.push(token); continue; }
+    if (run.length > 0) runs.push(run);
+    run = [];
+  }
+  return runs;
 }
 /** marked's own table, wrapped so that a wide table scrolls inside its box and never the page. */
 function defaultTable(token) {
@@ -704,6 +743,12 @@ export function docsProblems(root, model = modelOf(root)) {
       previous = level;
     });
     for (const fence of fencesOf(guide.body)) if (!CODE_LANGUAGES.has(fence.lang)) problems.push(`${guide.file}:${fence.line} is a fenced block with ${fence.lang ? `the language "${fence.lang}", which is not listed` : "no language"}.`);
+    for (const run of tabRuns(new Marked({ gfm: true }).lexer(guide.body))) {
+      const names = run.map((token) => tabOf(token.lang));
+      if (run.length === 1) problems.push(`${guide.file}: the block with tab="${names[0]}" stands alone; tabs are two or more fenced blocks in a row, each with its tab="…", with only blank lines between.`);
+      const twice = names.find((name, index) => names.indexOf(name) !== index);
+      if (twice !== undefined) problems.push(`${guide.file}: one set of tabs names "${twice}" twice; give each tab its own name.`);
+    }
   }
   // Every link of every guide, and every link of every doc comment, rendered once to find the ones that lead nowhere.
   const anchors = new Map();
@@ -878,6 +923,17 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 .docs-code pre:has(+ pre) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-style: dashed; }
 .docs-output { background: color-mix(in srgb, var(--ink) 4%, var(--surface)); color: var(--ink); }
 .docs-output::before { content: attr(aria-label); display: none; }
+.docs-tabs { margin: 0 0 16px; }
+.docs-tabs .docs-code { margin: 0; }
+.docs-tab-panel + .docs-tab-panel { margin-top: 12px; }
+.docs-tabs [role="tabpanel"] { margin-top: 0; }
+.docs-tab-name { margin: 0 0 4px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.docs-tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
+.docs-tabs [role="tab"] { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; min-width: 44px; min-height: 44px; margin-bottom: -1px; padding: 0 14px; cursor: pointer; }
+.docs-tabs [role="tab"]:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.docs-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.docs-tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.docs-tabs [role="tabpanel"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
 .docs-crumbs { font-size: .85rem; color: var(--muted); margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .docs-crumbs a { color: inherit; }
 .docs-lead { font-size: 1.08rem; color: var(--ink); }
@@ -917,13 +973,79 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 :root[data-theme="dark"] .tk-n { color: #c2a8ff; }
 `;
 
-/** The script every page carries: the language links remember the choice, the menu folds on a phone, and / focuses search. */
+/** The script every page carries: the language links remember the choice, the menu folds on a phone, a set of tabs shows one block at a time, and / focuses search. */
 const docsScript = (id) => `(function docsPage() {
   document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not remembered; still followed. */ } });
   });
   var menu = document.querySelector(".docs-menu");
   if (menu !== null && !matchMedia("(min-width: 960px)").matches) menu.open = false;
+  var tabKey = ${JSON.stringify(`${id}.tabs.`)} + location.pathname;
+  var sets = [];
+  var pick = function (name) {
+    sets.forEach(function (set) { set.show(name); });
+  };
+  document.querySelectorAll(".docs-tabs").forEach(function (box, n) {
+    var panels = Array.prototype.filter.call(box.children, function (child) { return child.classList.contains("docs-tab-panel"); });
+    var list = document.createElement("div");
+    list.setAttribute("role", "tablist");
+    for (var before = box.previousElementSibling; before !== null; before = before.previousElementSibling) {
+      if (/^H[2-6]$/.test(before.tagName)) { if (before.id) list.setAttribute("aria-labelledby", before.id); break; }
+    }
+    var tabs = panels.map(function (panel, index) {
+      var name = panel.querySelector(".docs-tab-name");
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.id = "docs-tab-" + n + "-" + index;
+      tab.setAttribute("role", "tab");
+      tab.textContent = name.textContent;
+      panel.id = "docs-tabpanel-" + n + "-" + index;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.tabIndex = 0;
+      tab.setAttribute("aria-controls", panel.id);
+      name.hidden = true;
+      list.appendChild(tab);
+      return tab;
+    });
+    box.insertBefore(list, box.firstChild);
+    var set = {
+      show: function (name) {
+        var chosen = tabs.filter(function (tab) { return tab.textContent === name; })[0];
+        if (chosen === undefined) return;
+        tabs.forEach(function (tab, index) {
+          var on = tab === chosen;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+          panels[index].hidden = !on;
+        });
+      },
+    };
+    set.show(tabs[0].textContent);
+    sets.push(set);
+    var choose = function (tab) {
+      var top = tab.getBoundingClientRect().top;
+      pick(tab.textContent);
+      window.scrollBy(0, tab.getBoundingClientRect().top - top);
+      try { localStorage.setItem(tabKey, tab.textContent); } catch (error) { /* Not remembered; still shown. */ }
+    };
+    list.addEventListener("click", function (event) {
+      var tab = event.target.closest("[role=tab]");
+      if (tab !== null) choose(tab);
+    });
+    list.addEventListener("keydown", function (event) {
+      var at = tabs.indexOf(document.activeElement);
+      if (at < 0) return;
+      var to = event.key === "ArrowRight" ? (at + 1) % tabs.length : event.key === "ArrowLeft" ? (at - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+      if (to < 0) return;
+      event.preventDefault();
+      choose(tabs[to]);
+      tabs[to].focus();
+    });
+  });
+  if (sets.length > 0) {
+    try { var kept = localStorage.getItem(tabKey); if (kept) pick(kept); } catch (error) { /* No storage: the first tab shows. */ }
+  }
   document.addEventListener("keydown", function (event) {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
     var target = event.target;
@@ -1036,7 +1158,7 @@ function frame(model, page, words, content) {
       </div>
       ${footer}
     </div>
-    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id)}</script>${site.inFamily ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
+    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
   </body>
 </html>
 `;
@@ -1391,6 +1513,7 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
   if (familyCss === undefined) throw new Error("No family.css: it is demo/family.css in every package of the family");
   cpSync(familyCss, join(docs, "family.css"));
   writeFileSync(join(docs, "docs.css"), DOCS_CSS);
+  model.kazokuParts = existsSync(join(out, "kazoku-parts.js"));
   if (existsSync(join(root, "docs", "images"))) cpSync(join(root, "docs", "images"), join(docs, "images"), { recursive: true });
   const pages = [];
   for (const lang of LANGS) {

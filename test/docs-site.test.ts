@@ -24,8 +24,8 @@ const sha = (path: string) => createHash("sha256").update(readFileSync(path)).di
 const pkg = JSON.parse(read("package.json")) as { description: string; scripts: Record<string, string>; devDependencies?: Record<string, string>; dependencies?: Record<string, string> };
 
 const RECORDED = {
-  version: "2026-11-27-sidebar-names",
-  "scripts/docs-site.mjs": "2cf5a9d746225d456175aa219d878c709f2eeb3c82a1df41fa6aa9e6e2e917cd",
+  version: "2026-11-29-tabs-parts",
+  "scripts/docs-site.mjs": "fd66c9fcf7d1d9313ac695e3e26a8b28dc239f704431ab0d26d15e64407b34de",
   "e2e/docs-site.demo.mjs": "4e5120792d4808f9785b333ae4b8a77c995bc0b3f2b57686f931adacf1ae3a5e",
 };
 
