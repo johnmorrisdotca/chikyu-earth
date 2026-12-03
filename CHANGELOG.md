@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.74.0 - 2026-12-03
+
 - **Shuttle flights have a time slider** (MODULES-628). Seek from liftoff to landing with Kazoku UI’s shared scrubber. The globe stays held at the selected UTC instant, and the address reopens the flight at that time. The Hour and Minute scales provide finer control.
 
 - **The seasons page compares the Sun’s daily path at each capital** (MODULES-678). Choose a country to see the two solstices and the equinoxes on one local-solar-time chart, with daylight hours and noon height in English or Japanese.
