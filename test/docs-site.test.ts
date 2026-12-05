@@ -69,6 +69,17 @@ test("docs/site.json has the job, and package.json's description carries it", ()
   assert.ok(pkg.description.includes(site.job ?? "\0"));
 });
 
+test("every public entry point has a bilingual reference title and an explicit platform", () => {
+  const { exports } = JSON.parse(read("package.json")) as { exports: Record<string, unknown> };
+  const { entries } = JSON.parse(read("docs/site.json")) as { entries: Record<string, Record<string, string>> };
+  assert.deepEqual(Object.keys(entries).sort(), Object.keys(exports).filter((name) => name !== "./package.json").sort());
+  for (const [name, entry] of Object.entries(entries)) {
+    assert.match(entry["en"] ?? "", /\S/, name);
+    assert.match(entry["ja"] ?? "", /[\u3040-\u30ff\u3400-\u9fff]/, name);
+    assert.match(entry["platform"] ?? "", /^(node|browser|neutral)$/, name);
+  }
+});
+
 test("every English guide has its Japanese twin, one language to a page", () => {
   const english = readdirSync("docs/guides").filter((name) => name.endsWith(".md"));
   assert.ok(english.length >= 8, "the guides");

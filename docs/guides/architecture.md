@@ -5,7 +5,7 @@ order: 11
 description: How the flat globe, the Earth from space, the markers and the space view fit together, which parts are pure, and which are optional.
 ---
 
-Chikyu Earth is one small core and four optional layers. Each layer is its own entry point, so a page that wants only the line globe pays for only the line globe.
+The line globe is the core of Chikyu Earth. Other views and calculations have separate entry points, so a page can import the parts it uses.
 
 ## The core: a pure function and a small element
 
@@ -18,7 +18,7 @@ const svg = globe({ size: 240, style: "thick", centre: { lon: 139.7, lat: 35.7 }
 console.log(svg.startsWith("<svg"), COUNTRIES.features.length, "countries");
 ```
 
-The outlines are not shipped here: they are chizu's `world-geo` (Natural Earth 1:110m, public domain), shaped once at load. Nothing is fetched at run time. The runtime dependencies are only d3-geo and chizu.
+The pure entry reads chizu's bundled `world-geo` outlines (Natural Earth 1:110m, public domain) and shapes them once at load. It uses d3-geo for the projection. The browser element also uses kazoku-ui for its controls.
 
 ## A look is a table entry
 
@@ -55,7 +55,7 @@ console.log((SIDEREAL_DAY_MS / 3_600_000).toFixed(4), "hours;", (DEGREES_PER_MS 
 
 `<chikyu-earth>` holds the state and asks for a redraw only when something changes. During a gesture it moves one transform; when the gesture settles it redraws the SVG in full. Its styles go into the shadow root as a constructable stylesheet, so a strict content security policy (`style-src 'self'`) allows them.
 
-## The four optional layers
+## The globe, markers and space view
 
 | Entry point | What it adds | Needs |
 | --- | --- | --- |
@@ -66,10 +66,10 @@ console.log((SIDEREAL_DAY_MS / 3_600_000).toFixed(4), "hours;", (DEGREES_PER_MS 
 
 Every pure part imports on a server. The three.js parts go through kazoku-ui's **shared renderer**: one WebGL context for the page, whichever element draws, released a second after the last one leaves. The space view and the satellites interpolate between two answers a second apart instead of asking at every frame.
 
-## What it never does
+## Data and drawing
 
-- Fetch outlines, names or any data at run time.
-- Run a frame loop while nothing changes, draw out of sight or on a hidden tab, or make a canvas bigger than 4096 pixels a side and six million pixels in all.
-- Read a style from the `style` attribute: it is real CSS in HTML and breaks in React, so the look is `look`. See [how it stays light](how-it-works.md).
+- The line globe reads its country outlines and names from the installed package. The optional [data sources](data-door.md), [Earth tiles](earth-tiles.md) and [aurora forecast](aurora.md) have their own loading rules.
+- Drawing pauses at rest, out of sight and on a hidden tab. Each canvas is capped at 4096 pixels a side and six million pixels in all. See [how it stays light](how-it-works.md).
+- The `look` attribute sets the appearance. The `style` attribute is for CSS.
 
 [How it stays light](how-it-works.md) has the budget in full, and [the realistic Earth and markers](realistic-and-markers.md) the layers one by one.

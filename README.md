@@ -176,16 +176,16 @@ atmosphere at the rim, drawn with three.js through kazoku-ui's shared renderer. 
 <chikyu-earth-realistic center="139.7,35.7" time="2026-06-21T03:00Z" texture-base="/textures/"></chikyu-earth-realistic>
 ```
 
-Needs `three` and `@johnmorrisdotca/kazoku-ui` (both optional peers) and the pictures (1.6 MB, from NASA, in `dist/textures/`). It draws nothing while nothing changes,
+Needs the optional peer `three` and the NASA pictures in `dist/textures/`. The package installs `@johnmorrisdotca/kazoku-ui` for the shared renderer and controls. It draws nothing while nothing changes,
 at most 30 times a second while it does, in one WebGL context, with textures that grow as you zoom and are freed after. With `tiles="/tiles/"` (a folder of NASA map
 tiles, [how](docs/guides/earth-tiles.md)) it loads only the finer tiles in view, so you can zoom in to 40 times and stay sharp. `tiles-finer="gibs"` (off unless set) also asks NASA's imagery service for a daily picture, only closer than those tiles, and the credit line names it while it is on screen. With `speed="86400"` (a day a second; the name `<chikyu-space>` uses) its clock runs on from the date shown and the Sun, the night side and the clouds follow it ([guide](docs/guides/time-and-play.md)). `immersive` fills the window, `camera="space"` holds the camera in the stars so the Earth turns beneath it, and it draws every satellite group at once ([guide](docs/guides/full-screen-and-camera.md)). All of it, the budget and the tests:
-[docs/realistic.md](docs/realistic.md).
+[docs/realistic.md](docs/realistic.md). Enable [Aurora](docs/guides/aurora.md) on either 3D Earth to show the current NOAA SWPC forecast.
 
 ## The Sun, the Moon and the planets
 
 `<chikyu-space>` (`@johnmorrisdotca/chikyu-earth/space/element`) places the Earth, the Moon, the Sun, the planets and Pluto (the real ones, with their moons, when [wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets) is installed: [guide](docs/guides/the-real-planets.md)) where they are at a date and time, with the Moon's phase and the Earth's day side
 from the light, a compressed scale you can read (and a true one that shows how empty it is), time that runs forwards or backwards (Play, Pause and Back in the demo, and a `chikyu-timechange` event for a date box to follow: [guide](docs/guides/time-and-play.md)), and a zoom from the Earth to the solar system. Positions are
-computed in the browser by astronomy-engine (MIT), nothing is fetched. [docs/space.md](docs/space.md). The solar system is wakusei-planets' to own, so this view is moving there; this package keeps the Earth and its satellites ([why two packages](docs/guides/two-packages.md)).
+computed in the browser by astronomy-engine (MIT). [docs/space.md](docs/space.md). The solar system is wakusei-planets' to own, so this view is moving there; this package keeps the Earth and its satellites ([why two packages](docs/guides/two-packages.md)).
 
 <p align="center"><img alt="The solar system on 2 November 2026 in the compressed scale: orbits round the Sun, the planets named" src="docs/images/space-solar.png" width="420"></p>
 
@@ -570,6 +570,9 @@ The reference is a site, made from the source's own doc comments: every export h
 | `.../flat`, `.../flat/define` | The facts and orbital planes of a group of satellites (no dependency), and `<chikyu-flat>`, satellites on a flat world map; `satellite.js` for the element. |
 | `.../track`, `.../track/define` | One satellite's ground track and the night side, as numbers, and `<chikyu-track>`, a small flat map drawn by chizu; `satellite.js` for the element. [Guide](docs/guides/ground-track.md). |
 | `.../catalogue` | The Earth-orbit catalogue's pure parts: the class of an orbit from its elements, the kind of an object, colours, legend, fleets, and the packed file of up to 200,000 objects. No data, no DOM, no dependency. |
+| `.../sheets` | Printable SVGs for the globe, world map, countries, day and night, and seasons. |
+| `.../place` | The country, continent, sea or nearest city at a point. |
+| `.../photos` | NASA GIBS image addresses, dates to try and source credits. |
 
 ## Guides
 
@@ -584,10 +587,20 @@ Each guide has a Japanese twin in [docs/guides/ja](docs/guides/ja/getting-starte
 | [Embed in an iframe](docs/guides/embed-in-an-iframe.md) | No script of your own |
 | [TypeScript and Node](docs/guides/typescript-and-node.md) | Types and the pure side |
 | [The realistic Earth and markers](docs/guides/realistic-and-markers.md) | The Earth from space, markers |
+| [Aurora forecast](docs/guides/aurora.md) | The current NOAA SWPC forecast on the night side of either 3D Earth |
+| [Earth tiles](docs/guides/earth-tiles.md) | Finer Earth pictures and how to host them |
+| [The real planets](docs/guides/the-real-planets.md) | Planet and moon drawings from wakusei-planets |
 | [Satellites](docs/guides/satellites.md) | SGP4 and the space view |
 | [Full screen, the camera in the stars and every satellite](docs/guides/full-screen-and-camera.md) | `immersive`, `camera="space"`, the Earth's look, and every satellite group on the realistic Earth |
 | [When can I see the ISS?](docs/guides/passes.md) | Passes over a place, the sky dome, how it was checked |
 | [Satellites on a flat map](docs/guides/flat-map.md) | `<chikyu-flat>`: groups, orbital planes, footprints, the ground track, the clock, the photo look (`look="photo"`); the facts of a group |
+| [Ground track](docs/guides/ground-track.md) | The path of a single satellite on the Earth |
+| [Satellite history](docs/guides/satellite-history.md) | Dated element sets and an orbiter's trail |
+| [Space Shuttle flights](docs/guides/missions.md) | Flight facts, historical orbits and Hubble visits |
+| [Nearest satellites](docs/guides/nearest.md) | Satellites closest to a place |
+| [The place under a point](docs/guides/place-of.md) | Find the country, sea, continent or nearest city |
+| [Satellite photos](docs/guides/satellite-photos.md) | A NASA GIBS picture of the ground under a point |
+| [Routes on the globe](docs/guides/routes.md) | The great-circle route between two places |
 | [Ride along](docs/guides/ride-along.md) | A camera on a moving body |
 | [The date follows the clock, and Play](docs/guides/time-and-play.md) | The `chikyu-timechange` event, a `speed` for the space view and the realistic Earth, Play, Pause and Back |
 | [Names on the stars and faint constellation lines](docs/guides/sky-names.md) | The brightest stars named and the constellations as faint lines over the sky, in hoshi-stars' attribute names |
@@ -618,7 +631,7 @@ Chikyu Earth is made for learning, teaching, drawing and finding a satellite in 
 - **The pictures of the Earth.** The land, the oceans and the clouds of the realistic look are fixed NASA pictures (Blue Marble of September 2004 and its clouds, the city lights of 2016), not today's weather or today's coast. What follows the date is the light: the Sun's place comes from NOAA's low-precision formulas, tested against the almanac to 0.05 degree, so the direction of the light is right to about 0.05 degree, and the dusk is drawn as a soft band; it is not a table of sunrise or twilight times.
 - **Satellite places.** They are SGP4's, from orbital elements you supply, which are only a snapshot: the error grows by a few kilometres a day, the ISS is moved by a reboost every month or two, and elements more than 14 days from the date shown are drawn dimmer and past 30 days left out. Good for a picture.
 - **Passes.** Times, directions and heights matched Skyfield on 249 passes, every time within a second and every direction within 0.06 degree away from straight overhead (the [passes guide](docs/guides/passes.md#how-well-it-matches) has the numbers), but a pass is only as good as the elements are new, and the brightness is a model good to a magnitude or two, not a measurement.
-- **The Sun, the Moon and the planets** come from astronomy-engine and are drawn for a picture: on the compressed scale the distances are squeezed and the bodies drawn larger than life, and between two lookups the Moon is placed by interpolation within 0.1 degree. A table of measured accuracy for the realistic look and the satellites is not published yet.
+- **The Sun, the Moon and the planets** come from astronomy-engine in the space view. On the compressed scale the distances are squeezed and the bodies drawn larger than life, and between two lookups the Moon is placed by interpolation within 0.1 degree. The [accuracy guide](docs/guides/accuracy.md) gives the measured agreement with published references for the realistic Earth's Sun and the package's SGP4 calculations.
 - **WebGL.** The Earth from space and the space view need it; without it the line globe is drawn.
 - **Data terms.** [NOTICE.md](NOTICE.md) gives the terms of every source. CelesTrak states no licence or credit rule for its element sets: the demo uses them as a snapshot, within its usage policy and with credit, and never fetches them for a visitor; NOTICE.md says so.
 
@@ -668,7 +681,7 @@ console.log(countryList().find((country) => country.alpha2 === "JP"));
 
 ## Architecture
 
-One small core and four optional layers, each its own entry point. The core is a pure function that returns an SVG string; the layers add the Earth from space, markers, the space view and satellites. [Architecture](docs/guides/architecture.md) has the layers.
+The core is a pure function that returns an SVG string. Separate entry points add the browser elements, other views and calculations. [Architecture](docs/guides/architecture.md) explains how they fit together.
 
 ```ts
 import { DEGREES_PER_MS } from "@johnmorrisdotca/chikyu-earth";

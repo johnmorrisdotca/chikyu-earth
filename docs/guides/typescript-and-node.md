@@ -51,8 +51,11 @@ Put the SVG string into any page. It is about 130 KB of markup with every countr
 |---|---|
 | `@johnmorrisdotca/chikyu-earth` | Yes: `globe()`, the rotation and view maths, `COUNTRIES`, `countryList()` |
 | `/realistic` | Yes: the Sun's position, the texture sizes, the frame gate |
+| `/space` | Yes. Install `astronomy-engine` for the ephemeris calculations |
+| `/satellites`, `/passes`, `/track` | Yes. Install `satellite.js` for orbit and pass calculations |
+| `/catalogue`, `/door`, `/flat`, `/meteors`, `/photos`, `/place`, `/sheets` | Yes. These entry points import without a DOM |
 | `/markers` | Importable; `attachMarkers` needs a browser's element. The projection, clustering and label placement are pure |
-| `/element`, `/realistic/element` | No: they extend `HTMLElement` and must be imported in a browser |
+| `/element`, `/realistic/element`, `/space/element`, `/passes/element`, `/realistic/no-cultures`, `/space/no-cultures`, `/flat/define`, `/track/define` | Import these element definitions in the browser |
 
 ## Server-rendered pages
 

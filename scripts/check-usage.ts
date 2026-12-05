@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { extname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium, type Browser, type Page } from "@playwright/test";
-import { acquireBrowserLock } from "@johnmorrisdotca/kazoku-ui/testing";
+import { acquireBrowserLock, SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 import { build as esbuild } from "esbuild";
 import { checkHands, readElement } from "../e2e/hands.ts";
 
@@ -67,8 +67,11 @@ const serve = async (page: Page, origin: string, folder: string, prefix = ""): P
 };
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-const opened = async (browser: Browser, run: (page: Page, errors: string[]) => Promise<void>, phone = false): Promise<void> => {
-  const context = await browser.newContext({ ...(phone ? PHONE : { viewport: { width: 800, height: 700 } }), reducedMotion: "reduce" });
+let browser: Promise<Browser> | undefined;
+const opened = async (run: (page: Page, errors: string[]) => Promise<void>, phone = false): Promise<void> => {
+  browser ??= acquireBrowserLock().then(() => chromium.launch({ args: [...SOFTWARE_GL_ARGS] }));
+  const instance = await browser;
+  const context = await instance.newContext({ ...(phone ? PHONE : { viewport: { width: 800, height: 700 } }), reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
@@ -124,10 +127,6 @@ const pageOf = (file: string) => readFileSync(file, "utf8");
 
 /** The globe on the page carries its own hands: drag, wheel, keys and its range (0.1 to 20 times). */
 const hands = (page: Page): Promise<unknown> => checkHands(page, { selector: "chikyu-earth", read: readElement(page, "chikyu-earth"), tall: true, limits: { zoomMin: 0.1, zoomMax: 20 } });
-
-// WebGL is drawn in software, never on the machine's graphics card (the family's rule; kazoku-ui 0.9.1 exports these as `SOFTWARE_GL_ARGS`).
-await acquireBrowserLock();
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 
 await step("readme", () => {
   // The README's TypeScript and JavaScript blocks: each one is type-checked, and run unless it says `no-run` (it needs a browser).
@@ -267,7 +266,6 @@ await step("sky-names-without-hoshi", () => {
 for (const [name, phone] of [["cdn-jsdelivr", false], ["cdn-jsdelivr-phone", true]] as const) {
   await step(name, async () => {
     await opened(
-      browser,
       async (page) => {
         await page.route("https://cdn.jsdelivr.net/**", async (route) => {
           const { pathname } = new URL(route.request().url());
@@ -286,7 +284,7 @@ for (const [name, phone] of [["cdn-jsdelivr", false], ["cdn-jsdelivr-phone", tru
 }
 
 await step("cdn-unpkg", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://unpkg.com/**", async (route) => {
       const { pathname, searchParams } = new URL(route.request().url());
       if (!searchParams.has("module")) return route.fulfill({ status: 404, body: "" });
@@ -302,7 +300,7 @@ await step("cdn-unpkg", async () => {
 await step("cdn-passes", async () => {
   // The one script tag and the one element: with the orbit data it is given the element lists the passes over Tokyo and draws the sky dome of the first.
   const sets = (JSON.parse(readFileSync(at("test", "recorded", "passes-elements-2026-11-09.json"), "utf8")) as { sets: unknown[] }).sets;
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.clock.setFixedTime(new Date("2026-11-10T00:00:00Z"));
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
@@ -322,7 +320,7 @@ await step("cdn-flat", async () => {
   // The one script tag and the one element: with the orbit data it is given, the element draws the GPS satellites as dots on the map, coloured by plane, with a marker at the reader's place.
   const file = JSON.parse(readFileSync(at("demo", "elements", "gps.json"), "utf8")) as { fields: string[]; rows: unknown[][] };
   const sets = file.rows.map((row) => Object.fromEntries(file.fields.map((field, i) => [field, row[i]])));
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.clock.setFixedTime(new Date("2026-11-04T00:00:00Z"));
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
@@ -339,7 +337,7 @@ await step("cdn-flat", async () => {
 });
 
 await step("cdn-realistic", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname === "/npm/@johnmorrisdotca/chikyu-earth/realistic/element/+esm") return route.fulfill({ body: await bundleOf(modules("realistic/element.js")), contentType: "text/javascript" });
@@ -354,7 +352,7 @@ await step("cdn-realistic", async () => {
 });
 
 await step("controls", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname === "/npm/@johnmorrisdotca/chikyu-earth/element/+esm") return route.fulfill({ body: await bundleOf(modules("element.js")), contentType: "text/javascript" });
@@ -374,7 +372,7 @@ await step("controls", async () => {
 
 await step("iframe", async () => {
   if (!existsSync(at("site", "embed.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/chikyu-earth");
     await page.route("https://page.test/**", (route) => route.fulfill({ body: pageOf(join(examples(""), "iframe.html")), contentType: "text/html" }));
     await page.goto("https://page.test/");
@@ -390,7 +388,7 @@ const viteApp = async (name: string, plugins: unknown[] = []): Promise<void> => 
   const dir = examples(name);
   const out = join(usage, "out", name);
   await viteBuild({ root: dir, plugins: plugins as never[], logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesGlobe(page);
@@ -407,7 +405,7 @@ await step("satellites", async () => {
   // The space view with a satellite on it, built by Vite from the package as npm packs it (three, astronomy-engine and satellite.js are the peers): it must come up live and place the satellite.
   const out = join(usage, "out", "satellites");
   await viteBuild({ root: examples("satellites"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.route("https://app.test/textures/**", (route) => {
       const file = join(installed, "dist", "textures", new URL(route.request().url()).pathname.slice("/textures/".length));
@@ -424,7 +422,7 @@ await step("paths", async () => {
   // The page's own orbit line, built by Vite from the package as npm packs it: the chosen satellite's own line is left out, and one path is drawn in one call.
   const out = join(usage, "out", "paths");
   await viteBuild({ root: examples("paths"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.route("https://app.test/textures/**", (route) => {
       const file = join(installed, "dist", "textures", new URL(route.request().url()).pathname.slice("/textures/".length));
@@ -443,7 +441,7 @@ await step("estimate", async () => {
   // A satellite far from its elements, as an estimate, built by Vite from the package as npm packs it: it must be placed, and said to be an estimate.
   const out = join(usage, "out", "estimate");
   await viteBuild({ root: examples("estimate"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.route("https://app.test/textures/**", (route) => {
       const file = join(installed, "dist", "textures", new URL(route.request().url()).pathname.slice("/textures/".length));
@@ -462,7 +460,7 @@ await step("ride", async () => {
   // Riding along with a satellite, built by Vite from the package as npm packs it: the camera must come up at the ISS's height and be moving a minute a second.
   const out = join(usage, "out", "ride");
   await viteBuild({ root: examples("ride"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.route("https://app.test/textures/**", (route) => {
       const file = join(installed, "dist", "textures", new URL(route.request().url()).pathname.slice("/textures/".length));
@@ -484,7 +482,7 @@ await step("history", async () => {
   // A satellite's history and the Observe view, built by Vite from the package as npm packs it: the satellite must be placed from its set, and a trail of 3 orbits built behind it.
   const out = join(usage, "out", "history");
   await viteBuild({ root: examples("history"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.route("https://app.test/textures/**", (route) => {
       const file = join(installed, "dist", "textures", new URL(route.request().url()).pathname.slice("/textures/".length));
@@ -506,7 +504,7 @@ await step("together", async () => {
   cpSync(realpathSync(require.resolve("@johnmorrisdotca/wakusei-planets/package.json", { paths: [root] }).replace(/package\.json$/, "")), wakusei, { recursive: true });
   const out = join(usage, "out", "together");
   await viteBuild({ root: examples("together"), logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await page.waitForFunction(() => (document.querySelector('wakusei-body[body="earth"]')?.shadowRoot?.querySelector("chikyu-earth")?.shadowRoot?.querySelectorAll("svg path").length ?? 0) > 50, undefined, { timeout: 30_000 });
@@ -558,7 +556,7 @@ await step("webpack", async () => {
   if (stats.hasErrors()) throw new Error(stats.toString({ colors: false, errors: true }));
   const out = join(usage, "out", "webpack");
   writeFileSync(join(out, "index.html"), `<!doctype html><html><body><script src="main.js"></script></body></html>`);
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesGlobe(page);
@@ -572,7 +570,7 @@ await step("angular", async () => {
   writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2022", module: "esnext", experimentalDecorators: true, useDefineForClassFields: false } }));
   await esbuild({ entryPoints: [join(dir, "main.ts")], outdir: out, bundle: true, splitting: true, format: "esm", tsconfig: join(dir, "tsconfig.json"), absWorkingDir: root, logLevel: "silent", minify: true });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesGlobe(page);
@@ -580,10 +578,9 @@ await step("angular", async () => {
   });
 });
 
-await browser.close();
+await browser?.then((instance) => instance.close(), () => {});
 
 // 4. The guides and the README hold what was tested, word for word.
-const everything = only.length === 0;
 const FILES: Record<string, string[]> = {
   "cdn-jsdelivr.html": ["README.md", "docs/guides/html-and-cdn.md", "docs/guides/ja/html-and-cdn.md"],
   "cdn-realistic.html": ["docs/guides/html-and-cdn.md", "docs/guides/ja/html-and-cdn.md"],
@@ -636,15 +633,21 @@ const FILES: Record<string, string[]> = {
   "together/main.ts": ["docs/guides/two-packages.md", "docs/guides/ja/two-packages.md"],
 };
 const normal = (text: string) => text.replace(/\r\n/g, "\n").trim();
-for (const [file, places] of everything ? Object.entries(FILES) : []) {
-  const code = normal(readFileSync(at("examples", file), "utf8"));
-  for (const place of places) {
-    if (!normal(readFileSync(at(place), "utf8")).includes(code)) failures.push(`${place} does not hold examples/${file} word for word`);
-  }
-}
 const unlisted = (folder: string): string[] => readdirSync(at("examples", folder), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? unlisted(join(folder, entry.name)) : [relative("", join(folder, entry.name)).split("\\").join("/")]));
 const known = new Set([...Object.keys(FILES), "angular/index.html", "angular/main.ts", "react/index.html", "react/main.tsx", "svelte/index.html", "svelte/main.ts", "vue/index.html"]);
-for (const file of everything ? unlisted("") : []) if (!known.has(file)) failures.push(`examples/${file} is not listed in scripts/check-usage.ts: say where the guides show it`);
+await step("guide-examples", () => {
+  const problems: string[] = [];
+  for (const [file, places] of Object.entries(FILES)) {
+    const code = normal(readFileSync(at("examples", file), "utf8"));
+    for (const place of places) {
+      if (!normal(readFileSync(at(place), "utf8")).includes(code)) problems.push(`${place} does not hold examples/${file} word for word`);
+    }
+  }
+  for (const file of unlisted("")) {
+    if (!known.has(file)) problems.push(`examples/${file} is not listed in scripts/check-usage.ts: say where the guides show it`);
+  }
+  if (problems.length) throw new Error(problems.join("\n"));
+});
 
 console.log(failures.length === 0 ? `\nusage ok: ${results.length} ways to use ${NAME}` : `\n${failures.length} failure${failures.length === 1 ? "" : "s"}:\n- ${failures.join("\n- ")}`);
 if (failures.length > 0) process.exit(1);

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The API reference identifies every entry point in English and Japanese. The README and guides now list the existing views and calculations and link to the measured accuracy and aurora guides.
+- Selected README, Node and guide checks can run without opening a browser. Browser checks use the family's shared software-rendering settings.
+
 ## 0.75.0 - 2026-12-03
 
 - **A fly-to fetches the next pictures ahead, and the realistic Earth can fly too** (MODULES-1582). While a move runs, the tile set also fetches the tiles of where the camera will be 600 ms on, no more than one level finer than the view's, after the tiles in view. It holds them undrawn and counts them in the budget (`stats.tiles.ahead`), so a descent finds each finer level already in hand. `<chikyu-earth-realistic>` gains `flyTo` and a `goToPlace` that takes a `signal`. A new move curves out of the running one, a hand or the signal ends it where it is, and the element sends `chikyu-fly-start` and `chikyu-fly-end` and fills `stats.fly`. The space view's `goToPlace` takes a `signal` too. The fly-to browser checks no longer depend on the height the view opens at or on how fast the machine draws. One level ahead is by design: at 150 ms or more per tile, a middle level can still wait at a crossing.

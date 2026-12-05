@@ -51,8 +51,11 @@ console.log(page.length, countryList().length);
 |---|---|
 | `@johnmorrisdotca/chikyu-earth` | 使える: `globe()`、回転と表示の計算、`COUNTRIES`、`countryList()` |
 | `/realistic` | 使える: 太陽の位置、画像の大きさ、フレームの制限 |
+| `/space` | 使えます。天体の位置計算には `astronomy-engine` をインストールします |
+| `/satellites`、`/passes`、`/track` | 使えます。軌道や通過時刻の計算には `satellite.js` をインストールします |
+| `/catalogue`、`/door`、`/flat`、`/meteors`、`/photos`、`/place`、`/sheets` | DOM がなくても読み込めます |
 | `/markers` | import はできる。`attachMarkers` はブラウザーの要素が必要。投影、まとめ、ラベルの配置は純粋な計算 |
-| `/element`、`/realistic/element` | 使えない: `HTMLElement` を継承するので、ブラウザーで import する |
+| `/element`、`/realistic/element`、`/space/element`、`/passes/element`、`/realistic/no-cultures`、`/space/no-cultures`、`/flat/define`、`/track/define` | 要素を定義するため、ブラウザーで読み込みます |
 
 ## サーバーで描画するページ
 

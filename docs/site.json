@@ -30,10 +30,15 @@
       "ja": "<chikyu-earth-realistic> 要素",
       "platform": "browser"
     },
+    "./realistic/no-cultures": {
+      "en": "The realistic Earth with IAU constellations",
+      "ja": "IAU の星座を表示するリアルな地球",
+      "platform": "browser"
+    },
     "./markers": {
       "en": "Markers on the globe",
       "ja": "地球上の目印",
-      "platform": "browser"
+      "platform": "neutral"
     },
     "./space": {
       "en": "The Sun, Moon and planets: pure parts",
@@ -45,6 +50,11 @@
       "ja": "<chikyu-space> 要素",
       "platform": "browser"
     },
+    "./space/no-cultures": {
+      "en": "The space view with IAU constellations",
+      "ja": "IAU の星座を表示する宇宙ビュー",
+      "platform": "browser"
+    },
     "./door": {
       "en": "The data door: hand the package your own maps of the Earth or orbit data as a source with its own licence and credit, and see whose data is on the screen",
       "ja": "データの入口（自分で用意した地球の地図や軌道データを、ライセンスと出典つきのソースとして渡し、いま画面にあるのは誰のデータかを示します）",
@@ -53,6 +63,11 @@
     "./satellites": {
       "en": "Satellites: orbital elements in, positions out",
       "ja": "人工衛星: 軌道要素から位置を計算",
+      "platform": "node"
+    },
+    "./meteors": {
+      "en": "Meteor showers and their rates",
+      "ja": "流星群と流星の出現率",
       "platform": "node"
     },
     "./passes": {
@@ -103,7 +118,7 @@
     "./photos": {
       "en": "Real satellite pictures of the ground under a point: NASA GIBS snapshot addresses, the days to try and the credit line",
       "ja": "地点の真下の実際の衛星画像: NASA GIBSのスナップショットのアドレス、試す日付、クレジット表記",
-      "platform": "browser"
+      "platform": "node"
     }
   }
 }
