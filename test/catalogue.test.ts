@@ -42,16 +42,18 @@ test("JWST is not in Earth orbit and so is not in the catalogue", () => {
 
 test("finding ignores case and punctuation and puts names that start with the text first", () => {
   assert.equal(findInCatalogue("hst")[0]?.noradId, 20580);
-  assert.deepEqual(findInCatalogue("Sentinel-2").map((entry) => entry.name), ["SENTINEL-2A", "SENTINEL-2B"]);
+  assert.deepEqual(findInCatalogue("Sentinel-2").map((entry) => entry.noradId), [40697, 42063, 60989]);
+  assert.deepEqual(findInCatalogue("Sentinel-3").map((entry) => entry.noradId), [41335, 43437]);
+  assert.deepEqual(findInCatalogue("Sentinel-6").map((entry) => entry.noradId), [46984, 66514]);
   assert.equal(findInCatalogue("25544")[0]?.name, "ISS (ZARYA)");
   assert.deepEqual(findInCatalogue(""), []);
   assert.equal(findInCatalogue("o", 3).length, 3);
 });
 
-// The names these ten queries returned on 3aa5e7a, before Japanese matching. An English query must keep them.
+// The names and ordering of English and numeric results with Japanese matching enabled.
 const ENGLISH_QUERIES: readonly (readonly [string, readonly string[]])[] = [
   ["hst", ["HST"]],
-  ["Sentinel-2", ["SENTINEL-2A", "SENTINEL-2B"]],
+  ["Sentinel-2", ["SENTINEL-2A", "SENTINEL-2B", "SENTINEL-2C"]],
   ["25544", ["ISS (ZARYA)"]],
   ["weather", ["NOAA 20 (JPSS-1)", "NOAA 21 (JPSS-2)", "SUOMI NPP", "METOP-B", "GOES 19", "HIMAWARI-9", "METEOSAT-12 (MTG-I1)", "FENGYUN 4A"]],
   ["hubble", ["HST"]],
@@ -62,7 +64,7 @@ const ENGLISH_QUERIES: readonly (readonly [string, readonly string[]])[] = [
   ["telescope", ["HST", "FGRST (GLAST)", "XMM-NEWTON"]],
 ];
 
-test("an English or numeric query returns the same entries as before Japanese matching", () => {
+test("English and numeric queries keep their result order with Japanese matching enabled", () => {
   assert.equal(ENGLISH_QUERIES.length, 10);
   for (const [query, names] of ENGLISH_QUERIES) assert.deepEqual(findInCatalogue(query).map((entry) => entry.name), [...names], query);
 });

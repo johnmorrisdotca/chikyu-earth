@@ -86,6 +86,8 @@ The Space Shuttle flights' facts are NASA's mission pages (public domain, each U
 2. **Space-Track is green with citation for basic SSA data.** The scheduled build uses this source as a fallback with the approved account and cites U.S. Space Command.
 3. **SatNOGS DB is excluded.** John excludes share-alike licences, including SatNOGS DB's CC BY-SA 4.0.
 
+The public [Space-Track documentation](https://www.space-track.org/documentation), checked on 2026-12-05, lists TLEs, OMMs, the satellite catalogue, and decay and reentry data under its cited redistribution approval. It also requires citation for published analyses based on those data. The full-catalogue workflow has its separate publication condition below.
+
 ## Launch data (from the first note, 2026-11-02, unchanged)
 
 | Source | Terms found | Tier |
