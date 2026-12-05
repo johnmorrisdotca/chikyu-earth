@@ -53,8 +53,10 @@ export interface Mission {
   orbiter: Orbiter;
   /** The liftoff, ISO 8601 in UTC (`1990-04-24T12:33:51Z`). */
   launch: string;
-  /** The landing, in the same form; null for STS-51-L, which broke up 73 seconds after liftoff. */
+  /** The landing in UTC, or null for a flight that did not land. */
   landing: string | null;
+  /** The time of the last telemetry received from a flight lost before landing, in UTC. */
+  lastContact?: string;
   /** The number of people NASA's page lists for the flight. */
   crew: number;
   /** The main payload or job, in a few words. */
@@ -197,11 +199,11 @@ function trackOf(sets: readonly ElementSet[]): Track {
 
 /**
  * Where a craft was at a moment, from the element set nearest in time (SGP4, the same as `createSatellites`). Elements more than two days from the moment give nothing, and so does a moment outside a flight when you pass its
- * mission (the orbiter is on the ground before liftoff and after landing). The sets of one craft are read once and kept for the next call.
+ * mission. The sets of one craft are read once and kept for the next call.
  *
  * @param sets - The craft's element sets (from `missionElements`).
  * @param ms - The moment, in milliseconds since the Unix epoch.
- * @param mission - The flight, to hold the moment between its liftoff and landing when the sets are the flight's own craft (its `noradId`).
+ * @param mission - The flight, to hold the moment between liftoff and landing or last contact when the sets are the flight's own craft (its `noradId`).
  * @returns The place, or undefined when there is none at that moment.
  *
  * @example
@@ -231,7 +233,8 @@ function trackOf(sets: readonly ElementSet[]): Track {
 export function missionPosition(sets: readonly ElementSet[], ms: number, mission?: Mission): MissionPosition | undefined {
   if (sets.length === 0) return undefined;
   if (mission && mission.noradId === sets[0]!.NORAD_CAT_ID) {
-    if (ms < Date.parse(mission.launch) || (mission.landing !== null && ms > Date.parse(mission.landing))) return undefined;
+    const end = mission.landing ?? mission.lastContact;
+    if (ms < Date.parse(mission.launch) || (end !== undefined && ms > Date.parse(end))) return undefined;
   }
   const track = trackOf(sets);
   let best = 0;

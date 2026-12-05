@@ -59,7 +59,10 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
   const day = (ms: number): string => new Date(ms).toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
   const stamp = (ms: number): string => `${day(ms)} ${new Date(ms).toISOString().slice(11, 19)} UTC`;
   const start = (): number => Date.parse(flight!.launch);
-  const end = (): number => (flight!.landing ? Date.parse(flight!.landing) : start() + 3_600_000);
+  const end = (): number => {
+    const at = flight!.landing ?? flight!.lastContact;
+    return at ? Date.parse(at) : start() + 3_600_000;
+  };
 
   const flightsFor = (): Mission[] => {
     const all = api!.missions();
@@ -164,12 +167,14 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     host.address.set("mission", picked.id);
     stop();
     let nextSets: Record<number, ElementSet[]> = {};
-    try {
-      const answer = await fetch(`missions/${picked.id}.json`);
-      if (answer.ok) nextSets = api.missionElements((await answer.json()) as MissionFile);
-      else if (picked.noradId && mine === loading) host.notice(say("missionLoadFail"));
-    } catch {
-      if (mine === loading) host.notice(say("missionLoadFail"));
+    if (picked.noradId !== null) {
+      try {
+        const answer = await fetch(`missions/${picked.id}.json`);
+        if (answer.ok) nextSets = api.missionElements((await answer.json()) as MissionFile);
+        else if (mine === loading) host.notice(say("missionLoadFail"));
+      } catch {
+        if (mine === loading) host.notice(say("missionLoadFail"));
+      }
     }
     if (mine !== loading) return;
     flight = picked;
@@ -178,9 +183,10 @@ export function mountMissions(host: MissionHost): { enter(): void; leave(): void
     stop();
     host.holdClock();
     for (const spec of CRAFT) host.space()?.setSatellites(spec.group, null);
-    if (picked.landing !== null) {
+    const replayEnd = picked.landing ?? picked.lastContact;
+    if (picked.noradId !== null && replayEnd) {
       scrubber!.setAttribute("from", picked.launch);
-      scrubber!.setAttribute("to", picked.landing);
+      scrubber!.setAttribute("to", replayEnd);
       scrubber!.hidden = false;
     }
     describe();

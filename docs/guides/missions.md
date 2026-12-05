@@ -7,7 +7,7 @@ description: Every Space Shuttle flight from STS-1 to STS-135 with NASA's facts,
 
 The `satellites` entry has the 135 Space Shuttle flights, STS-1 (12 April 1981) to STS-135 (8 July 2011): the orbiter, the liftoff and landing in UTC, the people NASA's page lists, and the main payload in a few words (English and Japanese). The facts are NASA's mission pages (public domain, read on 2026-11-08); the flights that deployed or serviced the Hubble Space Telescope (STS-31, STS-61, STS-82, STS-103, STS-109 and STS-125) say so in `hubble`. The orbiter's place at a moment of a flight is worked out by the same SGP4 as the rest of the satellites, from the element sets Space-Track kept while the orbiter was up.
 
-In the demo’s Space view, choose a flight to move through it with the time slider. Use Hour or Minute for finer steps, the arrow keys to step, or Home and End to go to liftoff and landing. Seeking holds playback and saves the selected UTC instant in the address. Use Play to continue. The slider is available for flights with a recorded end.
+In the demo’s Space view, choose a flight to move through it with the time slider. Use Hour or Minute for finer steps, the arrow keys to step, or Home and End to go to liftoff and the end of the replay. Seeking holds playback and saves the selected UTC instant in the address. Use Play to continue. The slider is available for flights with an orbiter catalogue number and a recorded end.
 
 ## The facts and a place
 
@@ -26,7 +26,7 @@ const place = missionPosition(sets, Date.UTC(1981, 3, 13, 6), flight);
 console.log(`${missions().length} flights; ${flight.name} ${flight.orbiter}, ${flight.crew} crew: ${place.altitudeKm.toFixed(0)} km up over ${place.latitude.toFixed(0)} degrees`);
 ```
 
-Give `missionPosition` the flight and it gives nothing before liftoff or after landing (the orbiter is on the ground). Elements more than two days from the moment give nothing either. STS-51L, which broke up 73 seconds after liftoff, has no landing and no elements.
+Give `missionPosition` the flight to limit the result to times from liftoff through landing or last contact. The element set must be within two days of the requested time. STS-51L and STS-107 have `landing: null` and a recorded `lastContact`. The Columbia replay ends at last contact and shows the orbit calculated from the recorded elements. STS-51L has no orbital elements.
 
 ## Where the elements are
 

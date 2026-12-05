@@ -154,9 +154,11 @@ if (import.meta.main) {
         const flight = missionOf(id);
         const bad = new Set(outliers(sets));
         if (flight && Number(number) === flight.noradId) {
+          const launch = Date.parse(flight.launch);
+          const end = Date.parse(flight.landing ?? flight.lastContact ?? "");
           sets.forEach((set, index) => {
             const at = Date.parse(`${set.EPOCH}Z`);
-            if (at < Date.parse(flight.launch) - 3_600_000 || at > Date.parse(flight.landing!) + 2 * 86_400_000) bad.add(index);
+            if (at < launch - 3_600_000 || at > end + 2 * 86_400_000) bad.add(index);
           });
         }
         if (bad.size === 0) continue;

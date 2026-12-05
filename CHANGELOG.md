@@ -4,6 +4,7 @@
 
 - The API reference identifies every entry point in English and Japanese. The README and guides now list the existing views and calculations and link to the measured accuracy and aurora guides.
 - Selected README, Node and guide checks can run without opening a browser. Browser checks use the family's shared software-rendering settings.
+- Shuttle flight records give Challenger's liftoff and the last contact times for Challenger and Columbia. Both flights have `landing: null`, and the Columbia orbit replay ends at `lastContact`.
 
 ## 0.75.0 - 2026-12-03
 

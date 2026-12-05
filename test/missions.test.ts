@@ -31,7 +31,11 @@ test("every English and Japanese flight note has each sentence once and one full
         const telescope = language === "en" ? /Hubble/g : /ハッブル宇宙望遠鏡/g;
         assert.equal([...note.matchAll(telescope)].length, 1, label);
       }
-      if (flight.landing === null) assert.equal([...note.matchAll(/73/g)].length, 1, label);
+      if (flight.lastContact) {
+        assert.match(note, language === "en" ? /Last contact/ : /最後の通信/, label);
+        assert.doesNotMatch(note, language === "en" ? /landed/ : /着陸/, label);
+      }
+      if (flight.id === "sts-51l") assert.equal([...note.matchAll(/73/g)].length, 1, label);
     }
   }
 });
@@ -71,10 +75,9 @@ test("every fact is NASA's: orbiter, crew, and the liftoff and landing times, fl
     assert.equal(ours.url, source.url);
     assert.equal(ours.orbiter, source.orbiter, ours.name);
     assert.equal(ours.crew, source.crew, ours.name);
-    assert.equal(ours.launch, utcOf(source.launched), `${ours.name} liftoff`);
-    // STS-107 broke up on the way home: NASA's page gives the story, not a time ("at about 9 a.m. EST", 2003-02-01), and STS-51L has no landing.
-    if (ours.id === "sts-107") assert.equal(ours.landing, "2003-02-01T14:00:00Z");
-    else if (ours.id === "sts-51l") assert.equal(ours.landing, null);
+    const launch = ours.id === "sts-51l" ? "1986-01-28T16:38:00Z" : utcOf(source.launched);
+    assert.equal(ours.launch, launch, `${ours.name} liftoff`);
+    if (ours.id === "sts-107" || ours.id === "sts-51l") assert.equal(ours.landing, null);
     else assert.equal(ours.landing, utcOf(source.landed), `${ours.name} landing`);
   }
 });
@@ -93,7 +96,7 @@ test("the flights' catalogue numbers and dates are Space-Track's: each element f
     assert.ok(String(one.noradId) in file.objects, `${one.name} is filed under ${one.noradId}`);
     const catalogue = (file as MissionFile & { catalogue: { launch: string; decay: string } }).catalogue;
     assert.ok(Math.abs(Date.parse(one.launch) - Date.parse(catalogue.launch)) <= 1.2 * DAY, `${one.name} liftoff against the catalogue`);
-    assert.ok(Math.abs(Date.parse(one.landing!) - Date.parse(catalogue.decay)) <= 1.2 * DAY, `${one.name} landing against the catalogue`);
+    assert.ok(Math.abs(Date.parse((one.landing ?? one.lastContact)!) - Date.parse(catalogue.decay)) <= 1.2 * DAY, `${one.name} end against the catalogue`);
     if (one.hubble) assert.ok("20580" in file.objects, `${one.name} carries the Hubble telescope's sets`);
     else assert.deepEqual(Object.keys(file.objects), [String(one.noradId)]);
   }
@@ -113,7 +116,7 @@ test("the element sets are small, in time order, inside the flight, and a Hubble
       assert.ok(list.every((set) => set.NORAD_CAT_ID === Number(number) && Number.isFinite(set.MEAN_MOTION) && set.INCLINATION > 20 && set.INCLINATION < 100), `${one.name} ${number} has real numbers`);
       if (Number(number) === one.noradId && list.length) {
         assert.ok(epochs[0]! >= Date.parse(one.launch) - 3_600_000, `${one.name}: no element set before liftoff`);
-        assert.ok(epochs.at(-1)! <= Date.parse(one.landing!) + 2 * DAY, `${one.name}: none long after landing`);
+        assert.ok(epochs.at(-1)! <= Date.parse((one.landing ?? one.lastContact)!) + 2 * DAY, `${one.name}: none long after the flight`);
       }
       if (Number(number) === 20580) assert.ok(list.length >= 3 && epochs[0]! >= Date.parse(one.launch) - 2 * DAY, `${one.name} Hubble`);
     }
@@ -229,6 +232,18 @@ test("outside the flight there is no place: not before liftoff, not after landin
   const hubble = missionElements(fileOf("sts-125")!)[20580]!;
   const sm4 = missionOf("STS-125")!;
   assert.ok(missionPosition(hubble, Date.parse(sm4.launch) + DAY, sm4), "the telescope is placed for the days of the visit");
+});
+
+test("NASA's last contact times are recorded separately from landing, and the Columbia replay ends there", () => {
+  const challenger = missionOf("51l")!;
+  assert.equal(challenger.lastContact, "1986-01-28T16:39:13Z");
+  const columbia = missionOf("107")!;
+  assert.equal(columbia.lastContact, "2003-02-01T13:59:32Z");
+  const sets = missionElements(fileOf(columbia.id)!)[columbia.noradId!]!;
+  const end = Date.parse(columbia.lastContact);
+  assert.ok(missionPosition(sets, end, columbia));
+  assert.ok(missionPosition(sets, end + 1));
+  assert.equal(missionPosition(sets, end + 1, columbia), undefined);
 });
 
 test("Hubble and the orbiter meet on the servicing mission: at the grapple of STS-125 they are placed within 400 km of each other, at the telescope's height", () => {

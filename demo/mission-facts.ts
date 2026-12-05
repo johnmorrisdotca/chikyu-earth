@@ -7,12 +7,13 @@ export function missionFacts(flight: Mission, say: MissionWords, day: (ms: numbe
   const ja = say("locale").startsWith("ja");
   let payload = ja ? flight.payloadJa : flight.payload;
   if (flight.hubble) payload = say(`hubble_${flight.hubble}`);
-  if (flight.landing === null) payload = say("missionLost");
-  return say("missionFact", {
+  if (flight.landing === null && flight.noradId === null) payload = say("missionLost");
+  const end = flight.landing ?? flight.lastContact;
+  return say(flight.landing === null ? "missionFactContact" : "missionFact", {
     name: flight.name,
     orbiter: say(`orbiter_${flight.orbiter}`),
     launch: day(Date.parse(flight.launch)),
-    landing: flight.landing ? day(Date.parse(flight.landing)) : "-",
+    landing: end ? day(Date.parse(end)) : "-",
     crew: flight.crew,
     payload: payload.trim().replace(/[.。]+$/, ""),
   });
