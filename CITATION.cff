@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Chikyu Earth in your work, please cite it as below, and credit the sources it draws on (NOTICE.md)."
 title: "Chikyu Earth"
 type: software
-version: 0.75.0
-date-released: "2026-12-03"
+version: 0.76.0
+date-released: "2026-12-06"
 authors:
   - family-names: Morris
     given-names: John
