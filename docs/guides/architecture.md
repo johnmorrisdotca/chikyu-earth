@@ -68,7 +68,7 @@ Every pure part imports on a server. The three.js parts go through kazoku-ui's *
 
 ## Data and drawing
 
-- The line globe reads its country outlines and names from the installed package. The optional [data sources](data-door.md), [Earth tiles](earth-tiles.md) and [aurora forecast](aurora.md) have their own loading rules.
+- Once its modules load, the line globe draws from bundled country outlines and names without making network requests. The optional [data sources](data-door.md), [Earth tiles](earth-tiles.md) and [aurora forecast](aurora.md) have their own loading rules.
 - Drawing pauses at rest, out of sight and on a hidden tab. Each canvas is capped at 4096 pixels a side and six million pixels in all. See [how it stays light](how-it-works.md).
 - The `look` attribute sets the appearance. The `style` attribute is for CSS.
 

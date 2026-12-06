@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The English and Japanese architecture guides clarify that the line globe draws from bundled data without making network requests after its modules load.
+
 ## 0.76.0 - 2026-12-06
 
 - The API reference identifies every entry point in English and Japanese. The README and guides now list the existing views and calculations and link to the measured accuracy and aurora guides.
