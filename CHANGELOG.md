@@ -2,14 +2,13 @@
 
 ## Unreleased
 
-- The English and Japanese architecture guides clarify that the line globe draws from bundled data without making network requests after its modules load.
-
 ## 0.76.0 - 2026-12-06
 
 - The API reference identifies every entry point in English and Japanese. The README and guides now list the existing views and calculations and link to the measured accuracy and aurora guides.
 - Selected README, Node and guide checks can run without opening a browser. Browser checks use the family's shared software-rendering settings.
 - Shuttle flight records give Challenger's liftoff and the last contact times for Challenger and Columbia. Both flights have `landing: null`, and the Columbia orbit replay ends at `lastContact`.
 - Added Sentinel-2C, Sentinel-3A, Sentinel-3B and Sentinel-6B to the named satellite catalogue. Updated the Sentinel-1A and Vanguard 1 descriptions and verified the airport and orbital data source notes.
+- The English and Japanese architecture guides clarify that the line globe draws from bundled data without making network requests after its modules load.
 
 ## 0.75.0 - 2026-12-03
 
