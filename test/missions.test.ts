@@ -7,7 +7,7 @@ import { missionElements, missionOf, missionPosition, missions, type Mission, ty
 import type { ElementSet } from "../src/satellites/types.ts";
 import { utcOf, type NasaFlight } from "../scripts/missions.ts";
 import { missionFacts, type MissionWords } from "../demo/mission-facts.ts";
-import { WORDS } from "../demo/words.js";
+import { WORDS } from "../demo/words.ts";
 
 const NASA = JSON.parse(readFileSync(new URL("./recorded/nasa-sts-2026-11-08.json", import.meta.url), "utf8")) as { read: string; flights: NasaFlight[] };
 const DIR = new URL("../demo/missions/", import.meta.url);

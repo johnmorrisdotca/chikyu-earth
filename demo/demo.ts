@@ -13,7 +13,7 @@ import { readPlaceLook } from "../src/markers/place-layer.ts";
 import { crowd, PLACES } from "./places.ts";
 import type { ChikyuEarth } from "../src/element.ts";
 import type { ChikyuEarthRealistic } from "../src/realistic/element.ts";
-import { WORDS } from "./words.js";
+import { WORDS } from "./words.ts";
 import type { BodyInfo, BodyName, ChikyuSpace, SpacePreset } from "../src/space/element.ts";
 import type { BodyPainter } from "../src/space/index.ts";
 import type { SatelliteInfo, SatelliteRef, Satellites } from "../src/satellites/index.ts";

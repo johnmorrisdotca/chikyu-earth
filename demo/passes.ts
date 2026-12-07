@@ -21,7 +21,7 @@ import type { ElementSet } from "../src/satellites/index.ts";
 import { fetchGroup, setsOfGroup, type GroupFile } from "./groups.ts";
 import { MORE_PLACES, SATELLITES, TRY_PLACES, type TryPlace } from "./passes-places.ts";
 import { passesCode, passesQuery, type PassesChoice } from "./passes-code.ts";
-import { WORDS } from "./words.js";
+import { WORDS } from "./words.ts";
 import "../src/passes/element.ts";
 
 type Lang = "en" | "ja";

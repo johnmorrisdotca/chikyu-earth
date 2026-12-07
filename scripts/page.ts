@@ -1,9 +1,9 @@
 // The demo's page, made from demo/index.html and the family's shared head, header, footer and language chooser (family-template.mjs). The Pages build (site.ts) writes it
-// into site/, and the dev server serves the same files, so the tests play the page that is published. The page's words, in both languages, are demo/words.js.
+// into site/, and the dev server serves the same files, so the tests play the page that is published. The page's words, in both languages, are demo/words.ts.
 import { readFileSync } from "node:fs";
 
 import { pageCreditsHtml, pageHeaderHtml, type PageTexts } from "@johnmorrisdotca/kazoku-ui/page-frame";
-import { WORDS } from "../demo/words.js";
+import { WORDS } from "../demo/words.ts";
 import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
 
 const id = "chikyu-earth";

@@ -7,7 +7,7 @@ import { photoCredit, photoFallbacks, type PhotoPiece } from "../src/photos/inde
 import type { ChikyuFlat } from "../src/flat/define.ts";
 import { fetchGroup, setsOfGroup, type GroupFile } from "./groups.ts";
 import { TRY_PLACES } from "./passes-places.ts";
-import { WORDS } from "./words.js";
+import { WORDS } from "./words.ts";
 
 type Lang = "en" | "ja";
 const chooser = (): { word(key: string): string | undefined } | undefined => Reflect.get(globalThis, "chikyuLanguage") as { word(key: string): string | undefined } | undefined;
