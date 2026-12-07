@@ -1,5 +1,5 @@
 // The ready-made PDFs of the printable sheets, printed from the built demo (site/kids.html) by Chromium's page.pdf into site/pdf/, with a list page for each language:
-//   pnpm site && node scripts/make-pdfs.mjs
+//   pnpm site && node scripts/make-pdfs.ts
 // A4 and US Letter, English and Japanese: the three sides of the globe, the world map, the seasons, day and night at the two equinoxes and the two solstices, and "my country" for twelve countries.
 // The server is this package's picture-script port, 8202; one headless browser under the browser lock, closed when the last PDF is written.
 import { createServer } from "node:http";
@@ -10,13 +10,13 @@ import { SOFTWARE_GL_ARGS, withBrowserLock } from "@johnmorrisdotca/kazoku-ui/te
 
 const PORT = Number(process.env.PDF_PORT ?? 8202);
 const site = new URL("../site/", import.meta.url).pathname;
-const PAPERS = ["a4", "letter"];
-const LANGS = ["en", "ja"];
+const PAPERS = ["a4", "letter"] as const;
+const LANGS = ["en", "ja"] as const;
 const YEAR = 2026;
 const GLOBES = [["americas", "The Americas", "アメリカ"], ["europe-africa", "Europe and Africa", "ヨーロッパと アフリカ"], ["asia-oceania", "Asia and Oceania", "アジアと オセアニア"]];
 const WHENS = [["03-20", "20 March", "3がつ 20にち"], ["06-21", "21 June", "6がつ 21にち"], ["09-22", "22 September", "9がつ 22にち"], ["12-21", "21 December", "12がつ 21にち"]];
 const COUNTRIES = [["JP", "Japan", "日本"], ["US", "United States", "アメリカ合衆国"], ["CA", "Canada", "カナダ"], ["GB", "United Kingdom", "イギリス"], ["FR", "France", "フランス"], ["DE", "Germany", "ドイツ"], ["AU", "Australia", "オーストラリア"], ["BR", "Brazil", "ブラジル"], ["CN", "China", "中国"], ["IN", "India", "インド"], ["MX", "Mexico", "メキシコ"], ["NZ", "New Zealand", "ニュージーランド"]];
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
+const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
 
 const server = createServer((req, res) => {
   void (async () => {
@@ -34,10 +34,18 @@ const server = createServer((req, res) => {
 }).listen(PORT);
 
 /** Every PDF: its file name, the page's address and the words that list it. */
-const jobs = [];
+type PdfJob = {
+  lang: (typeof LANGS)[number];
+  paper: (typeof PAPERS)[number];
+  section: keyof typeof SAY.en.sections & keyof typeof SAY.ja.sections;
+  file: string;
+  query: string;
+  label: string;
+};
+const jobs: PdfJob[] = [];
 for (const lang of LANGS) {
   for (const paper of PAPERS) {
-    const add = (section, slug, query, en, ja) => jobs.push({ lang, paper, section, file: `chikyu-earth-${slug}-${paper}-${lang}.pdf`, query: `${query}&paper=${paper}&lang=${lang}`, label: lang === "ja" ? ja : en });
+    const add = (section: PdfJob["section"], slug: string, query: string, en: string, ja: string) => jobs.push({ lang, paper, section, file: `chikyu-earth-${slug}-${paper}-${lang}.pdf`, query: `${query}&paper=${paper}&lang=${lang}`, label: lang === "ja" ? ja : en });
     for (const [view, en, ja] of GLOBES) add("globe", `globe-${view}`, `kind=globe&view=${view}`, en, ja);
     add("map", "map", "kind=map", "A map of the world", "せかいちず");
     for (const [code, en, ja] of COUNTRIES) add("country", `country-${code.toLowerCase()}`, `kind=country&c=${code}`, en, ja);
@@ -50,7 +58,7 @@ await mkdir(join(site, "pdf"), { recursive: true });
 let written = 0;
 let bytes = 0;
 await withBrowserLock(async () => {
-  const browser = await chromium.launch({ args: SOFTWARE_GL_ARGS });
+  const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS] });
   try {
     for (const lang of LANGS) {
       for (const paper of PAPERS) {
@@ -84,10 +92,10 @@ const SAY = {
 };
 for (const lang of LANGS) {
   const say = SAY[lang];
-  const sections = Object.keys(say.sections).map((section) => {
+  const sections = Object.entries(say.sections).map(([section, heading]) => {
     const labels = [...new Set(jobs.filter((job) => job.lang === lang && job.section === section).map((job) => job.label))];
-    const rows = labels.map((label) => `<tr><th scope="row">${label}</th>${PAPERS.map((paper) => `<td><a href="${jobs.find((job) => job.lang === lang && job.section === section && job.label === label && job.paper === paper).file}">${say.paper[paper]}</a></td>`).join("")}</tr>`).join("\n");
-    return `<h2>${say.sections[section]}</h2>\n<table><tbody>\n${rows}\n</tbody></table>`;
+    const rows = labels.map((label) => `<tr><th scope="row">${label}</th>${PAPERS.map((paper) => `<td><a href="${jobs.find((job) => job.lang === lang && job.section === section && job.label === label && job.paper === paper)!.file}">${say.paper[paper]}</a></td>`).join("")}</tr>`).join("\n");
+    return `<h2>${heading}</h2>\n<table><tbody>\n${rows}\n</tbody></table>`;
   });
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${say.title} · Chikyu Earth</title>
