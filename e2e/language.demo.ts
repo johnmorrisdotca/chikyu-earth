@@ -1,4 +1,4 @@
-// The demo in Japanese: every control of the space view says its words in Japanese (the English is in demo/words.js beside each), and the English page is unchanged.
+// The demo in Japanese: every control of the space view says its words in Japanese (the English is in demo/words.ts beside each), and the English page is unchanged.
 import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(({ browserName }, info) => {

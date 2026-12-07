@@ -7,7 +7,7 @@ import { facts } from "@johnmorrisdotca/kuni/facts";
 import { COUNTRIES } from "../src/countries.ts";
 import { GLOBE_VIEWS, SAY, TITLES, countrySheetSvg, dayLengthHours, dayNightSvg, globeSheetSvg, noonAltitude, seasonsSvg, worldMapSvg, type GlobeView } from "../src/sheets/index.ts";
 import { SEASON_CURVES, sunPathSvg } from "./season-path.ts";
-import { WORDS } from "./words.js";
+import { WORDS } from "./words.ts";
 
 type Lang = "en" | "ja";
 const KINDS = ["globe", "map", "country", "daynight", "seasons"] as const;

@@ -1,6 +1,6 @@
 // The demo's words, in English and Japanese. The shared header and footer have their own (family-template.mjs); these are the page's. Every element with data-say="key" is given
 // WORDS[language][key] as text by the family's chooser (never as HTML), and demo.ts reads the same table for the words it draws itself. Proper names (places) are not translated here.
-export const WORDS = {
+export const WORDS: Record<"en" | "ja", Record<string, string>> = {
   en: {
     pitch: "A line-drawn globe of the world's countries that turns at the Earth's own rate, with an optional realistic Earth from space and markers for any place.",
     name: "Chikyu (地球, ちきゅう) is Japanese for the Earth.",
