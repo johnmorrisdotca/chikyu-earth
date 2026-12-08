@@ -170,11 +170,11 @@ if (flat && controls && stage) {
 
   /**
    * The speed a view opens at: the first step of the Time row where motion can be seen (1 is real time, which looks frozen; 3600 is an hour a second, the Earth's turn and the night line move at once).
-   * MODULES-815: every view opens moving, from now, at the first speed where movement shows.
+   * MODULES-815: John's rule is that every view opens moving, from now, at the first speed where movement shows.
    */
   const DEFAULT_SPEED = 3600;
   /**
-   * Does a link that says nothing about the clock open moving for a reader who prefers reduced motion? That is not decided (MODULES-815), so today it opens still, as it did.
+   * Does a link that says nothing about the clock open moving for a reader who prefers reduced motion? John has not decided (MODULES-815), so today it opens still, as it did.
    * kazoku-ui's replay bar keeps Play ready under reduced motion (0.34.0): nothing starts by itself, and the reader's own press starts it; changing this to `true` would also let a link that says nothing open moving for such a reader.
    */
   const OPEN_MOVING_WITH_REDUCED_MOTION = false;
