@@ -1,4 +1,4 @@
-// The realistic Earth in a real browser: what it draws, and the performance budget it keeps. The performance John asked for is the point:
+// The realistic Earth in a real browser: what it draws, and the performance budget it keeps. The performance asked for is the point:
 // nothing drawn at rest, at most 30 draws a second while moving, one WebGL context, a canvas inside 6 MP and 4096 a side, textures that
 // grow with the zoom and are freed after it, nothing drawn out of sight, everything freed on removal, a lost context recovered.
 import { canvasSize, gpuObjects, withinPixelBudget } from "@johnmorrisdotca/kazoku-ui/testing";

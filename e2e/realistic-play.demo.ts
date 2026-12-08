@@ -254,7 +254,7 @@ test.describe("a reader who prefers reduced motion", () => {
     await boxMovesOn(page, before, 1800_000, "the reader's press starts the clock");
   });
 
-  test("a link that says nothing opens still, following the real clock, with Play off but ready (John has not decided yet whether it opens moving: OPEN_MOVING_WITH_REDUCED_MOTION in demo/demo.ts)", async ({ page }) => {
+  test("a link that says nothing opens still, following the real clock, with Play off but ready (not decided yet whether it opens moving: OPEN_MOVING_WITH_REDUCED_MOTION in demo/demo.ts)", async ({ page }) => {
     await open(page, "");
     await expect(play(page)).toHaveAttribute("aria-pressed", "false");
     await expect(play(page)).toBeEnabled();
