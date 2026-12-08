@@ -31,7 +31,6 @@ await rm(at("site/kazoku-parts.src.js"));
 await cp(at("demo/demo.css"), at("site/demo.css"));
 // the Wide layout's rule, from kazoku-ui, as a stylesheet so the page lays out right before any script runs
 await writeFile(at("site/wide.css"), `${wideCss({ side: "22rem" })}\n`, "utf8");
-await cp(at("demo/family.css"), at("site/family.css"));
 await cp(at("textures"), at("site/textures"), { recursive: true });
 // the family's font for the name written on the Earth (Michroma, SIL Open Font License 1.1, with its licence), beside the page: the demo says where it is with `setBodyLabelFontUrl`
 await cp(at("node_modules/@johnmorrisdotca/kazoku-ui/dist/body-label/fonts"), at("site/fonts"), { recursive: true });
