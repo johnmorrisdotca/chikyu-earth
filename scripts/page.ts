@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { pageCreditsHtml, pageHeaderHtml, type PageTexts } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { WORDS } from "../demo/words.js";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 
 const id = "chikyu-earth";
 const TITLE = "Chikyu Earth 地球: a line-drawn globe for the web";

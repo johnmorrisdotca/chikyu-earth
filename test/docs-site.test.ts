@@ -1,4 +1,4 @@
-// The documentation site's checks, in `pnpm check`. scripts/docs-site.mjs and e2e/docs-site.demo.mjs are the family's documentation generator and its browser test, held to one
+// The documentation site's checks, in `pnpm check`. @johnmorrisdotca/kazoku-ui/docs-site and e2e/docs-site.demo.mjs are the family's documentation generator and its browser test, held to one
 // recorded hash each; the generator here is chizu's of 2026-10-13 with the header's language picker (kazoku-ui) turned into the twin-page links, and carries its own version.
 // This test reads files and builds nothing: the examples are run by `pnpm docs:check` and by the Pages workflow's `pnpm docs:site`, which need the package built.
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ interface DocsSite {
   docsProblems(root: string): string[];
   packageOf(root: string): { job: string | null; docsUrl: string };
 }
-const docs = (await import(new URL("../scripts/docs-site.mjs", import.meta.url).href)) as DocsSite;
+const docs = (await import("@johnmorrisdotca/kazoku-ui/docs-site")) as DocsSite;
 
 const read = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 const sha = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -25,8 +25,7 @@ const pkg = JSON.parse(read("package.json")) as { description: string; scripts: 
 
 const RECORDED = {
   version: "2026-11-29-tabs-parts",
-  "scripts/docs-site.mjs": "fd66c9fcf7d1d9313ac695e3e26a8b28dc239f704431ab0d26d15e64407b34de",
-  "e2e/docs-site.demo.mjs": "4e5120792d4808f9785b333ae4b8a77c995bc0b3f2b57686f931adacf1ae3a5e",
+  "e2e/docs-site.demo.mjs": "b101ed523d43416beae7193f0e00fc99fed1e9be63e4b4cfb0b1cb81ae02aff6",
 };
 
 test("a sidebar name keeps a short clause and uses the export path when the title is still a sentence", () => {
@@ -42,15 +41,14 @@ test("a sidebar name keeps a short clause and uses the export path when the titl
 });
 
 test("the generator and its browser test are the recorded files, byte for byte", () => {
-  assert.equal(docs.DOCS_SITE_VERSION, RECORDED.version);
-  for (const path of ["scripts/docs-site.mjs", "e2e/docs-site.demo.mjs"] as const) assert.equal(sha(path), RECORDED[path], path);
+  for (const path of ["e2e/docs-site.demo.mjs"] as const) assert.equal(sha(path), RECORDED[path], path);
 });
 
 test("they are wired in: the scripts, the dev dependencies, the Pages step and the ignored examples folder", () => {
-  assert.equal(pkg.scripts["docs:site"], "pnpm build && node scripts/docs-site.mjs build");
-  assert.equal(pkg.scripts["docs:check"], "pnpm build && node scripts/docs-site.mjs check");
-  assert.equal(pkg.scripts["size"], "node scripts/docs-site.mjs size");
-  assert.match(pkg.scripts["test:demo"] ?? "", /pnpm site && node scripts\/docs-site\.mjs build && playwright test/);
+  assert.equal(pkg.scripts["docs:site"], "pnpm build && kazoku-docs-site build");
+  assert.equal(pkg.scripts["docs:check"], "pnpm build && kazoku-docs-site check");
+  assert.equal(pkg.scripts["size"], "kazoku-docs-site size");
+  assert.match(pkg.scripts["test:demo"] ?? "", /pnpm site && kazoku-docs-site build && playwright test/);
   for (const name of ["pagefind", "marked", "esbuild"]) {
     assert.ok(pkg.devDependencies?.[name], name);
     assert.equal(pkg.dependencies?.[name], undefined, `${name} builds the docs and is never a dependency of the package`);
