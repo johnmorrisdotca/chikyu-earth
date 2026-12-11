@@ -225,7 +225,8 @@
     "build": "node -e \"const fs=require('node:fs');fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('textures','dist/textures',{recursive:true})\"",
     "lint": "biome lint .",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.demo.json",
-    "test": "vitest run",
+    "test": "vitest run --tags-filter '!timing' && pnpm test:timing",
+    "test:timing": "vitest run --no-file-parallelism --tags-filter timing",
     "test:package": "pnpm build && node scripts/check-package.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-package.ts",
     "prepublishOnly": "pnpm check",
@@ -248,7 +249,7 @@
     "test:readme": "pnpm build && node scripts/check-usage.ts readme",
     "check:standard": "node scripts/check-standard.mjs",
     "test:freeze": "pnpm site && playwright test e2e/freeze.demo.ts --project=chromium-desk",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage --tags-filter '!timing' && pnpm test:timing"
   },
   "dependencies": {
     "@johnmorrisdotca/chizu": "^1.17.1",

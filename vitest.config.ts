@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     include: ["test/*.test.ts"],
     testTimeout: 30_000,
+    tags: [{ name: "timing", description: "A CPU-time budget: run alone and without coverage" }],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

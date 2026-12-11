@@ -71,7 +71,7 @@ test("a label that would leave the box is moved to the other side, or left out",
   assert.equal(placeLabels([{ x: 20, y: 20, r: 4, w: 500, h: 20, priority: 0 }], 400, 100, 5).length, 0);
 });
 
-test("ten thousand markers cluster and place labels in a few milliseconds", () => {
+test("ten thousand markers cluster and place labels in a few milliseconds", { tags: ["timing"] }, () => {
   const n = 10_000;
   const xs = new Float32Array(n);
   const ys = new Float32Array(n);

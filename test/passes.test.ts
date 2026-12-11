@@ -261,7 +261,7 @@ test("the sky dome is an SVG with the four directions, the track in two styles a
   assert.ok(mixed.includes('data-lit="true"') && mixed.includes('data-lit="false"'));
 });
 
-test("it is pure and fast: the same answer twice, and ten days of three satellites in well under a second", () => {
+test("it is pure and fast: the same answer twice, and ten days of three satellites in well under a second", { tags: ["timing"] }, () => {
   const place = { latitude: -0.1807, longitude: -78.4678, heightM: 2850 };
   const started = performance.now();
   const first = findPasses(SETS, place, { from: FROM, to: TO }, { all: true });

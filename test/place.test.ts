@@ -91,7 +91,7 @@ test("the nearest city uses the three tiers, and towns only when asked", () => {
   assert.equal(placeOf(2.35, 48.86, { cities, maxKm: 10 }).nearestCity, null);
 });
 
-test("a call is cheap enough to make once a second", () => {
+test("a call is cheap enough to make once a second", { tags: ["timing"] }, () => {
   placeOf(0, 0);
   const started = performance.now();
   const n = 200;

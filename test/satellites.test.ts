@@ -127,7 +127,7 @@ const cpuMs = (run: () => void): number => {
   return (used.user + used.system) / 1000;
 };
 
-test("6,000 satellites are propagated in a batch that a second can afford", () => {
+test("6,000 satellites are propagated in a batch that a second can afford", { tags: ["timing"] }, () => {
   const sets: ElementSet[] = [];
   for (let i = 0; i < 6000; i += 1) {
     const base = starlink[i % starlink.length]!;
@@ -147,7 +147,7 @@ test("6,000 satellites are propagated in a batch that a second can afford", () =
   assert.ok(MAX_SATELLITE_SPEED >= 60);
 });
 
-test("one frame of 6,000 satellites at a fast clock is a few milliseconds of CPU", () => {
+test("one frame of 6,000 satellites at a fast clock is a few milliseconds of CPU", { tags: ["timing"] }, () => {
   const sets: ElementSet[] = [];
   for (let i = 0; i < 6000; i += 1) {
     const base = starlink[i % starlink.length]!;
