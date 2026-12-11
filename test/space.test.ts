@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { AU_IN_EARTH_RADII, blend, createTrack, frameAt, orbitPath, PLANETS, type Vec3 } from "../src/space/ephemeris.ts";
 import { fitDistance } from "../src/space/scene.ts";

@@ -1,7 +1,7 @@
 // The border layer's sets and when each is loaded and drawn (MODULES-1143): the countries at any size, the same countries from the finer outlines once the Earth is large on the screen, and the regions of the countries in view
 // once it is larger still, chizu's by default. No browser: the layer only builds geometry, so three.js runs in node, and the clock is the layer's own `invalidate`, called when a set of shapes has arrived.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import * as three from "three";
 import { BORDER_DETAIL_RADIUS, BORDER_REGIONS_RADIUS } from "../src/borders/lines.ts";
 import { createBorderLayer, newBorderState, type BorderState } from "../src/borders/layer.ts";
@@ -13,7 +13,7 @@ const view = (radius: number) => ({ points: [TOKYO], angle: 8, radius });
 /** A layer and a way to wait for what it has not yet loaded: `until` resolves when the condition holds, checked each time the layer asks for a draw. */
 function make(state: BorderState) {
   const waiting: (() => void)[] = [];
-  const layer = createBorderLayer(three as unknown as ThreeParts, new three.Group(), state, () => waiting.splice(0).forEach((wake) => wake()), 1);
+  const layer = createBorderLayer(three as unknown as ThreeParts, new three.Group(), state, () => waiting.splice(0).forEach((wake) => { wake(); }), 1);
   const until = async (condition: () => boolean): Promise<void> => {
     while (!condition()) await new Promise<void>((resolve) => waiting.push(resolve));
   };

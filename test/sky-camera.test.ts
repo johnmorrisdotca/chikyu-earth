@@ -1,7 +1,7 @@
 // How many stars the space view's own camera shows: the picture opens with the Earth filling 90% of it, so the sky is only the corners, and a few of the 335 named stars are in view; the names asked for (12) are a most, not a count. The projection is the
 // scene's own (a direction far along the sky from the camera, seen through a 35 degree camera), with three.js's camera maths, and the discs that cover the sky.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createStarNames } from "@johnmorrisdotca/hoshi-stars/sky-labels";
 import * as THREE from "three";
 import { DEFAULT_EARTH_SIZE, fitDistance } from "../src/space/scene.ts";

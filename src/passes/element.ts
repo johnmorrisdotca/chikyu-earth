@@ -157,7 +157,7 @@ interface Formats {
   date(ms: number): string;
   zone: string;
 }
-const escape = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const fill = (text: string, values: Record<string, string | number> = {}): string => text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all));
 /** A magnitude to a tenth, with no minus sign on a zero. */
 const tenths = (value: number): string => value.toFixed(1).replace(/^-0\.0$/, "0.0");
@@ -391,11 +391,11 @@ export class ChikyuPasses extends HTMLElement {
       root.append(holder);
     }
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      holder.innerHTML = `<p class="empty" role="status">${escape(say("waiting"))}</p>`;
+      holder.innerHTML = `<p class="empty" role="status">${escapeHtml(say("waiting"))}</p>`;
       return;
     }
     if (this.#problem) {
-      holder.innerHTML = `<p class="empty" role="status">${escape(say("unreadable", { why: this.#problem }))}</p>`;
+      holder.innerHTML = `<p class="empty" role="status">${escapeHtml(say("unreadable", { why: this.#problem }))}</p>`;
       return;
     }
     const lists = this.#door.book.elementLists();
@@ -406,7 +406,7 @@ export class ChikyuPasses extends HTMLElement {
     const chosenSet = this.getAttribute("satellite");
     const sets = chosenSet ? this.#all.filter((one) => String(one.NORAD_CAT_ID) === chosenSet) : this.#all;
     if (this.#waiting && sets.length === 0) {
-      holder.innerHTML = `<p class="empty" role="status">${escape(say("waiting"))}</p>`;
+      holder.innerHTML = `<p class="empty" role="status">${escapeHtml(say("waiting"))}</p>`;
       return;
     }
     const from = this.from;
@@ -422,7 +422,7 @@ export class ChikyuPasses extends HTMLElement {
 
     const f = this.#formats();
     const name = (pass: SatellitePass): string => SHORT[pass.noradId]?.[lang] ?? pass.name;
-    const badge = (pass: SatellitePass): string => `<span class="badge" data-reason="${pass.reason}">${escape(say(pass.reason))}</span>`;
+    const badge = (pass: SatellitePass): string => `<span class="badge" data-reason="${pass.reason}">${escapeHtml(say(pass.reason))}</span>`;
     const many = new Set(this.#passes.map((one) => one.noradId)).size > 1;
     const rows = this.#passes
       .map((pass, i) => {
@@ -430,8 +430,8 @@ export class ChikyuPasses extends HTMLElement {
         const mag = pass.magnitude !== undefined && Number.isFinite(pass.magnitude) ? ` <span class="mag">${tenths(pass.magnitude)}</span>` : "";
         return (
           `<li><button type="button" class="row" data-i="${i}" aria-pressed="${pass === this.#chosen}">` +
-          `<span class="when">${escape(f.date(pass.highest.ms))}${many ? ` · ${escape(name(pass))}` : ""}</span>${badge(pass)}` +
-          `<span class="track">${escape(f.clock(shown.start.ms).slice(0, 5))} ${escape(say(shown.start.compass))} → ${escape(f.clock(shown.highest.ms).slice(0, 5))} ${escape(say(shown.highest.compass))} ${Math.round(shown.highest.altitude)}° → ${escape(f.clock(shown.end.ms).slice(0, 5))} ${escape(say(shown.end.compass))}${mag}</span>` +
+          `<span class="when">${escapeHtml(f.date(pass.highest.ms))}${many ? ` · ${escapeHtml(name(pass))}` : ""}</span>${badge(pass)}` +
+          `<span class="track">${escapeHtml(f.clock(shown.start.ms).slice(0, 5))} ${escapeHtml(say(shown.start.compass))} → ${escapeHtml(f.clock(shown.highest.ms).slice(0, 5))} ${escapeHtml(say(shown.highest.compass))} ${Math.round(shown.highest.altitude)}° → ${escapeHtml(f.clock(shown.end.ms).slice(0, 5))} ${escapeHtml(say(shown.end.compass))}${mag}</span>` +
           `</button></li>`
         );
       })
@@ -441,11 +441,11 @@ export class ChikyuPasses extends HTMLElement {
     const ages = new Map<number, SatellitePass>();
     for (const pass of this.#passes) if (!ages.has(pass.noradId)) ages.set(pass.noradId, pass);
     const oldest = Math.max(0, ...[...ages.values()].map((one) => one.elementAgeDays));
-    const note = `<p class="note">${escape(f.zone)} ${escape(say("reboost"))}${oldest > DEFAULT_DIM_AFTER_DAYS ? ` ${escape(say("stale"))}${lang === "ja" ? "。" : "."}` : ""}</p>`;
+    const note = `<p class="note">${escapeHtml(f.zone)} ${escapeHtml(say("reboost"))}${oldest > DEFAULT_DIM_AFTER_DAYS ? ` ${escapeHtml(say("stale"))}${lang === "ja" ? "。" : "."}` : ""}</p>`;
     // the `credit` attribute stays as the page's own words; the sources of the door add their credit line, with the licences, after it
     const credit = [this.getAttribute("credit") ?? "", creditLine(this.#door.credits(), lang)].filter((part) => part.trim() !== "").join(" ");
-    const list = this.#passes.length === 0 ? `<p class="empty" role="status">${escape(say(all ? "noneAll" : "none", { days }))}</p>` : `<ul class="list" aria-label="${escape(say("list"))}">${rows}</ul>`;
-    holder.innerHTML = `${note}<div class="layout"><div>${list}</div><div class="detail">${this.#chosen ? this.#detail(this.#chosen, f, say, lang) : ""}</div></div>${credit ? `<p class="credit">${escape(credit)}</p>` : ""}`;
+    const list = this.#passes.length === 0 ? `<p class="empty" role="status">${escapeHtml(say(all ? "noneAll" : "none", { days }))}</p>` : `<ul class="list" aria-label="${escapeHtml(say("list"))}">${rows}</ul>`;
+    holder.innerHTML = `${note}<div class="layout"><div>${list}</div><div class="detail">${this.#chosen ? this.#detail(this.#chosen, f, say, lang) : ""}</div></div>${credit ? `<p class="credit">${escapeHtml(credit)}</p>` : ""}`;
     this.dispatchEvent(new CustomEvent("chikyu-passes", { detail: { passes: this.#passes, ageDays: oldest }, bubbles: true, composed: true }));
     // tell the page which pass is shown when that changed (the page draws its own pictures of it)
     const shown = this.#chosen?.highest.ms;
@@ -464,7 +464,7 @@ export class ChikyuPasses extends HTMLElement {
     const clock = (ms: number): string => f.clock(ms);
     const description = say("skyDescription", { name: short, from: say(pass.start.compass), to: say(pass.end.compass), altitude: Math.round(pass.highest.altitude), where: say(pass.highest.compass) });
     const dome = set ? skySvg(pass, passPath(set, place, pass), { size: 300, labels, times: { start: clock(pass.start.ms).slice(0, 5), highest: clock(pass.highest.ms).slice(0, 5), end: clock(pass.end.ms).slice(0, 5) }, description }) : "";
-    const point = (p: PassPoint): string => `${escape(clock(p.ms))} (UTC ${escape(f.utc(p.ms))}) · ${escape(say(p.compass))} ${Math.round(p.azimuth)}° · ${escape(say("up", { altitude: Math.round(p.altitude) }))}`;
+    const point = (p: PassPoint): string => `${escapeHtml(clock(p.ms))} (UTC ${escapeHtml(f.utc(p.ms))}) · ${escapeHtml(say(p.compass))} ${Math.round(p.azimuth)}° · ${escapeHtml(say("up", { altitude: Math.round(p.altitude) }))}`;
     const sun = pass.sunAltitude < 0 ? say("sunBelow", { degrees: Math.abs(pass.sunAltitude).toFixed(1) }) : say("sunAbove", { degrees: pass.sunAltitude.toFixed(1) });
     const sky: SkyName = pass.sky;
     let magnitudeText = say("magUnknown");
@@ -477,13 +477,13 @@ export class ChikyuPasses extends HTMLElement {
       [say("start"), point(pass.start)],
       [say("highest"), point(pass.highest)],
       [say("end"), point(pass.end)],
-      [say("seen"), pass.visible ? escape(say("seenFromTo", { from: `${clock(pass.visible.start.ms)} ${say(pass.visible.start.compass)}`, to: `${clock(pass.visible.end.ms)} ${say(pass.visible.end.compass)}` })) : escape(say(pass.reason === "daylight" ? "reasonDaylight" : pass.reason === "shadow" ? "reasonShadow" : "reasonFaint"))],
-      [say("brightness"), escape(magnitudeText)],
-      [say("sky"), escape(`${say(sky)}${lang === "ja" ? "、" : ", "}${sun}`)],
-      [say("light"), escape(lit)],
-      [say("elements"), escape(say("elementsLine", { name: short, date: new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(pass.elementEpochMs), age: Math.abs(pass.elementAgeDays).toFixed(1) }) + (pass.stale ? `${lang === "ja" ? "、" : ", "}${say("stale")}` : ""))],
+      [say("seen"), pass.visible ? escapeHtml(say("seenFromTo", { from: `${clock(pass.visible.start.ms)} ${say(pass.visible.start.compass)}`, to: `${clock(pass.visible.end.ms)} ${say(pass.visible.end.compass)}` })) : escapeHtml(say(pass.reason === "daylight" ? "reasonDaylight" : pass.reason === "shadow" ? "reasonShadow" : "reasonFaint"))],
+      [say("brightness"), escapeHtml(magnitudeText)],
+      [say("sky"), escapeHtml(`${say(sky)}${lang === "ja" ? "、" : ", "}${sun}`)],
+      [say("light"), escapeHtml(lit)],
+      [say("elements"), escapeHtml(say("elementsLine", { name: short, date: new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(pass.elementEpochMs), age: Math.abs(pass.elementAgeDays).toFixed(1) }) + (pass.stale ? `${lang === "ja" ? "、" : ", "}${say("stale")}` : ""))],
     ];
-    return `<div class="pictures"><div class="dome">${dome}</div><div class="ground"><slot name="ground"></slot></div></div><dl class="facts">${rows.map(([key, value]) => `<dt>${escape(key)}</dt><dd>${value}</dd>`).join("")}</dl>`;
+    return `<div class="pictures"><div class="dome">${dome}</div><div class="ground"><slot name="ground"></slot></div></div><dl class="facts">${rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${value}</dd>`).join("")}</dl>`;
   }
 }
 

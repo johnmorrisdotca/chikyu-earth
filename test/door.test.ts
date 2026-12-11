@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createAssetCache } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { OWN_SOURCES, createSourceBook, creditLine, creditsOf, earthTiles, elementsFrom, imageBytes, mapKeys, mergeElementSets, ownCredit, readElementSets, tileKeyParts, tilePlace, validateSource, MAX_RECORDS } from "../src/door/index.ts";
 import type { EarthMapSource, ElementRecordSource, ImageTile, SourceInfo } from "../src/door/index.ts";

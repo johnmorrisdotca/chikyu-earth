@@ -1,6 +1,6 @@
 // A satellite drawn as a model: the axes it flies on, where its model goes and how big it is drawn.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { aboveAxes, MODEL_RADIUS_SHARE, modelMatrix, modelRadius, satelliteAxes } from "../src/space/satellite-model.ts";
 
 const dot = (a: readonly number[], b: readonly number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;

@@ -1,7 +1,7 @@
 // The accuracy table in docs/guides/accuracy.md, held: the Sun's overhead point and the line between day and night against NASA/JPL Horizons, and the SGP4 places against Vallado's verification set.
 // The reference values and their sources are in test/accuracy/references.ts. Each limit below is the worst error measured on 2026-11-17 plus a margin, as written beside it; a limit is never raised to make a test pass.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { checksum, elementSetOf, measureSgp4, measureSun } from "./accuracy/measure.ts";
 import { SGP4, SUN } from "./accuracy/references.ts";
 

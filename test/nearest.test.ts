@@ -1,5 +1,5 @@
 // Nearest satellites. A satellite straight overhead is its height away. The ISS elements are one CelesTrak download on 2026-11-09 (test/recorded/passes-elements-2026-11-09.json).
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { closeApproach, createSatellites, nearest, overheadKm, within, type Satellites } from "../src/satellites/index.ts";

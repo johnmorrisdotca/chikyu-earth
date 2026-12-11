@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { loadCities } from "@johnmorrisdotca/kuni/cities";
 import { cityNameText, cityRank, cityTiersFor, layoutCities, nameWidth, readCityNames, TIER_RADIUS, type CityFrame, type NamedCity } from "../src/cities/geometry.ts";

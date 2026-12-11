@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { layoutCities, type CityFrame, type NamedCity } from "../src/cities/geometry.ts";
 import { keepOutBoxes, readKeepOut, touchesKeepOut, type KeepOut } from "../src/cities/keep-out.ts";

@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { applySatelliteFocus, satelliteEmphasis, satelliteGroupRows, shellRadiusOf, zoomForOrthographicShell, zoomForPerspectiveShell } from "../src/space/satellite-focus.ts";
 import { newSatelliteState } from "../src/space/satellite-layer.ts";

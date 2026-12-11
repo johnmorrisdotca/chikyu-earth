@@ -1,5 +1,5 @@
 // The nearest city on a "you are here" marker: which places are named, in which language, and how far is too far. kuni does the lookup; this chooses the label.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { HERE_CITY_KM, HERE_CITY_MAX_KM, HERE_CITY_TIERS, chooseHereCity, hereCityLabels, hereCountries, readHereCity, type HereCitySource, type HereTown } from "../src/markers/here-city.ts";
 import { createHereCity } from "../src/markers/here-city-host.ts";

@@ -4,7 +4,7 @@
 // Its element sets were downloaded from CelesTrak on 2026-11-09 (test/recorded/passes-elements-2026-11-09.json). The brightness is a model, tested for its own rules, not against another site's figures.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
+import { test } from "vitest";
 import { compassOf, ESTIMATED_CROSS_SECTIONS, findPasses, groundTrack, magnitude, standardMagnitude, passPath, satelliteAt, skyAt, skySvg, STANDARD_MAGNITUDES, sunAltitude, type Observer, type SatellitePass } from "../src/passes/index.ts";
 import type { ElementSet } from "../src/satellites/index.ts";
 

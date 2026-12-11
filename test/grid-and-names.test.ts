@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import WORLD_GEO from "@johnmorrisdotca/chizu/world-geo";
 import { EARTH_TILT, GRID_FINE_RADIUS, gridLines, readGrid } from "../src/grid/lines.ts";

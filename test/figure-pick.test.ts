@@ -1,6 +1,6 @@
 // Where a pointer is on the constellation figures, and where a figure's name goes: the pure part.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { hullAreaAround, nearestSegment, placeBox, visibleCentre } from "../src/sky/figure-pick.ts";
 
 // a figure of three segments: a square's three sides, from (100, 100)

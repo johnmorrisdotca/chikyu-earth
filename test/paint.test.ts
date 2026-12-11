@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { coverageAngleRad, splitDateLine, trackSteps } from "../src/paint/math.ts";
 import { createPaintState } from "../src/paint/buffer.ts";

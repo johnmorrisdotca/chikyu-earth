@@ -1,6 +1,6 @@
 // The addresses of NASA GIBS snapshots: the box, the layer for a day, the date line and the poles, the days to try and the credit. Nothing is fetched: only the address strings are read.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { PHOTO_DEFAULT_PX, PHOTO_MAX_KM, PHOTO_MAX_PX, PHOTO_MIN_KM, photoBox, photoCredit, photoFallbacks, photoLayer, photoPieces, photoUrl } from "../src/photos/index.ts";
 
 const NOAA20 = "VIIRS_NOAA20_CorrectedReflectance_TrueColor";

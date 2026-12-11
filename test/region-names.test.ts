@@ -1,5 +1,5 @@
 // The names of the regions (MODULES-1143): the countries' names' layer for provinces, states and prefectures, handed in a country at a time by the borders. No browser: the layout is pure, and the host runs on a small fake of the shadow root.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { loadDivisionsGeo } from "@johnmorrisdotca/chizu/divisions-geo";
 import { countrySpots, layoutCountryNames, type CountryFrame } from "../src/country-names/geometry.ts";

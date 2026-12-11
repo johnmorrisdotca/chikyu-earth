@@ -1,6 +1,6 @@
 // Which bodies cover the sky, for a camera riding along a satellite (a 60 degree view with the Earth 70 degrees across): the cover is worked out from the ray through each pixel, and is exact where a circle on the screen is not.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import * as THREE from "three";
 import { coverBody, covers } from "../src/sky/cover.ts";
 import { ridePose } from "../src/space/ride.ts";

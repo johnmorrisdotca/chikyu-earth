@@ -1,6 +1,6 @@
 // Which levels of the tile pyramid the Pages site publishes: all of them only when EARTH_TILES_ALL is yes, else the ones every published loader reads.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { publishedManifest, type TileManifest } from "../scripts/tiles-gate.ts";
 
 const level = (n: number, bytes: number) => ({ level: n, width: 1024 * 2 ** n, height: 512 * 2 ** n, columns: 2 ** (n + 1), rows: 2 ** n, tiles: 2 ** (n + 1) * 2 ** n, bytes });

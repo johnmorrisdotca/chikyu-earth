@@ -1,6 +1,6 @@
 // The attributes that put a ride's compass in a corner: what they read, and that a bad value is the default (top-left, 8 pixels in).
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { COMPASS_OFFSET, COMPASS_PLACE, readCompassOffset, readCompassPlace } from "../src/space/index.ts";
 
 test("the default is where the compass always was: top-left, 8 pixels in from both sides", () => {

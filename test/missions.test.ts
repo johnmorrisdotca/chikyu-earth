@@ -1,6 +1,6 @@
 // The Space Shuttle missions: the facts against the source list read from NASA's pages (test/recorded/nasa-sts-2026-11-08.json), the element files against Space-Track's catalogue dates, and a replay's ground track against a
 // second, independent propagator written below (two-body motion with the J2 drift and its own sidereal time and geodetic conversion), on the element sets Space-Track kept at the time. No test makes a request.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { missionElements, missionOf, missionPosition, missions, type Mission, type MissionFile } from "../src/satellites/index.ts";

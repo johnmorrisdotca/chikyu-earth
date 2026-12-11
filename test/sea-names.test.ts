@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { SEA_FEATURES, SEA_RADIUS, layoutSeaNames, seaNamesFor, type SeaFeature } from "../src/sea-names/geometry.ts";
 

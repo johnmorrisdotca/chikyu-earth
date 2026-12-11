@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { aheadLevel, coveringTile, parseManifest, pointOnEarth, tileColumns, tileLevel, tileRect, tileRows, tilesInView, TEXEL_SLACK, type TileCamera, type TileLayer } from "../src/realistic/tiles.ts";
 

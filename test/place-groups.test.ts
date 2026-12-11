@@ -1,6 +1,6 @@
 // The place-groups attribute and the placeGroups property, on both elements, before the element is in the page: the property writes the attribute, and the attribute is what the property reads.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 
 class Stand {
   readonly attrs = new Map<string, string>();

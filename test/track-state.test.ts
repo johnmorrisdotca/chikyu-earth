@@ -1,7 +1,7 @@
 // Heading, ascending or descending, and sunlit or in shadow: the analytic cases (an orbit through the poles, the equator crossing of an orbit at 51.6 degrees, the cylinder of shadow) and the ISS from its recorded elements.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { json2satrec, sgp4 } from "satellite.js";
 import { COMPASS_POINTS, SHADOW_RADIUS_KM, compassPoint, inEarthShadow, sunDirection, trackStateOf, trackStateOfScene } from "../src/flat/index.ts";
 import { groundTrack, groundTrackState } from "../src/passes/index.ts";

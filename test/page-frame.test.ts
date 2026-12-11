@@ -1,6 +1,6 @@
 // The build puts kazoku-ui's page frame into every demo page. The checker's comment is only the marker the build replaces.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { renderBuilder, renderEmbed, renderFullscreen, renderIndex, renderKids } from "../scripts/page.ts";
 
 test("the home page says what it is and credits its data", () => {

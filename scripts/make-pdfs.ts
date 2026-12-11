@@ -63,7 +63,7 @@ await withBrowserLock(async () => {
     for (const lang of LANGS) {
       for (const paper of PAPERS) {
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: lang === "ja" ? "ja-JP" : "en-US", reducedMotion: "reduce" });
-        await page.addInitScript(() => { window.print = () => {}; });
+        await page.addInitScript(() => { window.print = () => undefined; });
         await page.emulateMedia({ colorScheme: "light" });
         for (const job of jobs.filter((one) => one.lang === lang && one.paper === paper)) {
           await page.goto(`http://127.0.0.1:${PORT}/chikyu-earth/kids.html?${job.query}`);

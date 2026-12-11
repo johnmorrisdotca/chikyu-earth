@@ -1,6 +1,6 @@
 // The name written on the Earth: the family's attribute names mean what the family says, and the text follows the page's language.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, newBodyLabelState, readBodyLabel } from "../src/realistic/body-label.ts";
 
 const attributes = (values: Record<string, string>) => (name: string): string | null => values[name] ?? null;

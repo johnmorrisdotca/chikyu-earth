@@ -1,5 +1,5 @@
 // Space-Track as the second source, on a made-up Space-Track and a recorded answer (test/recorded/spacetrack-gp-2026-11-08.json): no test makes a request, and the login used here is not a real one.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

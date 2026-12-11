@@ -116,7 +116,7 @@ export function factsBlock(list: readonly string[], width: number, y: number, ty
     const rowHeight = Math.max(2 * dot, lines.length * lineHeight);
     const mid = at + rowHeight / 2;
     out.push(`<circle cx="${n(dot)}" cy="${n(mid)}" r="${dot}" fill="#000"/>`, `<text x="${n(dot)}" y="${n(mid + bodyMm * 0.36)}" font-size="${n(bodyMm)}" font-weight="700" fill="#fff" text-anchor="middle">${i + 1}</text>`);
-    lines.forEach((line, k) => out.push(text(left, mid - (lines.length * lineHeight) / 2 + lineHeight * (k + 0.72), bodyMm, line, ' data-fact=""')));
+    lines.forEach((line, k) => { out.push(text(left, mid - (lines.length * lineHeight) / 2 + lineHeight * (k + 0.72), bodyMm, line, ' data-fact=""')); });
     at += rowHeight + 3.5;
   });
   return { markup: `<g data-facts="">${out.join("")}</g>`, height: at - y - 3.5 };

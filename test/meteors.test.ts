@@ -1,6 +1,6 @@
 // Meteors: the shower table, when each shower is active, where its meteors fall, and how many streaks the layer draws.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import {
   METEOR_HEIGHT_KM,
   METEOR_SHOWERS,

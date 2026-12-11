@@ -1,6 +1,6 @@
 // The credit line of a globe frame names only the sources its picture uses, in English and Japanese.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { globeCreditText } from "../demo/frame-credit.ts";
 
 test("a flat globe credits only the outlines", () => {

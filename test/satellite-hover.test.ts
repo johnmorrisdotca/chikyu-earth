@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { fadeLeft, HOVER_FADE_MS } from "../src/space/satellite-layer.ts";
 import { hoverOpacityOf, hoverPathOn, namesOnHover } from "../src/space/satellite-hover.ts";

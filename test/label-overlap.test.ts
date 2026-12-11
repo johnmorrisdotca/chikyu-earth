@@ -1,6 +1,6 @@
 // The rule across layers (MODULES-1072): the layers lay their names out in a fixed order (places, markers, cities, stars) and each keeps clear of the boxes of those before it, so after placement no two boxes of different layers intersect.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { layoutCities, type CityFrame, type NamedCity } from "../src/cities/geometry.ts";
 import { placeLabels } from "../src/markers/labels.ts";
 import type { SkyFrame } from "../src/sky/frame.ts";

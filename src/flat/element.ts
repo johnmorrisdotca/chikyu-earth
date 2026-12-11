@@ -159,7 +159,7 @@ interface MarkSpot {
 }
 const sameRef = (a: Ref | null, b: Ref | null): boolean => a === b || (a !== null && b !== null && a.g === b.g && a.i === b.i);
 
-const escape = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const flag = (value: string | null): boolean => value !== null && !/^(off|false|no|0)$/i.test(value.trim());
 const estimateFarOf = (value: string | null): boolean | "steady" => (value !== null && value.trim().toLowerCase() === "steady" ? "steady" : flag(value));
 const finite = (value: string | null, fallback: number): number => (value === null || value.trim() === "" || !Number.isFinite(Number(value)) ? fallback : Number(value));
@@ -395,7 +395,7 @@ export class ChikyuFlat extends HTMLElement {
         facts: groupFacts(sats.sets),
       };
       this.#groups.set(id, group);
-      sats.sets.forEach((set, i) => this.#index.set(set.NORAD_CAT_ID, { g: group, i }));
+      sats.sets.forEach((set, i) => { this.#index.set(set.NORAD_CAT_ID, { g: group, i }); });
       this.#waiting = false;
       this.#problem = "";
       this.#syncSpeed();
@@ -1725,17 +1725,17 @@ export class ChikyuFlat extends HTMLElement {
     (this.shadowRoot!.querySelector("#help") as HTMLElement).textContent = say(lang, "help");
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", say(lang, "controls"));
-    const button = (act: string, label: string, extra = ""): string => `<button type="button" part="button" data-act="${act}"${extra}>${escape(label)}</button>`;
+    const button = (act: string, label: string, extra = ""): string => `<button type="button" part="button" data-act="${act}"${extra}>${escapeHtml(label)}</button>`;
     const rows: string[] = [];
     const first: string[] = [];
     if (wants.has("centre")) {
-      first.push(button("greenwich", say(lang, "greenwich"), ` aria-label="${escape(say(lang, "centreGreenwich"))}" aria-pressed="false"`));
-      if (Number.isFinite(finite(this.getAttribute("home-lon"), Number.NaN))) first.push(button("home", say(lang, "myPlace"), ` aria-label="${escape(say(lang, "centreHome"))}" aria-pressed="false"`));
+      first.push(button("greenwich", say(lang, "greenwich"), ` aria-label="${escapeHtml(say(lang, "centreGreenwich"))}" aria-pressed="false"`));
+      if (Number.isFinite(finite(this.getAttribute("home-lon"), Number.NaN))) first.push(button("home", say(lang, "myPlace"), ` aria-label="${escapeHtml(say(lang, "centreHome"))}" aria-pressed="false"`));
     }
     if (wants.has("airports")) first.push(button("airports", say(lang, "airports"), ` aria-pressed="false"`));
     // the look's own pair of buttons, beside the centre buttons and not at the far end of the row (a page's own buttons often sit there): not among the defaults, so a page that has not asked for it sees no new button
-    if (wants.has("look")) first.push(`<span class="pair" role="group" aria-label="${escape(say(lang, "lookGroup"))}">${button("look-map", say(lang, "lookMap"), ` aria-pressed="false"`)}${button("look-photo", say(lang, "lookPhoto"), ` aria-pressed="false"`)}</span>`);
-    if (wants.has("zoom")) first.push(`<span class="gap"></span>`, button("zoomout", "−", ` aria-label="${escape(say(lang, "zoomOut"))}"`), button("zoomin", "+", ` aria-label="${escape(say(lang, "zoomIn"))}"`));
+    if (wants.has("look")) first.push(`<span class="pair" role="group" aria-label="${escapeHtml(say(lang, "lookGroup"))}">${button("look-map", say(lang, "lookMap"), ` aria-pressed="false"`)}${button("look-photo", say(lang, "lookPhoto"), ` aria-pressed="false"`)}</span>`);
+    if (wants.has("zoom")) first.push(`<span class="gap"></span>`, button("zoomout", "−", ` aria-label="${escapeHtml(say(lang, "zoomOut"))}"`), button("zoomin", "+", ` aria-label="${escapeHtml(say(lang, "zoomIn"))}"`));
     else first.push(`<span class="gap"></span>`);
     if (wants.has("footprint")) first.push(button("footprint", say(lang, "footprint"), ` aria-pressed="false"`));
     if (wants.has("track")) first.push(button("track", say(lang, "groundTrack"), ` aria-pressed="false"`));
@@ -1746,12 +1746,12 @@ export class ChikyuFlat extends HTMLElement {
       if (groups === "planes" && one.length === 1) {
         const g = one[0]!;
         const chips = [button("plane", say(lang, "all"), ` class="chip" data-plane="" aria-pressed="false"`)];
-        for (const plane of g.clusters.planes) chips.push(`<button type="button" part="button" class="chip" data-act="plane" data-plane="${plane.id}" data-i="${plane.index}" aria-pressed="false" aria-label="${escape(say(lang, "planeChip", { id: plane.id, count: plane.count }))}"><span class="swatch"></span>${escape(plane.id)} <span class="n">${plane.count}</span></button>`);
-        rows.push(`<div class="row chips" role="group" aria-label="${escape(say(lang, "planesFilter"))}">${chips.join("")}</div>`);
+        for (const plane of g.clusters.planes) chips.push(`<button type="button" part="button" class="chip" data-act="plane" data-plane="${plane.id}" data-i="${plane.index}" aria-pressed="false" aria-label="${escapeHtml(say(lang, "planeChip", { id: plane.id, count: plane.count }))}"><span class="swatch"></span>${escapeHtml(plane.id)} <span class="n">${plane.count}</span></button>`);
+        rows.push(`<div class="row chips" role="group" aria-label="${escapeHtml(say(lang, "planesFilter"))}">${chips.join("")}</div>`);
       } else if (groups === "groups") {
-        const chips = [`<button type="button" part="button" class="chip" data-act="group" data-group="*" aria-pressed="false">${escape(say(lang, "all"))}</button>`];
-        for (const g of this.#groups.values()) chips.push(`<button type="button" part="button" class="chip" data-act="group" data-group="${escape(g.id)}" aria-pressed="false"><span class="swatch"></span>${escape(lang === "ja" ? g.labelJa : g.label)} <span class="n">${g.n.toLocaleString(lang)}</span></button>`);
-        rows.push(`<div class="row chips" role="group" aria-label="${escape(say(lang, "groupsFilter"))}">${chips.join("")}</div>`);
+        const chips = [`<button type="button" part="button" class="chip" data-act="group" data-group="*" aria-pressed="false">${escapeHtml(say(lang, "all"))}</button>`];
+        for (const g of this.#groups.values()) chips.push(`<button type="button" part="button" class="chip" data-act="group" data-group="${escapeHtml(g.id)}" aria-pressed="false"><span class="swatch"></span>${escapeHtml(lang === "ja" ? g.labelJa : g.label)} <span class="n">${g.n.toLocaleString(lang)}</span></button>`);
+        rows.push(`<div class="row chips" role="group" aria-label="${escapeHtml(say(lang, "groupsFilter"))}">${chips.join("")}</div>`);
       }
     }
     bar.innerHTML = rows.join("");
@@ -1779,7 +1779,7 @@ export class ChikyuFlat extends HTMLElement {
   #sync(): void {
     const bar = this.#bar;
     if (!bar) return;
-    const set = (selector: string, on: boolean): void => bar.querySelectorAll(selector).forEach((el) => el.setAttribute("aria-pressed", String(on)));
+    const set = (selector: string, on: boolean): void => bar.querySelectorAll(selector).forEach((el) => { el.setAttribute("aria-pressed", String(on)); });
     const home = this.#home() ?? { lon: finite(this.getAttribute("home-lon"), Number.NaN), lat: 0 };
     set('[data-act="greenwich"]', Math.abs(wrapLongitude(this.#view.centerLon)) < 0.5);
     set('[data-act="home"]', Number.isFinite(home.lon) && Math.abs(wrapLongitude(this.#view.centerLon - home.lon)) < 0.5);
@@ -1793,7 +1793,7 @@ export class ChikyuFlat extends HTMLElement {
       const id = chip.dataset["group"]!;
       chip.setAttribute("aria-pressed", String(id === "*" ? this.#shown === null : shown.some((g) => g.id === id)));
     });
-    bar.querySelectorAll<HTMLElement>('[data-act="plane"]').forEach((chip) => chip.setAttribute("aria-pressed", String((chip.dataset["plane"] ?? "") === this.#plane)));
+    bar.querySelectorAll<HTMLElement>('[data-act="plane"]').forEach((chip) => { chip.setAttribute("aria-pressed", String((chip.dataset["plane"] ?? "") === this.#plane)); });
     bar.querySelector<HTMLButtonElement>('[data-act="zoomin"]')?.toggleAttribute("disabled", this.#view.zoom >= MAX_ZOOM);
     bar.querySelector<HTMLButtonElement>('[data-act="zoomout"]')?.toggleAttribute("disabled", this.#view.zoom <= 1);
     if (this.#dotCanvas) this.#dotCanvas.toggleAttribute("data-zoomed", this.#view.zoom > 1);

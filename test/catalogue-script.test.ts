@@ -1,6 +1,6 @@
 // The catalogue refresh script (scripts/catalogue.ts) on a made-up Space-Track and a recorded small sample (test/recorded/catalogue-*-sample-2026-11-11.*: Space-Track's GP and SATCAT shapes, the ISS, Hubble and NAVSTAR rows
 // from the recorded answer of 2026-11-08, the rest made up). No test makes a request, and the login used here is not a real one.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

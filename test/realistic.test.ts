@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { greenwichSidereal, subsolarPoint, unitVector } from "../src/realistic/sun.ts";
 import { cameraCentre } from "../src/realistic/earth.ts";

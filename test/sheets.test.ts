@@ -1,7 +1,7 @@
 // The printable sheets: the lines are thick, the land is grouped by continent (Russia split at the Urals), the day and night line is where the package's own Sun says it is, the seasons lean the right way, and every
 // line of text is inside the room it is drawn for, on every paper and in both languages.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { geoDistance, geoOrthographic } from "d3-geo";
 import { Body, Equator, MakeTime, Observer, SiderealTime } from "astronomy-engine";
 import { DEFAULT_MARGIN_MM, PAGE_NAMES, TYPE_PRESETS, printableSize } from "@johnmorrisdotca/kazoku-ui/print";

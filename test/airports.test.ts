@@ -1,6 +1,6 @@
 // The flat map's airports: the data (large and medium airports with scheduled service and an IATA code, from OurAirports), which of them a view draws and what one is called.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { CODES_FROM_ZOOM, MEDIUM_FROM_ZOOM, airportLine, placeAirports, projectFlat, type Airport, type FlatView } from "../src/flat/index.ts";
 import { AIRPORT_ROWS } from "../src/flat/airports-data.ts";
 

@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { SATELLITE_GROUPS } from "../src/satellites/catalogue.ts";
 import { mkdtempSync, writeFileSync as write } from "node:fs";

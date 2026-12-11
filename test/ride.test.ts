@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { faceOffset, OUTSIDE_KM, outsidePose, ridePose, RIDE_FACES, RIDE_FOV, rideGlideMs, type RideFace, type RideInput, type RideLook, type RidePose } from "../src/space/ride.ts";
 import { aboveAxes } from "../src/space/satellite-model.ts";

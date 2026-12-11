@@ -1,6 +1,6 @@
 // The page's one renderer: made by the package, or handed over by the page (and then never disposed here).
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import type { SharedRenderer } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { setSharedRenderer, takeRenderer } from "../src/realistic/shared.ts";
 import type { ThreeParts } from "../src/realistic/textures.ts";

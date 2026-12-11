@@ -1,6 +1,6 @@
 // How far the realistic Earth zooms once its tiles are found: the arithmetic, that it is only raised, and that a page's own zoom-max wins.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { discHeightKm, discZoom, mayWriteZoomMax, raisedZoomMax, tilesZoomMax } from "../src/realistic/zoom-reach.ts";
 
 test("the limit is as many times 5 as the finest day level is wider than 4096: 20 to level 4, 40 to level 5, and 5 where there is no day layer", () => {

@@ -1,7 +1,7 @@
 // A satellite's name is constant for its ref and the page's language. #showMarks asks for that name on every frame, and the lookup must not
 // propagate the orbit again after the first time. Taking the cache away makes the second lookup propagate, so this test fails.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { createSatellites, type ElementSet } from "../src/satellites/index.ts";
 import { madeUp } from "./madeup-elements.ts";
 

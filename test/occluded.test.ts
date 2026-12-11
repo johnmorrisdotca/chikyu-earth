@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { earthHides } from "../src/space/satellite-layer.ts";
 import { createPlaceLayer } from "../src/markers/place-layer.ts";
 

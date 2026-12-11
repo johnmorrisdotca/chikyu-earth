@@ -1,6 +1,6 @@
 // NASA's imagery tiles: the grid is not the package's pyramid, a day outside a layer's range is not requested, and a finer tile fades in and then stops.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createAssetCache } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { GIBS_CREDIT, gibsGrid, gibsTiles, gridKey, gridKeys, gridPastExtent, gridTileAt, previousUtcDay, samplesAreBlank, utcDay } from "../src/door/index.ts";
 import { createFinerHolder } from "../src/door/gibs.ts";

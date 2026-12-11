@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { alongTrack, placeOf, PLACE_COAST_KM } from "../src/place/index.ts";
 
 const country = (lon: number, lat: number): string | null => placeOf(lon, lat).country?.code ?? null;

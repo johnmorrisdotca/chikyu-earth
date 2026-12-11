@@ -203,7 +203,7 @@ function build(): HTMLElement {
   return built;
 }
 
-function fit(): void {
+function fitView(): void {
   const inner = $("#paper-inner");
   inner.style.transform = "none";
   inner.style.width = "";
@@ -246,7 +246,7 @@ function render(): void {
   sheet = build();
   $("#paper-inner").replaceChildren(sheet);
   $("#info").textContent = say("kd_info", { paper: say(`kd_${state.paper}`) });
-  fit();
+  fitView();
 }
 
 /** The flag to check a drawing against, beside the buttons and never on the sheet. */
@@ -297,6 +297,6 @@ document.addEventListener("kazoku-languagechange", () =>
     render();
   }),
 );
-window.addEventListener("resize", fit);
+window.addEventListener("resize", fitView);
 fillCountries();
 render();

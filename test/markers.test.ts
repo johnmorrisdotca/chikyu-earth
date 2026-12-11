@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { canvasRatio, clusterPoints, placeLabels, project, projectAll } from "../src/markers/index.ts";
 

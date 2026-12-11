@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { AURORA_WIDTH, parseAuroraForecast } from "../src/aurora/forecast.ts";
 

@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BUILT_IN_PATH_STYLES, capPaths, completeStyle, hitRadius, MAX_PATHS, nearestLoop, nearestOnSegment, readPathHit, resolvePathId, styleOf, styleTable } from "../src/space/paths.ts";

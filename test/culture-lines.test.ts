@@ -1,6 +1,6 @@
 // The lines of a sky culture's figures, laid out as hoshi-stars lays out the IAU's.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createCultureLines } from "../src/sky/culture-lines.ts";
 
 const star = (rightAscension: number, declination: number): { rightAscension: number; declination: number } => ({ rightAscension, declination });

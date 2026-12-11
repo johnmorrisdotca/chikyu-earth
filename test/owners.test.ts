@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { OWNER_COUNTRIES, ownerCountry } from "../src/satellites/owners.ts";
 import { createSatellites } from "../src/satellites/track.ts";

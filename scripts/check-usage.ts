@@ -578,7 +578,7 @@ await step("angular", async () => {
   });
 });
 
-await browser?.then((instance) => instance.close(), () => {});
+await browser?.then((instance) => instance.close(), () => undefined);
 
 // 4. The guides and the README hold what was tested, word for word.
 const FILES: Record<string, string[]> = {

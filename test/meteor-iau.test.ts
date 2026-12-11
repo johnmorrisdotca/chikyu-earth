@@ -1,6 +1,6 @@
 // The meteor showers against the IAU Meteor Data Center: every solution of the table's 37 showers as the MDC's lists give them (test/recorded/iau-mdc-showers-2026-11-11.json, read 2026-11-11 from
 // streamfulldata2026.txt and streamestablisheddata2026.txt), the table's codes, numbers, status, radiants, speeds and parent bodies held to it, and the parent links by IAU code and designation.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { IAU_MDC, METEOR_LINKS, METEOR_SHOWERS, parentBodyOf, showerSource, showersOfParent } from "../src/meteors/index.ts";

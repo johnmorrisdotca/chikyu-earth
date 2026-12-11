@@ -1,6 +1,6 @@
 // The packed catalogue file: round trip, six-digit and bigger catalogue numbers, OMM JSON and CSV in, gzip, the limits (200,000 records, a gzip that unpacks to too much, a cut file), and the data door reading it. Nothing here
 // asks a network: the door gets a made-up fetch.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { MAX_PACKED, MAX_PACKED_BYTES, PackError, gzipBytes, packCatalogue, readCatalogueRecords, unpackAny, unpackCatalogue, type CatalogueRecord } from "../src/catalogue/index.ts";

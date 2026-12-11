@@ -161,7 +161,7 @@ export function packCatalogue(records: readonly CatalogueRecord[], meta: Readonl
     epoch[i] = micros;
     motion[i] = set.MEAN_MOTION;
     norad[i] = set.NORAD_CAT_ID;
-    numbers.forEach((n, column) => (floats[column]![i] = n));
+    numbers.forEach((n, column) => { (floats[column]![i] = n); });
     kind[i] = Math.max(0, KINDS.indexOf(record.kind));
     size[i] = Math.max(0, SIZES.indexOf(record.size));
     lines.push([clean(set.OBJECT_NAME), clean(set.OBJECT_ID), clean(record.owner).slice(0, 8), clean(record.launch).slice(0, 10)].join("\t"));

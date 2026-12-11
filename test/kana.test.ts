@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { findInCatalogue, foldKana } from "../src/satellites/index.ts";
 
 test("hiragana folds to katakana, small kana to full-size, and the long-vowel mark and everything else are left alone", () => {

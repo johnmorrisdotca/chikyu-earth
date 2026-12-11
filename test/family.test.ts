@@ -2,7 +2,7 @@
 // block written from it. Changing a shared file means changing it in every repository at once, with the new hash recorded here.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 interface Template {
   FAMILY: { id: string; name: string; kana: string }[];

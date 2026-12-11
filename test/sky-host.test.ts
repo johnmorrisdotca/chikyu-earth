@@ -1,6 +1,6 @@
 // The star names' layer at rest: it is laid out and drawn only when the picture is (`frame`), when a setting or the language changes, and never by itself. A fake document stands in for the browser; hoshi-stars is the real one.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import type { SkyFrame } from "../src/sky/frame.ts";
 import { pathOutside, touches } from "../src/sky/cover.ts";
 import "../src/sky/cultures.ts";

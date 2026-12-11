@@ -1,13 +1,13 @@
 // The family's thumbnails (johnmorrisdotca/.github, family/family-thumbnail.mjs): this package has its card, its dark
 // card and its icon at their sizes, its README opens with the card, and its demo carries og:image and publishes the
-// three on Pages. The same file in every package that tests with node:test (family-thumbnail.test.js for Vitest).
+// three on Pages. The same checks run in every package that uses the family thumbnail.
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 
 import {
   FAMILY_THUMBNAIL_VERSION,

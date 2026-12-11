@@ -1,7 +1,7 @@
 // freezeClock (e2e/gl.ts) reads the page's time and then asks for the pause a margin ahead of it; on a loaded machine the clock has run past a short margin by then and Playwright answers "Cannot fast-forward to the past"
 // (MODULES-1064, 1178). The helper must read again and ask with a wider margin, give any other answer straight back, and say so when no margin was enough. A page that is only the two calls it makes.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import type { Page } from "@playwright/test";
 import { freezeClock } from "../e2e/gl.ts";
 

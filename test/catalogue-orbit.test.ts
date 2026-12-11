@@ -1,6 +1,6 @@
 // The Earth-orbit catalogue's pure rules: the class of an orbit from its elements (our thresholds, stated), the kind of an object, the colours and legend, and the fleets. The sample is test/recorded/catalogue-gp-sample-2026-11-11.json:
 // Space-Track's GP shape, with the ISS, Hubble and NAVSTAR 48 rows from the recorded answer of 2026-11-08 and the rest made up (six-digit numbers, a debris piece, a Molniya-like orbit).
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CLASS_COLOURS, CLASS_LABELS, CLASS_LIMITS, FLEETS, GEO_ALTITUDE_KM, KIND_COLOURS, OBJECT_KINDS, ORBIT_CLASSES, classOfElements, countFleets, fleetOf, legend, orbitClass, orbitShape, readCatalogueRecords, readKind, type OrbitShape } from "../src/catalogue/index.ts";

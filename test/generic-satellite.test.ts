@@ -1,6 +1,6 @@
 // The package's own drawing of a satellite by kind (MODULES-1306): every part of every kind is inside the radius-1 disc the scene scales it by, so nothing of it can be drawn outside the box the scene reports, and the kind is told from the name.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import * as three from "three";
 import { genericSatellite, satelliteKind, type SatelliteKind } from "../src/space/generic-satellite.ts";
 import { ABOVE_MODEL_KM, ABOVE_MODEL_SHARE, aboveModelShare, MODEL_FADE_FROM_KM, MODEL_FADE_TO_KM } from "../src/space/satellite-model.ts";

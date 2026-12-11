@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { LIGHT_FADE_MS, newLightFade, stepLightFade } from "../src/realistic/light-fade.ts";
 
 test("a change to lit takes 300 ms, only goes on, ends at 1 and then asks for nothing", () => {

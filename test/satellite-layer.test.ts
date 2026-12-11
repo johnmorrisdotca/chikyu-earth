@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSatelliteLayer, CROWD_COVER_DOTS, dotPx, MAX_DOT_PX, CROWD_COVER_STREAKS, crowdFade, DEFAULT_STREAK_MAX, markWeight, newSatelliteState, pinSliceSize, readStreakMax, STREAK_REACH } from "../src/space/satellite-layer.ts";

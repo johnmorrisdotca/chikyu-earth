@@ -1,6 +1,6 @@
 // The small map's numbers: the night side is the hemisphere opposite the Sun, and a ground track is split where it crosses the date line.
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { subsolarPoint } from "../src/realistic/sun.ts";
 import type { ElementSet } from "../src/satellites/types.ts";
 import { nightSide, trackPicture } from "../src/track/index.ts";

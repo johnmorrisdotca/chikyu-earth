@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import * as three from "three";
 import { stripLights } from "../src/space/model-lights.ts";
 

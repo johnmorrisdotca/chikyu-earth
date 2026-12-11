@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { ElementSourceError, createSatellites, fetchElements, forgetElements, parseElements, type ElementSet } from "../src/satellites/index.ts";
 import { madeUp, madeUpTle as tleOf } from "./madeup-elements.ts";

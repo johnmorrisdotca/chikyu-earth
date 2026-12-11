@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { altitudeSeries, createSatelliteHistory, createSatellites, DEFAULT_UNCERTAINTY, predictionUncertaintyKm, type ElementSet } from "../src/satellites/index.ts";

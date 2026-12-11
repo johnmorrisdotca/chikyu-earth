@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { CATALOGUE, SATELLITE_GROUPS, SHORT_NAMES, catalogueEntry, catalogueRows, findInCatalogue } from "../src/satellites/index.ts";
 

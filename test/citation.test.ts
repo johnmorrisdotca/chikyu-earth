@@ -1,7 +1,7 @@
 // The citation: CITATION.cff (which GitHub reads for its "Cite this repository" button) and the README's "How to cite" name the version in package.json, so a release commit that bumps one and forgets the others fails here.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const pkg = JSON.parse(read("package.json")) as { version: string; license: string; repository: { url: string } };

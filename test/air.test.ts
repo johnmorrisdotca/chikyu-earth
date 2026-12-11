@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { AIR_QUALITY, AIR_THICKNESS_DEFAULT, AIR_THICKNESS_MAX, AIR_TOP, airFor, airFrag, airTop, readAirThickness } from "../src/realistic/air.ts";
 import { airNoteText, setAirNote } from "../src/realistic/air-note.ts";
 import { ATMOSPHERE_OUTER } from "../src/realistic/earth.ts";

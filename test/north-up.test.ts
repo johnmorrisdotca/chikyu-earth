@@ -1,6 +1,6 @@
 // North at the top of the view above a satellite: the turn that puts it there, the pole rule and where north is in a picture.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { aboveAxes, localNorth, NORTH_UP_BLEND_DEG, NORTH_UP_POLE_DEG, northUpYaw, screenAngle, type Vec3 } from "../src/space/index.ts";
 
 const RAD = Math.PI / 180;

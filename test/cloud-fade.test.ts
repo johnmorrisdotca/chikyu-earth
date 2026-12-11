@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { CLOUD_FADE_DEFAULT, CLOUD_FADE_START, CLOUD_WIDTH, cloudFade, readCloudFade } from "../src/realistic/cloud-fade.ts";
 import { TEXEL_SLACK, tileLevel } from "../src/realistic/tiles.ts";
 

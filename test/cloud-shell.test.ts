@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { CLOUD_RADIUS, GRID_COLUMNS } from "../src/realistic/earth.ts";
 import { CLOUD_SHELL_FAR, CLOUD_SHELL_NEAR, CLOUD_SHELL_REACH, cloudShell } from "../src/space/cloud-shell.ts";
 

@@ -1,6 +1,6 @@
 // `estimateFar: "steady"` (MODULES-1366): beyond `maxAgeDays` from its elements a satellite keeps its usual orbit, with the air drag off, instead of sinking in the model and being left out.
 // The elements are the recorded ones (20 stations and 2,232 Starlink satellites of 2 November 2026) and two made-up high orbits; nothing is fetched.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { json2satrec, sgp4 } from "satellite.js";

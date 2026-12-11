@@ -1,7 +1,7 @@
 // The flat map's pure parts: the facts of a group, the orbital planes (checked on the real constellations the demo ships), the map's geometry and the words.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { FLAT_WORDS, GROUP_COLOURS, MASK_COLS, MAX_ZOOM, PLANE_COLOURS, clampView, clusterPlanes, groundPoint, groupFacts, nightWeights, photoPieces, placeOver, pointText, photoWidth, pixelsPerDegree, planeLetter, projectFlat, readLook, unprojectFlat, wrapLongitude, zoomAbout, type FlatView } from "../src/flat/index.ts";
 import { SATELLITE_GROUPS } from "../src/satellites/index.ts";
 
@@ -194,7 +194,7 @@ test("the photo's pieces fill the box and stay inside the picture", () => {
       assert.ok(p.sx >= -1e-9 && p.sx + p.sw <= 2048 + 1e-9 && p.sy >= -1e-9 && p.sy + p.sh <= 1024 + 1e-9);
     }
     // joined side by side without a gap
-    pieces.slice(1).forEach((p, i) => assert.ok(Math.abs(p.dx - (pieces[i]!.dx + pieces[i]!.dw)) < 1e-6));
+    pieces.slice(1).forEach((p, i) => { assert.ok(Math.abs(p.dx - (pieces[i]!.dx + pieces[i]!.dw)) < 1e-6); });
   }
 });
 

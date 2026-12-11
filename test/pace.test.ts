@@ -1,7 +1,7 @@
 // How often a running clock draws (src/realistic/pace.ts): half a pixel of the quickest thing's travel between frames, between a floor and a cap, and what a satellite group says of its own speed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
+import { test } from "vitest";
 import { createSatellites, type ElementSet } from "../src/satellites/index.ts";
 import { framesPerSecond, readSmoothFps, smoothCap, SMOOTH_FPS, waitFor, watchLowBattery } from "../src/realistic/pace.ts";
 import { smallDevice } from "../src/realistic/gate.ts";

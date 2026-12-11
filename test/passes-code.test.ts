@@ -2,7 +2,7 @@
 // the element reads. The ES module is run against a stand-in page and must make the tag the package defines.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { parseTemplate } from "@angular/compiler";
 import { build } from "esbuild";
 import { compile } from "svelte/compiler";

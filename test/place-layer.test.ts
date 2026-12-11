@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { cleanPlaces, orthoView, PLACE_DOTS, PLACE_MARKS, readPlaceGroups } from "../src/markers/index.ts";
 import { createPlaceLayer, PLACE_STYLE, placeClick, placesLostNotice } from "../src/markers/place-layer.ts";

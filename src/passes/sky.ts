@@ -49,7 +49,7 @@ export interface SkyOptions {
   description?: string;
 }
 
-const escape = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const round = (n: number): string => (Math.round(n * 10) / 10).toString();
 
 /**
@@ -106,7 +106,7 @@ export function skySvg(pass: SatellitePass, path: readonly PathPoint[], options:
   for (const [text, azimuth] of letters) {
     const x = c - edge * Math.sin(azimuth * RAD);
     const y = c - edge * Math.cos(azimuth * RAD) + font * 0.35;
-    parts.push(`<text x="${round(x)}" y="${round(y)}" text-anchor="middle" font-size="${round(font)}" fill="currentColor" font-weight="600">${escape(text)}</text>`);
+    parts.push(`<text x="${round(x)}" y="${round(y)}" text-anchor="middle" font-size="${round(font)}" fill="currentColor" font-weight="600">${escapeHtml(text)}</text>`);
   }
   parts.push(`<circle cx="${c}" cy="${c}" r="2" fill="#8fa1b8"/>`);
 
@@ -145,7 +145,7 @@ export function skySvg(pass: SatellitePass, path: readonly PathPoint[], options:
     const ty = y + inward[1]! * (font * 1.7) + font * 0.35;
     const time = options.times?.[kind];
     parts.push(
-      `<g data-mark="${kind}">${shape}<text x="${round(tx)}" y="${round(ty)}" text-anchor="middle" font-size="${round(font * 0.85)}" fill="#e6edf7" stroke="#10192b" stroke-width="2.5" paint-order="stroke">${escape(words[kind])}${time ? ` ${escape(time)}` : ""}</text></g>`,
+      `<g data-mark="${kind}">${shape}<text x="${round(tx)}" y="${round(ty)}" text-anchor="middle" font-size="${round(font * 0.85)}" fill="#e6edf7" stroke="#10192b" stroke-width="2.5" paint-order="stroke">${escapeHtml(words[kind])}${time ? ` ${escapeHtml(time)}` : ""}</text></g>`,
     );
   };
   mark("start", pass.start.azimuth, pass.start.altitude);
@@ -156,7 +156,7 @@ export function skySvg(pass: SatellitePass, path: readonly PathPoint[], options:
     options.description ??
     `${pass.name} crosses the sky from ${pass.start.compass} to ${pass.end.compass}, highest ${Math.round(pass.highest.altitude)} degrees up in the ${pass.highest.compass}.`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${escape(description)}" ` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${escapeHtml(description)}" ` +
     `font-family="system-ui, sans-serif">${parts.join("")}</svg>`
   );
 }

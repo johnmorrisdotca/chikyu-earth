@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { cleanPlaces, groupCell, groupPlaces, layoutPlaces, MAX_PLACE_RING, MAX_PLACES, MIN_PLACE_RING, nearby, orthoView, placeLabels, readPlaceLayers, readPlaces, ringOf, shownPlaces, type Place } from "../src/markers/index.ts";
 import { aimAt, findPlace } from "../src/markers/go-to-place.ts";

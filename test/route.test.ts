@@ -1,5 +1,5 @@
 // Distance and the route between two places. The equator and the pole are WGS84 (NIMA TR8350.2). The cities are kuni 1.6.1, read 2026-11-13.
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { FLIGHT_SPEED_KM_H, WGS84_A_M, greatCircleKm, readRoute, routeLeg, routePoints, routeRuns, routeText } from "../src/route.ts";
 
