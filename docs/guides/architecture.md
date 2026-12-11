@@ -73,3 +73,7 @@ Every pure part imports on a server. The three.js parts go through kazoku-ui's *
 - The `look` attribute sets the appearance. The `style` attribute is for CSS.
 
 [How it stays light](how-it-works.md) has the budget in full, and [the realistic Earth and markers](realistic-and-markers.md) the layers one by one.
+
+## Development checks
+
+`pnpm check` runs Biome, strict TypeScript, Vitest with V8 coverage, the build and the packed-package check. Run `pnpm test:coverage` to read the coverage report. The thresholds can only rise. `pnpm test:demo` runs Playwright browser checks, including screenshot comparisons and axe accessibility checks.

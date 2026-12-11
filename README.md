@@ -693,13 +693,17 @@ console.log((DEGREES_PER_MS * 1000).toFixed(6), "degrees a second");
 
 ```sh
 pnpm install
-pnpm check         # lint, types, unit tests, the build and the packed package
+pnpm check         # Biome, strict TypeScript, Vitest coverage, the build and the packed package
+pnpm lint          # Biome lint
+pnpm test:coverage # Vitest with the V8 report and coverage floors
 pnpm test:readme   # the README's ts blocks, type-checked and run against the packed package
 pnpm test:usage    # every way of using it, built or run
 pnpm docs:check    # the reference site's checks
-pnpm test:demo     # the demo, the embed page and the docs site in a real browser
+pnpm test:demo     # Playwright for the demo, embed and docs, including screenshots and axe
 pnpm dev           # the demo on http://127.0.0.1:8200/chikyu-earth/
 ```
+
+Coverage floors can only rise. The development checks are also documented in Japanese. [Japanese architecture guide](docs/guides/ja/architecture.md)
 
 ## Contributing
 

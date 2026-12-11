@@ -73,3 +73,7 @@ console.log((SIDEREAL_DAY_MS / 3_600_000).toFixed(4), "hours;", (DEGREES_PER_MS 
 - 見た目は `look` 属性で指定します。`style` 属性は CSS 用です。
 
 制限の全体は[軽さを保つしくみ](how-it-works.md)に、各層は[リアルな地球と目印](realistic-and-markers.md)にあります。
+
+## 開発時のチェック
+
+`pnpm check` は Biome、TypeScript の厳密な型チェック、Vitest の V8 カバレッジ付きテスト、ビルド、パッケージのチェックを実行します。カバレッジを確認するには `pnpm test:coverage` を実行します。カバレッジの下限は引き上げることだけができます。`pnpm test:demo` は Playwright でブラウザーを使い、スクリーンショットの比較や axe によるアクセシビリティ検査を行います。

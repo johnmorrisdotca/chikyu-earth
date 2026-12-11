@@ -7,7 +7,7 @@ These are the rules and the commands.
 
 ```sh
 pnpm install
-pnpm check        # lint, typecheck, unit tests, build, package check
+pnpm check        # Biome, strict TypeScript, Vitest coverage, build, package check
 ```
 
 Work in a git worktree from `origin/main`, one branch per change. Ports: this package owns **8200–8224**
@@ -30,11 +30,14 @@ Work in a git worktree from `origin/main`, one branch per change. Ports: this pa
 Run these before every push, all green:
 
 ```sh
-pnpm check        # lint, typecheck, unit tests, build, package check
-pnpm test:demo    # the demo, the embed page and the docs site in a real browser (needs: pnpm exec playwright install chromium webkit)
+pnpm check        # Biome, strict TypeScript, Vitest coverage, build, package check
+pnpm test:demo    # Playwright for the demo, embed and docs, including screenshots and axe
+                  # Install browsers with pnpm exec playwright install chromium webkit
 pnpm test:usage   # every way to use the package, built or run from the package as npm packs it, and the README's code
 pnpm test:readme  # the README's ts blocks, type-checked and run against the packed package
 ```
+
+Run `pnpm lint` for Biome and `pnpm test:coverage` for the Vitest V8 report. Coverage floors can only rise.
 
 The same tests in CI's Playwright image, when a run on this Mac is not the one that failed:
 
@@ -42,6 +45,8 @@ The same tests in CI's Playwright image, when a run on this Mac is not the one t
 pnpm test:e2e:image   # 4 CPUs, all demo tests
 pnpm test:e2e:image --project=chromium-desk   # 4 CPUs, desktop Chromium only
 ```
+
+The screenshot baselines use Chromium desktop in the Linux Playwright image. In a Linux checkout using that image, regenerate intentional changes with `TEST_PORT=8201 pnpm test:demo:one e2e/quality.demo.ts --project=chromium-desk --workers=1 --update-snapshots=changed` and review the PNGs before committing them.
 
 **The docs.** Every export has a TSDoc summary, `@param`, `@returns` and an `@example` that imports the package by its name (`pnpm docs:check` runs them). Guides are Markdown in `docs/guides/` with their Japanese twins in `docs/guides/ja/`: one language to a page. A way of using the package is a file in `examples/`, listed in `scripts/check-usage.ts`, and the guides hold its text word for word. `scripts/docs-site.mjs`, `scripts/family-*.mjs` and `demo/family.css` are the family's shared files: never edit them here.
 

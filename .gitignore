@@ -10,6 +10,6 @@ playwright-report/
 .readme-examples/
 .docs-examples/
 demo/catalogue/
-coverage/
+/coverage/
 .env*
 !.env.example

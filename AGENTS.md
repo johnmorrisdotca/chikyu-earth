@@ -45,7 +45,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | Board | `modules` (see the one-home table in spx-stats `docs/package-work.md`) |
 | Title prefix and `--area` | `chikyu-earth` |
 | Ports | 8200 to 8224: 8200 the demo and dev, 8201 the tests, 8202 the picture scripts, 8203 and up anything else |
-| Checks before a push | `pnpm check`, `pnpm test:demo`, `pnpm test:usage` (every way to use the package, and the README) |
+| Checks before a push | `pnpm check` (Biome, strict TypeScript, Vitest with coverage, build and package check), `pnpm test:demo` (Playwright, screenshots and axe), `pnpm test:usage` (all packed-package examples and the README) |
 | CI image | `pnpm test:e2e:image` runs those browser tests in CI's Playwright image at 4 CPUs. Pass Playwright arguments directly, as in `pnpm test:e2e:image --project=chromium-desk`. Not a push check. |
 | Release | `release.yml` → `reusable-release.yml`; trusted publisher entry: `release.yml` |
 | Hand-off project | `chikyu-earth` |
@@ -56,6 +56,9 @@ A line-drawn globe (SVG) and, as optional entry points, a 3D Earth. Outlines are
 come from kuni. Imagery only from licence-clean sources (NASA public domain), each credited in `NOTICE.md`. Performance is a hard
 requirement: draw only on demand, one WebGL context through kazoku-ui's shared renderer, capped canvas and textures, everything
 disposed. `CONTRIBUTING.md` has the rules and commands.
+
+Run `pnpm lint` for Biome and `pnpm test:coverage` for Vitest and its V8 coverage report. Coverage thresholds in
+`vitest.config.ts` may only rise.
 
 ## The published parts (every package of the family has all of these)
 
