@@ -1,5 +1,5 @@
 // The demo's own tests: a real browser, real taps. `pnpm test:demo` builds the site and runs them.
-// The server is scripts/dev.ts on port 8201, at the site's real address /chikyu-earth/: this package's block of ports is 8200 to 8299.
+// The server is scripts/dev.ts on port 8201, at the site's real address /chikyu-earth/: this package's block of ports is 8200 to 8224.
 import { defineConfig, devices } from "@playwright/test";
 import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 

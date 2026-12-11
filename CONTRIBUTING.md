@@ -10,7 +10,7 @@ pnpm install
 pnpm check        # lint, typecheck, unit tests, build, package check
 ```
 
-Work in a git worktree from `origin/main`, one branch per change. Ports: this package owns **8200–8299**
+Work in a git worktree from `origin/main`, one branch per change. Ports: this package owns **8200–8224**
 (8200 the demo, 8201 the tests); check a port is free before you use it, and stop only your own processes by PID.
 
 ## The rules
