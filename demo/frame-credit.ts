@@ -16,19 +16,20 @@ export function globeCreditText(on: FrameSources, ja: boolean): string {
 }
 
 /** The link to NOTICE.md, with the words given. */
-function creditLink(text: string): HTMLAnchorElement {
+function creditLink(text: string, ja: boolean): HTMLAnchorElement {
   const link = document.createElement("a");
   link.dataset["testid"] = "frame-credit";
   link.href = NOTICE;
   link.target = "_blank";
   link.rel = "noopener";
+  link.lang = ja ? "ja" : "en";
   link.textContent = text;
   return link;
 }
 
 /** Puts the credit in the top corner of the globe frame (the corner the buttons of a frame never use), in English or Japanese. */
 export function globeCredit(on: FrameSources, ja: boolean): void {
-  const link = creditLink(globeCreditText(on, ja));
+  const link = creditLink(globeCreditText(on, ja), ja);
   link.style.cssText = "position:fixed;left:6px;top:6px;z-index:5;max-width:calc(100% - 12px);padding:1px 6px;border-radius:4px;background:rgba(11,20,36,.78);color:#d6e0f0;font:.7rem/1.4 system-ui,sans-serif;text-decoration:underline";
   document.body.append(link);
 }
@@ -37,6 +38,6 @@ export function globeCredit(on: FrameSources, ja: boolean): void {
 export function passesCredit(ja: boolean): void {
   const line = document.createElement("p");
   line.style.cssText = "margin:4px 0 0;font:.8rem/1.4 system-ui,sans-serif";
-  line.append(creditLink(ja ? "出典の一覧（NOTICE.md）" : "Every credit (NOTICE.md)"));
+  line.append(creditLink(ja ? "出典の一覧（NOTICE.md）" : "Every credit (NOTICE.md)", ja));
   document.body.append(line);
 }

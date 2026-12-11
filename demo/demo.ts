@@ -965,6 +965,8 @@ if (flat && controls && stage) {
     if (!real) {
       leave3d();
       const element = document.createElement("chikyu-earth-realistic") as ChikyuEarthRealistic;
+      // The demo attaches keyboard-focusable marker labels inside the view.
+      element.setAttribute("role", "group");
       const centre = flat!.centre;
       element.setAttribute("center", `${centre.lon},${centre.lat}`);
       element.setAttribute("texture-base", "textures/");
