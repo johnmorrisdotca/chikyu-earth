@@ -63,6 +63,8 @@ for (const [view, target, filename] of [
     await page.evaluate(() => document.fonts.ready);
     // The sheet prints the package version. The visual baseline should survive a version-only release.
     const mask = view === sheets ? [page.locator("#paper-inner .kazoku-meta")] : [];
-    await expect(page.locator(target)).toHaveScreenshot(filename, { animations: "disabled", caret: "hide", mask, maskColor: "white" });
+    // The software GL drawing of the lit globe moves by about a hundredth of its pixels between CI machines; the 2D pictures do not.
+    const tolerance = view === realistic ? { maxDiffPixelRatio: 0.02 } : {};
+    await expect(page.locator(target)).toHaveScreenshot(filename, { animations: "disabled", caret: "hide", mask, maskColor: "white", ...tolerance });
   });
 }
