@@ -27,7 +27,7 @@ import { createDoorHost, type DoorHost } from "../door/host.ts";
 import { createFinerHolder, GIBS_ID } from "../door/gibs.ts";
 import { folderSource } from "../door/map.ts";
 import { ownCredit } from "../door/own.ts";
-import { BODY_LABEL_ATTRIBUTES, bodyLabelText, loadMichroma, readBodyLabel, type BodyLabelSettings } from "./body-label.ts";
+import { BODY_LABEL_ATTRIBUTES, bodyLabelText, loadMicromaJP, readBodyLabel, type BodyLabelSettings } from "./body-label.ts";
 import { createSkyHost, SKY_ATTRIBUTES, SKY_STYLE, type SkyHost } from "../sky/host.ts";
 import type { SkyKeepClear } from "../sky/keep-clear.ts";
 import { keepOutBoxes, readKeepOut, type KeepOut, type NameBox } from "../cities/keep-out.ts";
@@ -341,7 +341,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       attribute: (name) => this.getAttribute(name),
       language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
       onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-sky-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
-      loadFont: loadMichroma,
+      loadFont: loadMicromaJP,
       taken: () => this.#boxesBeforeSky(),
     });
     this.#sky.setStyle(this.#skyStyle);
@@ -720,7 +720,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /**
    * The name written on the Earth, as the family's body label: `EARTH` (`地球` on a Japanese page) laid on the globe so it turns with it, the surface showing through the letters. Off (`null`) unless the page sets it. The plain attributes are the family's:
    * `body-label` (`painted`, `etched`, `outline` or `burned`; absent, no label), `body-label-strength` (0 to 1, 0.5), `body-label-repeat` (`once`, `both` or `around`), `body-label-latitude` (degrees), `body-label-facing` (present: always facing the reader),
-   * `body-label-font` (a CSS font family the page has loaded; Michroma, fetched once, when left out) and `body-label-fallback-font` (for letters the font has none of, such as Japanese). The property is the same options as an object, or `null`; setting it writes the attributes.
+   * `body-label-font` (a CSS font family the page has loaded; Microma JP, fetched once, when left out) and `body-label-fallback-font` (for letters the font has none of, such as kanji). The property is the same options as an object, or `null`; setting it writes the attributes.
    * Nothing of it is fetched or made until it is first set, it is not drawn while the Earth is under 24 pixels in radius, and nothing is drawn at rest. A three.js handed over with `setThreeLoader` must include `CanvasTexture`, `SphereGeometry`, `MeshLambertMaterial`, `SRGBColorSpace`, `NormalBlending`
    * and `AdditiveBlending`; without them `chikyu-body-label-unavailable` is sent and the name is not drawn.
    */

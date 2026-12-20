@@ -13,7 +13,7 @@
  * ```
  */
 export interface SkyLabelStyle {
-    /** The font family, as CSS writes it. `Michroma, system-ui, sans-serif` by default: Michroma is the family's font for a name on a body, and the page loads it (kazoku-ui's `loadBodyLabelFont`); until it is in, the next family is used. */
+    /** The font family, as CSS writes it. `"Microma JP", system-ui, sans-serif` by default: Microma JP is the family's font for a name on a body, and the page loads it (kazoku-ui's `loadBodyLabelFont`); until it is in, the next family is used. */
     font: string;
     /** The text size in pixels, 6 to 48. 11 by default. */
     size: number;

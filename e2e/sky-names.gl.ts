@@ -76,12 +76,14 @@ test("off unless asked for: no layer, nothing loaded, then the attributes switch
     const name = el.shadowRoot!.querySelector<HTMLElement>("#sk-names .sk-name:not([hidden])")!;
     const canvas = el.shadowRoot!.getElementById("sk-canvas")!;
     const own = el.getBoundingClientRect();
-    return { name: getComputedStyle(name).position, canvas: getComputedStyle(canvas).position, height: own.height, halo: getComputedStyle(name).textShadow };
+    const style = getComputedStyle(name);
+    return { name: style.position, canvas: getComputedStyle(canvas).position, height: own.height, halo: style.textShadow, font: style.fontFamily };
   });
   expect(layout.name, "a name is placed over the picture").toBe("absolute");
   expect(layout.canvas, "and so is the lines' canvas").toBe("absolute");
   expect(Math.abs(layout.height - heightBefore), "the picture is as high as it was: the layer adds no height").toBeLessThan(2);
   expect(layout.halo, "a name has its outline").not.toBe("none");
+  expect(layout.font).toBe('"Microma JP", system-ui, sans-serif');
   await wideSky(page);
   // the layer's count and the names on the page, read in one go so the view cannot move between the two
   const both = await page.locator(SPACE).evaluate((el) => ({

@@ -1,7 +1,9 @@
 // The name written on the Earth: the family's attribute names mean what the family says, and the text follows the page's language.
 import assert from "node:assert/strict";
+import { BODY_LABEL_FONT } from "@johnmorrisdotca/kazoku-ui/body-label";
 import { test } from "vitest";
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, newBodyLabelState, readBodyLabel } from "../src/realistic/body-label.ts";
+import { loadMicromaJP, loadMichroma } from "../src/realistic/index.ts";
 
 const attributes = (values: Record<string, string>) => (name: string): string | null => values[name] ?? null;
 
@@ -9,10 +11,15 @@ test("the family's attributes are the seven the family names, in its order", () 
   assert.deepEqual([...BODY_LABEL_ATTRIBUTES], ["body-label", "body-label-strength", "body-label-repeat", "body-label-latitude", "body-label-facing", "body-label-font", "body-label-fallback-font"]);
 });
 
-test("absent, there is no label; present, it is the family's default: painted, half strength, once, on the equator, not facing, Michroma", () => {
+test("absent, there is no label; present, it is the family's default: painted, half strength, once, on the equator, not facing, Microma JP", () => {
+  assert.equal(BODY_LABEL_FONT, "Microma JP");
   assert.equal(readBodyLabel(attributes({})), null);
   assert.deepEqual(readBodyLabel(attributes({ "body-label": "" })), { look: "painted", strength: 0.5, repeat: "once", latitude: 0, facing: false });
   assert.deepEqual(readBodyLabel(attributes({ "body-label": "painted" })), readBodyLabel(attributes({ "body-label": "" })));
+});
+
+test("the deprecated loadMichroma export is an alias for loadMicromaJP", () => {
+  assert.equal(loadMichroma, loadMicromaJP);
 });
 
 test("each look, strength, repeat, latitude, facing and font is read as the family says; nonsense falls back to the default and a strength is held to 0 to 1", () => {

@@ -12,7 +12,7 @@ import type { CameraMode, ChikyuEarthRealistic } from "../src/realistic/element.
 import type { ChikyuSpace } from "../src/space/element.ts";
 import { airNoteText } from "../src/realistic/air-note.ts";
 import { setBodyLabelFontUrl } from "../src/realistic/body-label.ts";
-setBodyLabelFontUrl("fonts/Michroma-Regular.ttf");
+setBodyLabelFontUrl("fonts/MicromaJP-Regular.woff2");
 import { fetchGroup, GROUP_STYLE, setsOfGroup } from "./groups.ts";
 
 const query = new URLSearchParams(location.search);

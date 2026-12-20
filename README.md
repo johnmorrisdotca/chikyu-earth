@@ -202,7 +202,7 @@ for (const { shower, zhr } of activeShowers(Date.UTC(2026, 11, 14, 8))) console.
 
 ## A name on the Earth
 
-`body-label` on `<chikyu-earth-realistic>` and `<chikyu-space>` writes the Earth's name (`EARTH`, `地球` on a Japanese page) on the globe so it turns with it and the surface shows through the letters: the family's shared label (kazoku-ui's `body-label`), in the family's plain attributes (`body-label` = `painted`, `etched`, `outline` or `burned`, then `body-label-strength`, `-repeat`, `-latitude`, `-facing`, `-font`, `-fallback-font`) and the property `bodyLabel`. The default is Michroma, painted, half strength, once, turning with the Earth. Off unless set; nothing is fetched until it is; nothing is drawn at rest: [guide](docs/guides/body-label.md).
+`body-label` on `<chikyu-earth-realistic>` and `<chikyu-space>` writes the Earth's name (`EARTH`, `地球` on a Japanese page) on the globe so it turns with it and the surface shows through the letters: the family's shared label (kazoku-ui's `body-label`), in the family's plain attributes (`body-label` = `painted`, `etched`, `outline` or `burned`, then `body-label-strength`, `-repeat`, `-latitude`, `-facing`, `-font`, `-fallback-font`) and the property `bodyLabel`. The default is Microma JP, painted, half strength, once, turning with the Earth. Off unless set; nothing is fetched until it is; nothing is drawn at rest: [guide](docs/guides/body-label.md).
 
 ```js
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel } from "@johnmorrisdotca/chikyu-earth/realistic";
@@ -218,9 +218,11 @@ console.log(JSON.stringify(readBodyLabel((name) => mine[name] ?? null)));
 console.log(bodyLabelText("en"), bodyLabelText("ja"), BODY_LABEL_ATTRIBUTES.length);
 ```
 
+The body and sky labels use `MicromaJP-Regular.woff2`. It includes hiragana and katakana, with fallback for kanji. Both SIL Open Font License 1.1 notices are listed in [NOTICE.md](NOTICE.md#body-and-sky-labels).
+
 ## Names on the stars and faint constellation lines
 
-`star-names`, `star-names-magnitude` and `constellation-lines` on `<chikyu-space>` and `<chikyu-earth-realistic>` lay the names of the brightest stars, and the 88 constellations as very faint lines (the figure under the pointer at full strength, with its name), over the sky the page draws: hoshi-stars' sky labels, an optional peer loaded only when one is set, in hoshi's own attribute names. Names never overlap, are in the page's language and are left out behind the Earth, the Moon and the Sun; nothing is drawn at rest: [guide](docs/guides/sky-names.md).
+`star-names`, `star-names-magnitude` and `constellation-lines` on `<chikyu-space>` and `<chikyu-earth-realistic>` lay the names of the brightest stars, and the 88 constellations as very faint lines (the figure under the pointer at full strength, with its name), over the sky the page draws: hoshi-stars' sky labels, an optional peer loaded only when one is set, in hoshi's own attribute names. Names use Microma JP, are in the page's language, never overlap and are left out behind the Earth, the Moon and the Sun; nothing is drawn at rest: [guide](docs/guides/sky-names.md).
 
 ```html
 <chikyu-space star-names="12" constellation-lines="0.16"></chikyu-space>

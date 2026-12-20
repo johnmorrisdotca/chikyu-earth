@@ -8,7 +8,7 @@ export { lookAt, discRadius, ATMOSPHERE_OUTER, cameraCentre, type CameraMode, ty
 export type { ThreeParts } from "./earth.ts";
 export { TEXEL_SLACK, aheadLevel, coveringTile, gridTilesInView, parseManifest, pointOnEarth, tileColumns, tileLevel, tileRect, tileRows, tilesInView, type TileCamera, type TileId, type TileLayer, type TilePerspective, type VisibleTile } from "./tiles.ts";
 export { TILE_AHEAD_MS, TILE_KEEP_MS, TILE_LIMIT } from "./tile-set.ts";
-export { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel, loadMichroma, setBodyLabelFontUrl, type BodyLabelSettings } from "./body-label.ts";
+export { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel, loadMicromaJP, loadMichroma, setBodyLabelFontUrl, type BodyLabelSettings } from "./body-label.ts";
 export { AIR_QUALITY, AIR_THICKNESS_DEFAULT, AIR_THICKNESS_MAX, AIR_TOP, AIR_VERT, airFor, airFrag, airTop, readAirThickness, type AirSamples } from "./air.ts";
 export { AIR_NOTE } from "./air-note.ts";
 export type { SkyLabelStyle } from "../sky/style.ts";

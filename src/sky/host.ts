@@ -12,10 +12,12 @@ import { inKeep, keepBox, touchesKeep, type KeepBox, type SkyKeepClear } from ".
 import type { SkyFrame } from "./frame.ts";
 import type { SkyLabelStyle } from "./style.ts";
 
+const DEFAULT_LABEL_FONT = '"Microma JP", system-ui, sans-serif';
+
 /** The styles of the layer, for an element to add to its own (`#sk-canvas`, `#sk-names` and the labels in its shadow root). */
 export const SKY_STYLE =
   "#sk-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#sk-names{position:absolute;inset:0;overflow:hidden;pointer-events:none}" +
-  ".sk-name,.sk-figure,.sk-constellation,.sk-designation{position:absolute;left:0;top:0;margin:0;white-space:nowrap;pointer-events:none;font-family:var(--hoshi-label-font,Michroma,system-ui,sans-serif);font-size:calc(var(--hoshi-label-size,11) * 1px);font-weight:var(--hoshi-label-weight,400);color:var(--hoshi-label-colour,#e9f1ff);letter-spacing:calc(var(--hoshi-label-letter-spacing,.14) * 1em);font-variant:var(--hoshi-label-case-variant,small-caps);text-transform:var(--hoshi-label-case-transform,none);text-shadow:0 0 calc(var(--hoshi-label-halo-width,3) * 1px) var(--hoshi-label-halo,#0a1230)}" +
+  `.sk-name,.sk-figure,.sk-constellation,.sk-designation{position:absolute;left:0;top:0;margin:0;white-space:nowrap;pointer-events:none;font-family:var(--hoshi-label-font,${DEFAULT_LABEL_FONT});font-size:calc(var(--hoshi-label-size,11) * 1px);font-weight:var(--hoshi-label-weight,400);color:var(--hoshi-label-colour,#e9f1ff);letter-spacing:calc(var(--hoshi-label-letter-spacing,.14) * 1em);font-variant:var(--hoshi-label-case-variant,small-caps);text-transform:var(--hoshi-label-case-transform,none);text-shadow:0 0 calc(var(--hoshi-label-halo-width,3) * 1px) var(--hoshi-label-halo,#0a1230)}` +
   ".sk-designation{font-family:var(--hoshi-label-designation-font,ui-monospace,monospace);font-size:calc(var(--hoshi-label-designation-size,9) * 1px);color:var(--hoshi-label-designation-colour,#b8c6e0);letter-spacing:0;font-variant:normal;text-transform:none}" +
   ".sk-figure{color:var(--hoshi-label-colour,#e9f1ff);opacity:0;transition:opacity .15s ease-out}.sk-constellation{font-size:calc(var(--hoshi-label-size,11) * .9px);color:var(--hoshi-label-constellation-colour,#9db0d3);letter-spacing:.22em;opacity:.85}@media (prefers-reduced-motion:reduce){.sk-figure{transition:none}}.sk-ruler{visibility:hidden}.sk-live{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "button.sk-name,button.sk-hit{background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto}button.sk-hit{width:28px;height:28px}button.sk-name:focus-visible,button.sk-hit:focus-visible{outline:2px solid #6cd0ff;outline-offset:2px;border-radius:4px}[hidden]{display:none}";
@@ -48,7 +50,7 @@ export interface SkyHostOptions {
   root: ShadowRoot;
   /** Told when the layer could not be made (hoshi-stars is not installed, or its font did not load). */
   onError(error: unknown): void;
-  /** Loads Michroma for the names, when the page has named no font of its own: kazoku-ui's `loadBodyLabelFont`. */
+  /** Loads Microma JP for the names, when the page has named no font of its own: kazoku-ui's `loadBodyLabelFont`. */
   loadFont(): Promise<unknown>;
   /** Brings hoshi-stars' `sky-labels` in: a dynamic import of the package by default, a page's own (or a test's) where it has one. */
   importer?: () => Promise<typeof import("@johnmorrisdotca/hoshi-stars/sky-labels")>;
@@ -716,8 +718,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
   }
 
   /**
-   * hoshi-stars lays the names out by the width it works a name to have (a letter is about 0.6 of the size, a Japanese letter the whole size), and the browser draws them with the font it has: Michroma where it has loaded, another font where it has not, or where
-   * the page has none that has the letters (a Japanese name on a machine with no Japanese font). The two can differ, so the names are measured as they are drawn, and a name that runs over one placed before it (the brighter star's) is left out, with its ring.
+   * hoshi-stars lays the names out by the width it works a name to have (a letter is about 0.6 of the size, a Japanese letter the whole size), and the browser draws them with the font it has: Microma JP where it has loaded, another font where it has not, or where
+   * the page has none that has the letters (kanji on a machine with no font for them). The two can differ, so the names are measured as they are drawn, and a name that runs over one placed before it (the brighter star's) is left out, with its ring.
    */
   function cullOverlaps(shown: number): void {
     culled.length = 0;
@@ -837,7 +839,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
 
   const vars = (): void => {
     if (!box || !module) return;
-    const properties = module.labelStyleVars(style);
+    const properties = module.labelStyleVars({ ...style, font: style.font?.trim() || DEFAULT_LABEL_FONT });
     for (const [name, value] of Object.entries(properties)) box.style.setProperty(name, value);
     // the case is drawn by the labels' own CSS (small capitals, or the text itself written in capitals or lower case by `labelText`)
     box.style.setProperty("--hoshi-label-case-variant", (style.case ?? "small-caps") === "small-caps" ? "small-caps" : "normal");
@@ -940,7 +942,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
     void (options.importer ?? (() => import("@johnmorrisdotca/hoshi-stars/sky-labels")))()
       .then(async (loaded) => {
         module = loaded;
-        if (!style.font) await options.loadFont().catch(() => undefined);
+        if (!style.font?.trim()) await options.loadFont().catch(() => undefined);
         // the constellations' names (hoshi-stars' own): for the layer of names and for what a pick tells the page
         try {
           const all = await (options.constellations ?? (() => import("@johnmorrisdotca/hoshi-stars/constellations")))();
@@ -1014,7 +1016,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       }
     });
   doc.addEventListener("kazoku-languagechange", onLanguage);
-  // a font arrives (Michroma, or the one a Japanese name falls back to): the names are measured as they are drawn, so they are laid out again
+  // a font arrives (Microma JP, or a fallback for a letter it lacks): the names are measured as they are drawn, so they are laid out again
   const onFonts = (): void => {
     sizes.clear();
     if (module && wanted() && last) compute();

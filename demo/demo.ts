@@ -33,7 +33,7 @@ import { mountMissions } from "./missions.ts";
 type Look = "line" | "thick" | "realistic" | "space";
 
 // the family's font for the name written on the Earth is served beside the page (scripts/site.ts)
-setBodyLabelFontUrl("fonts/Michroma-Regular.ttf");
+setBodyLabelFontUrl("fonts/MicromaJP-Regular.woff2");
 
 /** A word of the page in the language it is in now (the family's chooser, set by the page), English if the chooser is not there. */
 const say = (key: string, values: Record<string, string | number> = {}): string => {

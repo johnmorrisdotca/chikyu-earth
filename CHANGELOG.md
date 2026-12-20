@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Microma JP for Earth and sky labels** (MODULES-2171). The shared WOFF2 adds kana, with fallback for kanji. `loadMicromaJP` loads the font, and `loadMichroma` remains available as a deprecated alias.
+
 - Converted the demo's word table and Pages PDF generator to TypeScript.
 
 ## 0.76.0 - 2026-12-06

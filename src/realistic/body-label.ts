@@ -1,5 +1,5 @@
 // The name written on the Earth: the family's shared body label (kazoku-ui's `body-label`) laid on the Earth's globe so it turns with it, in the family's plain attribute names (`body-label`, `body-label-strength` and the rest).
-// Off unless a page asks: nothing of it is fetched or made until `body-label` is first set, so a page that never uses it pays nothing. The look and the font are the family's: Michroma, painted, at half strength, once, turning with the body.
+// Off unless a page asks: nothing of it is fetched or made until `body-label` is first set, so a page that never uses it pays nothing. The look and the font are the family's: Microma JP, painted, at half strength, once, turning with the body.
 import type * as THREE from "three";
 import type { BodyLabel, BodyLabelLook, BodyLabelOptions } from "@johnmorrisdotca/kazoku-ui/body-label";
 import type { ThreeParts } from "./textures.ts";
@@ -36,9 +36,9 @@ export interface BodyLabelSettings {
   latitude: number;
   /** The name keeps facing the reader while the Earth turns under it. */
   facing: boolean;
-  /** A CSS font family the page has loaded; Michroma, fetched once, when left out. */
+  /** A CSS font family the page has loaded; Microma JP, fetched once, when left out. */
   font?: string;
-  /** The family for letters the font has none of (Japanese); the page's sans when left out. */
+  /** The family for letters the font does not cover (such as kanji); the page's sans when left out. */
   fallbackFont?: string;
 }
 
@@ -114,9 +114,28 @@ export interface BodyLabelLayer {
 let fontUrl: string | undefined;
 
 /**
- * Loads Michroma, the family's font for a name written on a body or a sky, from where `setBodyLabelFontUrl` says (beside kazoku-ui's label by default). Once: asking again does nothing.
+ * Loads Microma JP, the family's font for a name written on a body or a sky, from where `setBodyLabelFontUrl` says (beside kazoku-ui's label by default). Once: asking again does nothing.
  *
  * @returns A promise that settles when the font is in.
+ *
+ * @example
+ * ```ts no-run
+ * import { loadMicromaJP } from "@johnmorrisdotca/chikyu-earth/realistic";
+ *
+ * await loadMicromaJP();
+ * ```
+ */
+export async function loadMicromaJP(): Promise<void> {
+  const module = await import("@johnmorrisdotca/kazoku-ui/body-label");
+  await module.loadBodyLabelFont(fontUrl);
+}
+
+/**
+ * Loads the family's font for body and sky labels via {@link loadMicromaJP}.
+ *
+ * @returns A promise that settles when the font is in.
+ *
+ * @deprecated Use {@link loadMicromaJP} to load the family's font.
  *
  * @example
  * ```ts no-run
@@ -125,14 +144,11 @@ let fontUrl: string | undefined;
  * await loadMichroma();
  * ```
  */
-export async function loadMichroma(): Promise<void> {
-  const module = await import("@johnmorrisdotca/kazoku-ui/body-label");
-  await module.loadBodyLabelFont(fontUrl);
-}
+export const loadMichroma = loadMicromaJP;
 
 /**
- * Where Michroma, the family's font for the name, is fetched from. Left alone it is the file beside the label's own module (`fonts/Michroma-Regular.ttf` in kazoku-ui's `body-label`), which is right where the package is used as it is shipped, or through a
- * bundler that keeps assets beside the code (Vite does); a bundler or a site that moves the module copies the file and says where with this. A page that names its own font (`body-label-font`) never fetches it.
+ * Where Microma JP, the family's font for the name, is fetched from. Left alone it is the file beside the label's own module (`fonts/MicromaJP-Regular.woff2` in kazoku-ui's `body-label`), which is right where the package is used as it is shipped, or through a
+ * bundler that keeps assets beside the code (Vite does); a bundler or a site that moves the module copies the file with `OFL-Michroma.txt` and `OFL-M-PLUS-2.txt` and says where with this. A page that names its own font (`body-label-font`) never fetches it.
  *
  * @param url - The font file's address, or `undefined` for the default.
  *
@@ -140,7 +156,7 @@ export async function loadMichroma(): Promise<void> {
  * ```ts no-run
  * import { setBodyLabelFontUrl } from "@johnmorrisdotca/chikyu-earth/realistic";
  *
- * setBodyLabelFontUrl("/fonts/Michroma-Regular.ttf");
+ * setBodyLabelFontUrl("/fonts/MicromaJP-Regular.woff2");
  * ```
  */
 export function setBodyLabelFontUrl(url: string | undefined): void {
@@ -170,7 +186,7 @@ const copyOf = (state: BodyLabelState): Made => {
 };
 
 /**
- * Makes the layer that keeps the Earth's name on its globe, inside `parent` (the group or mesh that turns with the Earth, a radius of 1). The family's body label is loaded only when the settings first ask for it, and its font (Michroma, 64 kB) only
+ * Makes the layer that keeps the Earth's name on its globe, inside `parent` (the group or mesh that turns with the Earth, a radius of 1). The family's body label is loaded only when the settings first ask for it, and its font (Microma JP, 46 kB) only
  * when the page has named no font of its own. All three.js parts the label needs must be in `three` (the full three.js has them); without them `onError` is told once and nothing is drawn.
  *
  * @param three - The page's three.js.

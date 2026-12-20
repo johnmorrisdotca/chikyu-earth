@@ -73,10 +73,15 @@ for (const [name, tag, open] of [
     });
 
     test("each look and a strength of 0 are different pictures, and the name is in the page's language", async ({ page }) => {
-      await open(page, `${HELD}&lang=ja&body-label=etched`);
+      const [font] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/chikyu-earth/fonts/MicromaJP-Regular.woff2"),
+        open(page, `${HELD}&lang=ja&body-label=etched`),
+      ]);
+      expect(font.ok()).toBe(true);
       await page.locator(tag).evaluate((el) => el.setAttribute("body-label-facing", ""));
       await expect.poll(async () => (await labelOf(page, tag)).showing, { timeout: 30_000 }).toBe(true);
       expect((await labelOf(page, tag)).text).toBe("地球");
+      expect(await page.evaluate(() => [...document.fonts].some((face) => face.family.replace(/["']/g, "") === "Microma JP" && face.status === "loaded") && document.fonts.check('20px "Microma JP"', "あア"))).toBe(true);
       await page.locator(tag).evaluate((el) => el.setAttribute("body-label-strength", "1"));
       const etched = await still(page, tag);
       await page.locator(tag).evaluate((el) => el.setAttribute("body-label", "burned"));

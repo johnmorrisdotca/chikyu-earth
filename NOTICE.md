@@ -2,6 +2,13 @@
 
 Chikyu Earth is original work by John Morris, under the MIT licence in `LICENSE`.
 
+## Body and sky labels
+
+[Microma JP 1.100](https://github.com/johnmorrisdotca/michroma-jp/tree/v1.100) (`MicromaJP-Regular.woff2`) is supplied by Kazoku UI and copied to the demo's `fonts/` directory with both SIL Open Font License 1.1 notices:
+
+- `OFL-Michroma.txt` — Michroma, Copyright 2011 The Michroma Project Authors.
+- `OFL-M-PLUS-2.txt` — M PLUS 2, Copyright 2021 The M+ FONTS Project Authors.
+
 ## Country outlines
 
 The country boundaries are **Natural Earth** (https://www.naturalearthdata.com), the 1:110m

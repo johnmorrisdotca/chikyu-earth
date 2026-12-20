@@ -22,7 +22,7 @@ import type { BodyName, ChikyuSpace, SpacePreset } from "../src/space/element.ts
 import { globeCredit } from "./frame-credit.ts";
 import { planetPainter } from "./planet-painter.ts";
 import { setBodyLabelFontUrl } from "../src/realistic/body-label.ts";
-setBodyLabelFontUrl("fonts/Michroma-Regular.ttf");
+setBodyLabelFontUrl("fonts/MicromaJP-Regular.woff2");
 import { fetchGroup, GROUP_STYLE, setsOfGroup, type GroupFile } from "./groups.ts";
 
 const query = new URLSearchParams(location.search);
