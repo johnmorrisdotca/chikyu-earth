@@ -21,6 +21,11 @@ const ALLOWED: Allowed[] = [
     reason: "The package's own name in Japanese, in the title and once in the section that says what the name means, and the name of the Japanese guides.",
   },
   {
+    file: "docs/guides/ja/body-label.md",
+    quoted: ["SIL Open Font License"],
+    reason: "The licence's own name, as its notices write it.",
+  },
+  {
     file: "docs/guides/ja/troubleshooting.md",
     quoted: ["HTMLElement is not defined", "The `style` prop expects a mapping", "Maximum call stack size exceeded", "Failed to resolve component: chikyu-earth"],
     reason: "The error messages as the browser, React and Vue print them in English: a reader searches for them as written.",
