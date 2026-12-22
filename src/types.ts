@@ -18,6 +18,8 @@ export interface CountryProps {
   ja: string | null;
   /** ISO 3166-1 alpha-2 code, from kuni, or null where there is no code. */
   alpha2: string | null;
+  /** The outline and Chizu's geographic group as tag IDs, in alphabetical order. */
+  readonly tags: readonly string[];
 }
 
 /**

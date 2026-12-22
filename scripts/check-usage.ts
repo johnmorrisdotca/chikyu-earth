@@ -129,10 +129,11 @@ const pageOf = (file: string) => readFileSync(file, "utf8");
 const hands = (page: Page): Promise<unknown> => checkHands(page, { selector: "chikyu-earth", read: readElement(page, "chikyu-earth"), tall: true, limits: { zoomMin: 0.1, zoomMax: 20 } });
 
 await step("readme", () => {
-  // The README's TypeScript and JavaScript blocks: each one is type-checked, and run unless it says `no-run` (it needs a browser).
+  // The TypeScript and JavaScript blocks of the README and of the guides that hold its longer sections: each one is type-checked, and run unless it says `no-run` (it needs a browser).
   const folder = join(usage, "readme");
   mkdirSync(folder, { recursive: true });
-  const blocks = [...readFileSync(at("README.md"), "utf8").matchAll(/^```(ts|js|mjs)( [^\n]*)?\n([\s\S]*?)^```$/gm)];
+  const pages = ["README.md", ...["the-views", "layers", "places-and-data", "satellites-and-passes", "controls-and-element", "reference", "limits-and-support"].map((name) => `docs/guides/${name}.md`)];
+  const blocks = pages.flatMap((page) => [...readFileSync(at(page), "utf8").matchAll(/^```(ts|js|mjs)( [^\n]*)?\n([\s\S]*?)^```$/gm)]);
   if (blocks.length < 3) throw new Error("the README has no code blocks to check");
   const names = blocks.map((block, index) => {
     const name = `block-${index + 1}.${block[1] === "ts" ? "ts" : "mjs"}`;
@@ -608,7 +609,7 @@ const FILES: Record<string, string[]> = {
   "node/meteor-strength.mjs": ["docs/guides/meteors.md", "docs/guides/ja/meteors.md"],
   "node/body-label.mjs": ["docs/guides/body-label.md", "docs/guides/ja/body-label.md"],
   "node/catalogue.mjs": ["docs/guides/catalogue.md", "docs/guides/ja/catalogue.md"],
-  "door/source.mjs": ["README.md", "docs/guides/data-door.md", "docs/guides/ja/data-door.md"],
+  "door/source.mjs": ["docs/guides/places-and-data.md", "docs/guides/ja/places-and-data.md", "docs/guides/data-door.md", "docs/guides/ja/data-door.md"],
   "satellites/index.html": ["docs/guides/satellites.md", "docs/guides/ja/satellites.md"],
   "satellites/main.ts": ["docs/guides/satellites.md", "docs/guides/ja/satellites.md"],
   "node/passes.mjs": ["docs/guides/passes.md", "docs/guides/ja/passes.md"],

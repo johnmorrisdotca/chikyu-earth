@@ -41,6 +41,8 @@ console.log(file.count, file.norad[1], file.recordAt(1).owner, legend("kind", "e
 
 ## The packed file
 
+`readCatalogueRecords` and `file.recordAt(i)` give each record sorted `tags` from its object type and orbit class. A page can look up those IDs with `TAGS` or `findCatalogueTags`. The packed file already has the fields needed to work out the tags on request.
+
 `packCatalogue(records, meta)` writes the records as a column for each number and a table of names, about 95 bytes an object and about 37 gzipped, so 32,000 objects are 3 MB unpacked and a download of about 1.2 MB. It keeps each element set's epoch to the microsecond and its mean motion in full, and the angles to 32-bit precision (about 0.00003 degrees), well inside what the elements are good to. A catalogue number may be anything up to 4,294,967,295, so the six-digit numbers that came after 99,999 are held as they are: only OMM carries them, and `readCatalogueRecords` reads OMM as JSON or CSV with the fields of Space-Track's GP class (`OBJECT_TYPE`, `COUNTRY_CODE`, `LAUNCH_DATE`, `RCS_SIZE`) beside the elements.
 
 - A file holds at most 200,000 records, the most the data door holds. A bigger header is refused, and so is a file that gzips to more than 64 MB when unpacked.

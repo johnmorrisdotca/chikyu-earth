@@ -61,7 +61,7 @@ const ENGLISH_QUERIES: readonly (readonly [string, readonly string[]])[] = [
   ["gps", []],
   ["landsat", ["LANDSAT 8", "LANDSAT 9"]],
   ["iss", ["ISS (ZARYA)"]],
-  ["telescope", ["HST", "FGRST (GLAST)", "XMM-NEWTON"]],
+  ["telescope", ["HST", "CXO", "SWIFT", "FGRST (GLAST)", "XMM-NEWTON"]],
 ];
 
 test("English and numeric queries keep their result order with Japanese matching enabled", () => {
@@ -76,9 +76,10 @@ test("catalogue rows are plain data for every group and every satellite, in both
   assert.deepEqual(catalogueRows("ja"), rows);
   assert.deepEqual(rows.filter((row) => row.kind === "group").map((row) => row.id), SATELLITE_GROUPS.map((group) => group.id));
   assert.deepEqual(rows.filter((row) => row.kind === "satellite").map((row) => row.noradId), CATALOGUE.map((entry) => entry.noradId));
-  assert.deepEqual(rows.find((row) => row.id === "weather"), { kind: "group", id: "weather", names: { en: "Weather", ja: "気象衛星", reading: "きしょうえいせい" }, orbit: "mixed" });
+  assert.deepEqual(rows.find((row) => row.id === "weather"), { kind: "group", id: "weather", names: { en: "Weather", ja: "気象衛星", reading: "きしょうえいせい" }, orbit: "mixed", tags: ["payload", "weather"] });
   assert.deepEqual(rows.find((row) => row.noradId === 20580), {
     kind: "satellite", id: "20580", noradId: 20580, names: { en: "Hubble", ja: "ハッブル" }, group: "famous", orbit: "leo", aka: ["HST"],
+    tags: ["low-earth-orbit", "payload", "science", "telescope"],
   });
   assert.deepEqual(rows.find((row) => row.noradId === 48274)?.names, { en: "Tiangong", ja: "天宮", reading: "てんぐう" });
   assert.deepEqual(rows.find((row) => row.noradId === 48274)?.aka, ["CSS (TIANHE)", "TIANHE"]);
