@@ -58,11 +58,14 @@ test("the key under the map names every mark that is drawn, and never covers the
     el.setAttribute("track", "");
   });
   // a satellite the map shows (a phone shows two thirds of the world)
-  const id = await page.evaluate(async () => {
-    const rows = (await (await fetch("elements/gps.json")).json()).rows as number[][];
-    const el = document.querySelector("chikyu-flat") as unknown as { placeOf(id: number): unknown };
-    return rows.map((row) => row[0]!).find((norad) => el.placeOf(norad) !== null)!;
-  });
+  const shown = (): Promise<number | undefined> =>
+    page.evaluate(async () => {
+      const rows = (await (await fetch("elements/gps.json")).json()).rows as number[][];
+      const el = document.querySelector("chikyu-flat") as unknown as { placeOf(id: number): unknown };
+      return rows.map((row) => row[0]!).find((norad) => el.placeOf(norad) !== null);
+    });
+  await expect.poll(shown, { message: "the map has worked out where its satellites are" }).toBeDefined();
+  const id = await shown();
   await flat(page).evaluate((el, norad) => el.setAttribute("selected", String(norad)), id);
   await expect(items.filter({ hasText: "The satellite you chose" })).toHaveCount(1);
   // every picture of a mark stays in its row of the key (the ring of the chosen satellite once lay at the map's corner)
