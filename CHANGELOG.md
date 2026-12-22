@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.78.0 - 2026-12-22
+
+- **The country outlines come from chizu 2** (`^2.3.0`, previously `^1.17.1`). Somaliland is drawn with Somalia and northern Cyprus with Cyprus, as the United Nations lists them. A project that also uses chizu 2 now installs it once.
+
+- The browser check of the pictures held in the space view compares the same view at rest before and after a zoom.
+
 ## 0.77.0 - 2026-12-22
 
 - **A descent has the edge of each finer level in hand too** (MODULES-1582). The camera ahead of a move now looks at a finer level from the height where that level begins, not from the lower height it has reached by then, so a tile at the very edge is no longer asked for a frame late. The browser check moves the page's clock frame by frame, so a slow machine measures the same descent as a fast one.
