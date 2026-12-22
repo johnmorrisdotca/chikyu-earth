@@ -1,5 +1,7 @@
 // A small curated catalogue of satellites worth following: the groups the demo offers as buttons and the famous ones by name. Facts (names, NORAD numbers, orbit types) and our own words;
 // no orbital elements are here, and nothing is fetched. The elements come from the page (see docs/satellite-sources.md for the sources and their terms).
+import { findCatalogueTags, squash } from "../catalogue/tag-search.ts";
+import { expandTags } from "../catalogue/tags.ts";
 import { foldKana } from "./kana.ts";
 import { SHORT_NAMES } from "./names.ts";
 
@@ -43,6 +45,8 @@ export interface SatelliteGroupInfo {
   celestrak?: string;
   /** Single NORAD catalogue numbers to ask for one by one, when the group has no list of its own. */
   catnr?: readonly number[];
+  /** The group's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
 }
 
 /**
@@ -63,19 +67,35 @@ export interface CatalogueEntry {
   orbit: OrbitKind;
   about: string;
   aboutJa: string;
+  /** The satellite's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
 }
 
-/**
- * The groups, in the order the demo shows them. Each one is a CelesTrak list or a few single numbers; the elements are fetched by the page (or the demo's scheduled build), never by the package.
- *
- * @example
- * ```ts
- * import { SATELLITE_GROUPS } from "@johnmorrisdotca/chikyu-earth/satellites";
- *
- * console.log(SATELLITE_GROUPS.map((group) => group.label).join(", "));
- * ```
- */
-export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = [
+// Mission kinds come from the group descriptions. Mixed groups supply no orbit tag.
+const GROUP_TAGS: Readonly<Record<string, readonly string[] | undefined>> = {
+  stations: ["crewed-station"],
+  science: ["science"],
+  "earth-observation": ["earth-observation"],
+  weather: ["weather"],
+  gps: ["navigation"],
+  glonass: ["navigation"],
+  galileo: ["navigation"],
+  beidou: ["navigation"],
+  amateur: ["communications"],
+  oneweb: ["communications"],
+  iridium: ["communications"],
+  starlink: ["communications"],
+};
+
+const ORBIT_TAGS = {
+  leo: ["low-earth-orbit"],
+  meo: ["medium-earth-orbit"],
+  geo: ["geostationary-orbit"],
+  heo: ["highly-elliptical-orbit"],
+  mixed: [],
+} as const satisfies Readonly<Record<OrbitKind, readonly string[]>>;
+
+const GROUPS: readonly Omit<SatelliteGroupInfo, "tags">[] = [
   {
     id: "stations",
     label: "Stations",
@@ -219,17 +239,33 @@ export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = [
 ];
 
 /**
- * The satellites worth naming, with the NORAD number every source uses for them: the stations, the famous ones, and a few of each group.
- * JWST is not here on purpose: it is not in Earth orbit (it circles the Sun about 1.5 million km out, at the second Lagrange point).
+ * The groups, in the order the demo shows them. Each one is a CelesTrak list or a few single numbers; the elements are fetched by the page (or the demo's scheduled build), never by the package.
  *
  * @example
  * ```ts
- * import { CATALOGUE } from "@johnmorrisdotca/chikyu-earth/satellites";
+ * import { SATELLITE_GROUPS } from "@johnmorrisdotca/chikyu-earth/satellites";
  *
- * console.log(CATALOGUE.filter((entry) => entry.group === "stations").map((entry) => entry.name));
+ * console.log(SATELLITE_GROUPS.map((group) => group.label).join(", "));
  * ```
  */
-export const CATALOGUE: readonly CatalogueEntry[] = [
+export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = GROUPS.map((group) => ({
+  ...group,
+  tags: expandTags(["payload", ...ORBIT_TAGS[group.orbit], ...(GROUP_TAGS[group.id] ?? [])]),
+}));
+
+// The named entries' descriptions and designations supply the individual mission kinds.
+const ENTRY_TAGS: Readonly<Record<number, readonly string[] | undefined>> = {
+  8820: ["earth-observation", "science"], // LAGEOS measures the Earth and the motion of its continents.
+  20580: ["telescope"], // Hubble
+  25867: ["telescope"], // Chandra X-ray Observatory
+  25989: ["telescope"], // XMM-Newton
+  27386: ["earth-observation"], // Envisat
+  28485: ["telescope"], // Swift observes gamma-ray bursts.
+  33053: ["telescope"], // Fermi
+  44909: ["rocket-body"], // RS-44 and the Breeze-KM stage share the catalogue entry.
+};
+
+const ENTRIES: readonly Omit<CatalogueEntry, "tags">[] = [
   { noradId: 25544, name: "ISS (ZARYA)", group: "stations", orbit: "leo", about: "The International Space Station, lived in without a break since November 2000, about 420 km up and tilted 51.6 degrees.", aboutJa: "国際宇宙ステーション。2000年11月から、ずっと人が滞在しています。高さ約420 km で、傾きは51.6度です。" },
   { noradId: 48274, name: "CSS (TIANHE)", group: "stations", orbit: "leo", about: "Tianhe, the core of China's Tiangong station, tilted 41.5 degrees.", aboutJa: "中国の宇宙ステーション、天宮の中心になる天和です。傾きは41.5度です。" },
   { noradId: 5, name: "VANGUARD 1", group: "famous", orbit: "heo", about: "A 16 cm sphere launched on 17 March 1958 into an orbit that reached about 4,000 km above Earth. It ceased transmitting and remains the oldest satellite in orbit.", aboutJa: "1958年3月17日に打ち上げられた直径16 cm の球です。最初の軌道では地表から約4,000 km の高さまで達しました。電波の送信は終わり、今も軌道にある最古の人工衛星です。" },
@@ -273,8 +309,27 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { noradId: 40967, name: "FOX-1A (AO-85)", group: "amateur", orbit: "leo", about: "The first of AMSAT's Fox satellites, built with university students.", aboutJa: "AMSAT の Fox 衛星の1機目です。大学の学生といっしょに作りました。" },
 ];
 
-/** A name made easy to compare: upper case, letters and digits only. */
-const squash = (text: string): string => text.toUpperCase().replace(/[^A-Z0-9]+/g, "");
+/**
+ * The satellites worth naming, with the NORAD number every source uses for them: the stations, the famous ones, and a few of each group.
+ * JWST is not here on purpose: it is not in Earth orbit (it circles the Sun about 1.5 million km out, at the second Lagrange point).
+ *
+ * @example
+ * ```ts
+ * import { CATALOGUE } from "@johnmorrisdotca/chikyu-earth/satellites";
+ *
+ * console.log(CATALOGUE.filter((entry) => entry.group === "stations").map((entry) => entry.name));
+ * ```
+ */
+export const CATALOGUE: readonly CatalogueEntry[] = ENTRIES.map((entry) => ({
+  ...entry,
+  tags: expandTags([
+    "payload",
+    // SDO's tilted orbit is synchronous with Earth's rotation, but it draws a figure eight.
+    ...(entry.noradId === 36395 ? ["geosynchronous-orbit"] : ORBIT_TAGS[entry.orbit]),
+    ...(GROUP_TAGS[entry.group] ?? []),
+    ...(ENTRY_TAGS[entry.noradId] ?? []),
+  ]),
+}));
 
 /**
  * Hiragana readings of the Japanese names already in this catalogue, for a page that indexes by sound.
@@ -325,10 +380,10 @@ function akaOf(entry: CatalogueEntry): string[] | undefined {
  *
  * @example
  * ```ts
- * import type { CatalogueRow } from "@johnmorrisdotca/chikyu-earth/satellites";
+ * import { catalogueRows, type CatalogueRow } from "@johnmorrisdotca/chikyu-earth/satellites";
  *
- * const row: CatalogueRow = { kind: "group", id: "weather", names: { en: "Weather", ja: "気象衛星" }, orbit: "mixed" };
- * console.log(row.names.ja);
+ * const row: CatalogueRow = catalogueRows()[0]!;
+ * console.log(row.names.ja, row.tags);
  * ```
  */
 export interface CatalogueRow {
@@ -346,6 +401,8 @@ export interface CatalogueRow {
   /** The group's id. Only a satellite has one. */
   group?: string;
   orbit: OrbitKind;
+  /** The group's or satellite's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
   /** Other names already written in the catalogue, such as HST for Hubble. Absent when there are none. */
   aka?: readonly string[];
 }
@@ -371,13 +428,14 @@ export function catalogueRows(lang?: "en" | "ja"): CatalogueRow[] {
     id: group.id,
     names: rowNames(group.label, group.labelJa),
     orbit: group.orbit,
+    tags: group.tags,
   }));
   const satellites: CatalogueRow[] = CATALOGUE.map((entry) => {
     const short = SHORT_NAMES[entry.noradId];
     const en = short?.en ?? entry.name;
     const ja = short?.ja ?? en;
     const aka = akaOf(entry);
-    const row: CatalogueRow = { kind: "satellite", id: String(entry.noradId), noradId: entry.noradId, names: rowNames(en, ja), group: entry.group, orbit: entry.orbit };
+    const row: CatalogueRow = { kind: "satellite", id: String(entry.noradId), noradId: entry.noradId, names: rowNames(en, ja), group: entry.group, orbit: entry.orbit, tags: entry.tags };
     if (aka) row.aka = aka;
     return row;
   });
@@ -385,13 +443,75 @@ export function catalogueRows(lang?: "en" | "ja"): CatalogueRow[] {
 }
 
 /**
- * Find catalogue entries by name, group name, NORAD number, Japanese name or a group's Japanese label: "hubble", "hst", "25544", "weather" or "ハッブル".
+ * Filters for the named satellite catalogue. A satellite can match any of the requested tags and must match the group when given.
+ *
+ * @example
+ * ```ts
+ * import { findInCatalogue, type CatalogueSearchOptions } from "@johnmorrisdotca/chikyu-earth/satellites";
+ *
+ * const filters: CatalogueSearchOptions = { group: "weather", tag: ["low-earth-orbit", "geostationary-orbit"] };
+ * console.log(findInCatalogue("", 8, filters).length);
+ * ```
+ */
+export interface CatalogueSearchOptions {
+  readonly group?: string;
+  readonly tag?: string | readonly string[];
+}
+
+function matchingEntries(text: string, { group, tag }: CatalogueSearchOptions): CatalogueEntry[] {
+  const tagFilter = typeof tag === "string" ? [tag] : tag;
+  const candidates = CATALOGUE.filter((entry) =>
+    (group === undefined || entry.group === group) && (tagFilter === undefined || entry.tags.some((id) => tagFilter.includes(id))),
+  );
+  if (text.trim() === "") return candidates;
+  const source = text.normalize("NFKC");
+  const wanted = squash(source);
+  const folded = foldKana(source).toLowerCase().trim();
+  const japanese = /[぀-ヿ一-鿿]/.test(source);
+  if (!wanted && !japanese) return [];
+  const askedTags = new Set(findCatalogueTags(source).map((one) => one.id));
+  const exact: CatalogueEntry[] = [];
+  const starts: CatalogueEntry[] = [];
+  const inside: CatalogueEntry[] = [];
+  const tagged: CatalogueEntry[] = [];
+  const variants: CatalogueEntry[] = [];
+  const descriptions: CatalogueEntry[] = [];
+  const families = new Set<string>();
+  for (const entry of candidates) {
+    const name = squash(entry.name);
+    const englishStart = wanted !== "" && name.startsWith(wanted);
+    const englishInside = wanted !== "" && (name.includes(wanted) || squash(entry.group).includes(wanted));
+    const jaName = japanese ? foldKana(SHORT_NAMES[entry.noradId]?.ja ?? entry.name).toLowerCase() : "";
+    const labelJa = japanese ? foldKana(GROUPS_BY_ID.get(entry.group)?.labelJa ?? "").toLowerCase() : "";
+    const jaStart = japanese && folded !== "" && jaName.startsWith(folded);
+    const jaInside = japanese && folded !== "" && (jaName.includes(folded) || labelJa.includes(folded));
+    const exactEnglish = wanted !== "" && (String(entry.noradId) === wanted || name === wanted || squash(SHORT_NAMES[entry.noradId]?.en ?? "") === wanted);
+    const inDescription = wanted !== "" && squash(entry.about).includes(wanted);
+    if (exactEnglish || (japanese && jaName === folded)) exact.push(entry);
+    else if (englishStart || jaStart) starts.push(entry);
+    else if (englishInside || jaInside) inside.push(entry);
+    else if (entry.tags.some((id) => askedTags.has(id))) {
+      const family = /^(SENTINEL-\d)[A-Z]$|^(LANDSAT|NOAA) \d+/.exec(entry.name);
+      const id = family?.[1] ?? family?.[2];
+      if (id !== undefined && families.has(id)) variants.push(entry);
+      else {
+        if (id !== undefined) families.add(id);
+        tagged.push(entry);
+      }
+    } else if (inDescription) descriptions.push(entry);
+  }
+  return [...exact, ...starts, ...inside, ...tagged, ...variants, ...descriptions];
+}
+
+/**
+ * Find catalogue entries by name, group name, NORAD number or tag. Tag IDs, names, readings and search words work in either language.
  * An English or numeric query ignores case, spaces and punctuation, as before. Japanese is folded on both sides: letter case, character width (NFKC) and kana (`foldKana`: hiragana to katakana, small kana to full-size, the long-vowel mark left alone), so `はっぶる` finds `ハッブル`; kanji are matched as typed. The width fold is applied before the English comparison too.
- * A name that starts with the text comes before one that only has it inside.
+ * Exact names and numbers come first, followed by name prefixes, other names or groups, tags and descriptions.
  *
  * @param text - What the reader typed.
  * @param limit - The most entries to give back (8 by default).
- * @returns The matching entries, best first; none for empty text.
+ * @param options - Filter by group ID, tag IDs, or both.
+ * @returns The matching entries, best first; empty text gives matches only when a filter is supplied.
  * @example
  * ```ts
  * import { findInCatalogue } from "@johnmorrisdotca/chikyu-earth/satellites";
@@ -400,26 +520,31 @@ export function catalogueRows(lang?: "en" | "ja"): CatalogueRow[] {
  * console.log(findInCatalogue("ハッブル").map((entry) => entry.name));
  * ```
  */
-export function findInCatalogue(text: string, limit = 8): CatalogueEntry[] {
-  const source = text.normalize("NFKC");
-  const wanted = squash(source);
-  const folded = foldKana(source).toLowerCase().trim();
-  const japanese = /[぀-ヿ一-鿿]/.test(source);
-  if (!wanted && !japanese) return [];
-  const starts: CatalogueEntry[] = [];
-  const inside: CatalogueEntry[] = [];
-  for (const entry of CATALOGUE) {
-    const name = squash(entry.name);
-    const englishStart = wanted !== "" && (String(entry.noradId) === wanted || name.startsWith(wanted));
-    const englishInside = wanted !== "" && (name.includes(wanted) || squash(entry.group).includes(wanted) || squash(entry.about).includes(wanted));
-    const jaName = japanese ? foldKana(SHORT_NAMES[entry.noradId]?.ja ?? entry.name).toLowerCase() : "";
-    const labelJa = japanese ? foldKana(GROUPS_BY_ID.get(entry.group)?.labelJa ?? "").toLowerCase() : "";
-    const jaStart = japanese && folded !== "" && jaName.startsWith(folded);
-    const jaInside = japanese && folded !== "" && (jaName.includes(folded) || labelJa.includes(folded));
-    if (englishStart || jaStart) starts.push(entry);
-    else if (englishInside || jaInside) inside.push(entry);
+export function findInCatalogue(text: string, limit = 8, options: CatalogueSearchOptions = {}): CatalogueEntry[] {
+  if (text.trim() === "" && options.group === undefined && options.tag === undefined) return [];
+  return matchingEntries(text, options).slice(0, limit);
+}
+
+/**
+ * Count the named satellites and their tags for a search, before applying a result limit.
+ *
+ * @param text - The search term, or empty for all satellites allowed by the filters.
+ * @param options - Filter by group ID, tag IDs, or both.
+ * @returns The total satellites and a count for every tag present, including parents.
+ * @example
+ * ```ts
+ * import { catalogueFacets } from "@johnmorrisdotca/chikyu-earth/satellites";
+ *
+ * console.log(catalogueFacets("", { group: "weather" }).tags["geostationary-orbit"]);
+ * ```
+ */
+export function catalogueFacets(text = "", options: CatalogueSearchOptions = {}): { total: number; tags: Partial<Record<string, number>> } {
+  const entries = matchingEntries(text, options);
+  const tags: Partial<Record<string, number>> = {};
+  for (const entry of entries) {
+    for (const id of entry.tags) tags[id] = (tags[id] ?? 0) + 1;
   }
-  return [...starts, ...inside].slice(0, limit);
+  return { total: entries.length, tags };
 }
 
 /**

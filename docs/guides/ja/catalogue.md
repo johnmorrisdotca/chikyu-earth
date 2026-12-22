@@ -41,6 +41,8 @@ console.log(file.count, file.norad[1], file.recordAt(1).owner, legend("kind", "e
 
 ## パック形式のファイル
 
+`readCatalogueRecords` や `file.recordAt(i)` で読んだ各レコードの `tags` には、物体と軌道の種類を表す ID がアルファベット順に入ります。`TAGS` や `findCatalogueTags` でタグを調べられます。タグは必要なときに、パックファイルに入っている情報から求めます。
+
 `packCatalogue(records, meta)` は、各レコードを数値ごとの列と名前の表にして書き出します。1件あたりおよそ95バイト、gzip で約37バイトなので、3万2千件は展開して3 MB、ダウンロードはおよそ1.2 MB です。軌道要素の元期はマイクロ秒まで、平均運動はそのまま保ち、角度は32ビット浮動小数点の精度（約0.00003度）です。これは軌道要素の精度に比べて十分に細かい値です。カタログ番号は 4,294,967,295 まで入るので、99,999 のあとに増えた6桁の番号もそのまま入ります。6桁の番号を運べるのは OMM だけで、`readCatalogueRecords` は、Space-Track の GP クラスの項目（`OBJECT_TYPE`、`COUNTRY_CODE`、`LAUNCH_DATE`、`RCS_SIZE`）が軌道要素に添えられた OMM を、JSON でも CSV でも読めます。
 
 - 1つのファイルに入るレコードは最大20万件で、データの入口が受け取れる上限と同じです。これを超える件数を名乗るヘッダーは受け付けません。展開すると 64 MB を超える gzip も受け付けません。

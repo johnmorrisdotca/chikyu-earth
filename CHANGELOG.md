@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.79.0 - 2026-12-22
+
+- **Find satellites by kind** (MODULES-2187). English and Japanese tags cover the named satellites, their groups, imported orbit records and country outlines. The named finder matches tag words and counts the matching satellites by tag.
+
 ## 0.78.0 - 2026-12-22
 
 - **The country outlines come from chizu 2** (`^2.3.0`, previously `^1.17.1`). Somaliland is drawn with Somalia and northern Cyprus with Cyprus, as the United Nations lists them. A project that also uses chizu 2 now installs it once.

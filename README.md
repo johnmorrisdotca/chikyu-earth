@@ -338,6 +338,12 @@ const elements: ElementSet[] = await (await fetch("/my-celestrak-copy.json")).js
 document.querySelector("chikyu-space")!.setSatellites("stations", createSatellites(elements), { orbits: true });
 ```
 
+### Find satellites by kind
+
+Try `findInCatalogue("low Earth orbit")`, `findInCatalogue("robotic space telescope")` or `findInCatalogue("静止軌道")` (geostationary orbit) from `.../satellites`. The named satellites, groups and `catalogueRows()` carry sorted tag IDs, including broader kinds. `TAGS` gives the English and Japanese labels, readings and search words. Use `findCatalogueTags` to look up a kind for your own list and `catalogueFacets` to count every matching named satellite. [Satellite guide](docs/guides/satellites.md)
+
+`readCatalogueRecords` and the packed catalogue reader derive tags from each object's type and orbit class. `findCountries("South American countries")` searches the globe's outlines by Chizu's geographic groups as well as by name or code. [Catalogue guide](docs/guides/catalogue.md)
+
 ## Passes: when can I see the ISS?
 
 <p align="center"><img alt="The passes page on a desk: a place, the satellite, the days and the sky to choose; the list of passes; the sky dome with the pressed pass drawn across it; and the same path on a small globe" src="docs/images/passes-desk.webp" width="760"></p>

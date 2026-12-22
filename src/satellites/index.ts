@@ -7,6 +7,8 @@ export type { ElementSet, RefusedElementSet, SatelliteInfo, SatelliteRef, Satell
 export { SHORT_NAMES } from "./names.ts";
 export { foldKana } from "./kana.ts";
 export { OWNER_COUNTRIES, ownerCountry } from "./owners.ts";
-export { CATALOGUE, SATELLITE_GROUPS, catalogueEntry, catalogueRows, findInCatalogue, type CatalogueEntry, type CatalogueRow, type OrbitKind, type SatelliteGroupInfo } from "./catalogue.ts";
+export { CATALOGUE, SATELLITE_GROUPS, catalogueEntry, catalogueFacets, catalogueRows, findInCatalogue, type CatalogueEntry, type CatalogueRow, type CatalogueSearchOptions, type OrbitKind, type SatelliteGroupInfo } from "./catalogue.ts";
+export { findCatalogueTags } from "../catalogue/tag-search.ts";
 export { ElementSourceError, fetchElements, forgetElements, parseElements, type ElementFormat, type ElementSource, type FetchElementsOptions, type ParsedElements } from "./source.ts";
 export { missionElements, missionOf, missionPosition, missions, type HubbleVisit, type Mission, type MissionFile, type MissionPosition, type Orbiter } from "./missions.ts";
+export { TAGS, type CatalogueTag } from "../catalogue/tags.ts";
