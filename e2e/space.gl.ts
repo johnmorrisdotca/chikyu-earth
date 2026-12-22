@@ -360,12 +360,16 @@ test("zoomed in on Jupiter its moons are there, at the places the ephemeris give
 
 test("moons that have left the view are let go four seconds later even if nothing else is drawn: a view at rest asks for one more draw", async ({ page }) => {
   await open(page, `time=${NOV2}&speed=0&center=-100,40&bodies=realistic`);
+  // a far moon of another planet may stand in the Earth's own view, and is held as long as it is in it
+  await jump(page, "Earth");
+  await untilArrived(page);
+  const { moons } = (await bodiesOf(page)).bodies;
   await jump(page, "Jupiter and its moons");
-  await expect.poll(async () => (await bodiesOf(page)).bodies.moons, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
-  expect((await bodiesOf(page)).bodies.held, "the moons shown are held").toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => (await bodiesOf(page)).bodies.moons, { timeout: 30_000 }).toBeGreaterThanOrEqual(moons + 2);
+  expect((await bodiesOf(page)).bodies.held, "the moons shown are held").toBeGreaterThanOrEqual(moons + 2);
   await jump(page, "Earth");
   // no further input: the view is at rest and draws nothing, so only the timer can bring the draw that lets the moons go (their drawings are freed, the planet's own stays)
-  await expect.poll(async () => (await bodiesOf(page)).bodies.held, { timeout: 12_000, message: "the moons are let go" }).toBe(0);
+  await expect.poll(async () => (await bodiesOf(page)).bodies.held, { timeout: 12_000, message: "the moons are let go" }).toBe(moons);
 });
 
 /** The share of the pixels of the Earth's disc (the middle of the view) that are not nearly black. */
