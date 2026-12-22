@@ -817,4 +817,4 @@ Chikyu Earth is one of forty-four packages, each made for the same site, each at
 
 [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/](docs/index.md) · [NOTICE.md](NOTICE.md) ·
 [CHANGELOG.md](CHANGELOG.md) · MIT licence. Dependencies: d3-geo and chizu (MIT); shared view controls are
-kazoku-ui (MIT), maintained by the owner.
+kazoku-ui (MIT).
