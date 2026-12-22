@@ -1,5 +1,6 @@
 // A small curated catalogue of satellites worth following: the groups the demo offers as buttons and the famous ones by name. Facts (names, NORAD numbers, orbit types) and our own words;
 // no orbital elements are here, and nothing is fetched. The elements come from the page (see docs/satellite-sources.md for the sources and their terms).
+import { expandTags } from "../catalogue/tags.ts";
 import { foldKana } from "./kana.ts";
 import { SHORT_NAMES } from "./names.ts";
 
@@ -43,6 +44,8 @@ export interface SatelliteGroupInfo {
   celestrak?: string;
   /** Single NORAD catalogue numbers to ask for one by one, when the group has no list of its own. */
   catnr?: readonly number[];
+  /** The group's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
 }
 
 /**
@@ -63,7 +66,33 @@ export interface CatalogueEntry {
   orbit: OrbitKind;
   about: string;
   aboutJa: string;
+  /** The satellite's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
 }
+
+// Mission kinds come from the group descriptions. Mixed groups supply no orbit tag.
+const GROUP_TAGS: Readonly<Record<string, readonly string[] | undefined>> = {
+  stations: ["crewed-station"],
+  science: ["science"],
+  "earth-observation": ["earth-observation"],
+  weather: ["weather"],
+  gps: ["navigation"],
+  glonass: ["navigation"],
+  galileo: ["navigation"],
+  beidou: ["navigation"],
+  amateur: ["communications"],
+  oneweb: ["communications"],
+  iridium: ["communications"],
+  starlink: ["communications"],
+};
+
+const ORBIT_TAGS = {
+  leo: ["low-earth-orbit"],
+  meo: ["medium-earth-orbit"],
+  geo: ["geostationary-orbit"],
+  heo: ["highly-elliptical-orbit"],
+  mixed: [],
+} as const satisfies Readonly<Record<OrbitKind, readonly string[]>>;
 
 /**
  * The groups, in the order the demo shows them. Each one is a CelesTrak list or a few single numbers; the elements are fetched by the page (or the demo's scheduled build), never by the package.
@@ -75,7 +104,7 @@ export interface CatalogueEntry {
  * console.log(SATELLITE_GROUPS.map((group) => group.label).join(", "));
  * ```
  */
-export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = [
+const GROUPS: readonly Omit<SatelliteGroupInfo, "tags">[] = [
   {
     id: "stations",
     label: "Stations",
@@ -218,6 +247,23 @@ export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = [
   },
 ];
 
+export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = GROUPS.map((group) => ({
+  ...group,
+  tags: expandTags(["payload", ...ORBIT_TAGS[group.orbit], ...(GROUP_TAGS[group.id] ?? [])]),
+}));
+
+// The named entries' descriptions and designations supply the individual mission kinds.
+const ENTRY_TAGS: Readonly<Record<number, readonly string[] | undefined>> = {
+  8820: ["earth-observation", "science"], // LAGEOS measures the Earth and the motion of its continents.
+  20580: ["telescope"], // Hubble
+  25867: ["telescope"], // Chandra X-ray Observatory
+  25989: ["telescope"], // XMM-Newton
+  27386: ["earth-observation"], // Envisat
+  28485: ["telescope"], // Swift observes gamma-ray bursts.
+  33053: ["telescope"], // Fermi
+  44909: ["rocket-body"], // RS-44 and the Breeze-KM stage share the catalogue entry.
+};
+
 /**
  * The satellites worth naming, with the NORAD number every source uses for them: the stations, the famous ones, and a few of each group.
  * JWST is not here on purpose: it is not in Earth orbit (it circles the Sun about 1.5 million km out, at the second Lagrange point).
@@ -229,7 +275,7 @@ export const SATELLITE_GROUPS: readonly SatelliteGroupInfo[] = [
  * console.log(CATALOGUE.filter((entry) => entry.group === "stations").map((entry) => entry.name));
  * ```
  */
-export const CATALOGUE: readonly CatalogueEntry[] = [
+const ENTRIES: readonly Omit<CatalogueEntry, "tags">[] = [
   { noradId: 25544, name: "ISS (ZARYA)", group: "stations", orbit: "leo", about: "The International Space Station, lived in without a break since November 2000, about 420 km up and tilted 51.6 degrees.", aboutJa: "国際宇宙ステーション。2000年11月から、ずっと人が滞在しています。高さ約420 km で、傾きは51.6度です。" },
   { noradId: 48274, name: "CSS (TIANHE)", group: "stations", orbit: "leo", about: "Tianhe, the core of China's Tiangong station, tilted 41.5 degrees.", aboutJa: "中国の宇宙ステーション、天宮の中心になる天和です。傾きは41.5度です。" },
   { noradId: 5, name: "VANGUARD 1", group: "famous", orbit: "heo", about: "A 16 cm sphere launched on 17 March 1958 into an orbit that reached about 4,000 km above Earth. It ceased transmitting and remains the oldest satellite in orbit.", aboutJa: "1958年3月17日に打ち上げられた直径16 cm の球です。最初の軌道では地表から約4,000 km の高さまで達しました。電波の送信は終わり、今も軌道にある最古の人工衛星です。" },
@@ -272,6 +318,17 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   { noradId: 44909, name: "RS-44 & BREEZE-KM R/B", group: "amateur", orbit: "leo", about: "A Russian amateur satellite on a higher orbit than most (about 1,500 km), used for long-distance calls.", aboutJa: "ほかより高い、約1,500 km の軌道を回る、ロシアのアマチュア無線の衛星です。遠くの人との交信に使います。" },
   { noradId: 40967, name: "FOX-1A (AO-85)", group: "amateur", orbit: "leo", about: "The first of AMSAT's Fox satellites, built with university students.", aboutJa: "AMSAT の Fox 衛星の1機目です。大学の学生といっしょに作りました。" },
 ];
+
+export const CATALOGUE: readonly CatalogueEntry[] = ENTRIES.map((entry) => ({
+  ...entry,
+  tags: expandTags([
+    "payload",
+    // SDO's tilted orbit is synchronous with Earth's rotation, but it draws a figure eight.
+    ...(entry.noradId === 36395 ? ["geosynchronous-orbit"] : ORBIT_TAGS[entry.orbit]),
+    ...(GROUP_TAGS[entry.group] ?? []),
+    ...(ENTRY_TAGS[entry.noradId] ?? []),
+  ]),
+}));
 
 /** A name made easy to compare: upper case, letters and digits only. */
 const squash = (text: string): string => text.toUpperCase().replace(/[^A-Z0-9]+/g, "");
@@ -327,8 +384,8 @@ function akaOf(entry: CatalogueEntry): string[] | undefined {
  * ```ts
  * import type { CatalogueRow } from "@johnmorrisdotca/chikyu-earth/satellites";
  *
- * const row: CatalogueRow = { kind: "group", id: "weather", names: { en: "Weather", ja: "気象衛星" }, orbit: "mixed" };
- * console.log(row.names.ja);
+ * const row: CatalogueRow = catalogueRows()[0]!;
+ * console.log(row.names.ja, row.tags);
  * ```
  */
 export interface CatalogueRow {
@@ -346,6 +403,8 @@ export interface CatalogueRow {
   /** The group's id. Only a satellite has one. */
   group?: string;
   orbit: OrbitKind;
+  /** The group's or satellite's kinds and their parent tags, in alphabetical order. */
+  readonly tags: readonly string[];
   /** Other names already written in the catalogue, such as HST for Hubble. Absent when there are none. */
   aka?: readonly string[];
 }
@@ -371,13 +430,14 @@ export function catalogueRows(lang?: "en" | "ja"): CatalogueRow[] {
     id: group.id,
     names: rowNames(group.label, group.labelJa),
     orbit: group.orbit,
+    tags: group.tags,
   }));
   const satellites: CatalogueRow[] = CATALOGUE.map((entry) => {
     const short = SHORT_NAMES[entry.noradId];
     const en = short?.en ?? entry.name;
     const ja = short?.ja ?? en;
     const aka = akaOf(entry);
-    const row: CatalogueRow = { kind: "satellite", id: String(entry.noradId), noradId: entry.noradId, names: rowNames(en, ja), group: entry.group, orbit: entry.orbit };
+    const row: CatalogueRow = { kind: "satellite", id: String(entry.noradId), noradId: entry.noradId, names: rowNames(en, ja), group: entry.group, orbit: entry.orbit, tags: entry.tags };
     if (aka) row.aka = aka;
     return row;
   });
