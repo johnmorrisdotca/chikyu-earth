@@ -405,6 +405,15 @@ test.describe("the tiles of a descent", () => {
   });
 });
 
+/** A flyTo over Tokyo, and the frames asked for from its start until it says it has ended: after that, each picture that arrives asks for a draw of its own, and how many do depends on the machine. */
+const flyCounted = (view: Locator): Promise<{ reason: string; heightKm: number; held: string | null; frames: number }> =>
+  view.evaluate(async (el, tokyo) => {
+    const asked = (): number => (Reflect.get(window, "__kazokuCount") as { rafRequests: number }).rafRequests;
+    const before = asked();
+    const end = await (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 });
+    return { ...end, frames: asked() - before };
+  }, TOKYO);
+
 test.describe("for a reader who asked for reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -418,15 +427,13 @@ test.describe("for a reader who asked for reduced motion", () => {
       Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "here" }]);
     }, TOKYO);
     await untilStill(page);
-    const before = await counts(page);
-    const end = await space.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 }), TOKYO);
+    const { frames, ...end } = await flyCounted(space);
     expect(end.reason).toBe("arrived");
     expect(end.held).toBeNull();
     expect(Math.abs(end.heightKm - 30)).toBeLessThan(0.5);
     expect((await flyOf(space)).flying).toBe(false);
+    expect(frames, "no frames of a move are asked for").toBeLessThanOrEqual(3);
     await untilStill(page);
-    const after = await counts(page);
-    expect(after.rafRequests - before.rafRequests, "no frames of a move are asked for").toBeLessThanOrEqual(3);
     // the camera is 30 km up, over Tokyo, and the ground is drawn (the near plane does not cut it away)
     const camera = await space.evaluate((el) => (Reflect.get(el, "stats") as { camera: { position: number[] } }).camera.position);
     expect(Math.abs((Math.hypot(...camera) - 1) * 6371 - 30)).toBeLessThan(0.5);
@@ -444,14 +451,12 @@ test.describe("for a reader who asked for reduced motion", () => {
     const earth = await openSpace(page, "", "realistic");
     await earth.evaluate((el, tokyo) => Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "here" }]), TOKYO);
     await untilStill(page);
-    const before = await counts(page);
-    const end = await earth.evaluate((el, tokyo) => (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 }), TOKYO);
+    const { frames, ...end } = await flyCounted(earth);
     expect(end.reason).toBe("arrived");
     expect(end.held).toBe("zoom-max");
     expect((await flyOf(earth)).flying).toBe(false);
+    expect(frames, "no frames of a move are asked for").toBeLessThanOrEqual(3);
     await untilStill(page);
-    const after = await counts(page);
-    expect(after.rafRequests - before.rafRequests, "no frames of a move are asked for").toBeLessThanOrEqual(3);
     await expect.poll(() => offMiddle(earth), { timeout: 10_000 }).toBeLessThan(4);
   });
 });

@@ -41,7 +41,8 @@ test("a ring asked for out of view is there on the first draw that shows the sat
   if (THROTTLE > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: THROTTLE });
   await expect.poll(async () => page.locator(SPACE).evaluate((el) => (Reflect.get(el, "satelliteGroups") as { count: number }[])[0]?.count ?? 0), { timeout: 20_000 }).toBeGreaterThan(0);
   await page.locator(SPACE).evaluate((el) => (el as unknown as { setView(v: unknown, final: boolean): void }).setView({ yaw: 0, tilt: 0, zoom: 2.4 }, true));
-  await expect.poll(async () => draws(page)).toBeGreaterThan(0);
+  // the satellite is chosen in the zoomed view: until that is drawn, places are still those of the view before it
+  await untilStill(page);
 
   const count = await page.locator(SPACE).evaluate((el) => (Reflect.get(el, "satelliteGroups") as { count: number }[])[0]!.count);
   let index = -1;
