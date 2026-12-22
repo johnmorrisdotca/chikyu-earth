@@ -1,7 +1,7 @@
 // Catalogue records from what a source serves: OMM as JSON or CSV with the fields of Space-Track's GP class (OBJECT_TYPE, COUNTRY_CODE, LAUNCH_DATE, RCS_SIZE) beside the orbital elements. Pure.
 import { cellsOf, toElementSet } from "../satellites/source.ts";
 import { readKind } from "./kinds.ts";
-import type { CatalogueRecord, RadarSize } from "./pack.ts";
+import { withRecordTags, type CatalogueRecord, type RadarSize, type TaggedCatalogueRecord } from "./pack.ts";
 
 /** The radar size a source writes (`SMALL`, `MEDIUM`, `LARGE`, or one letter), or undefined. */
 function readSize(value: unknown): RadarSize | undefined {
@@ -30,7 +30,7 @@ function readLaunch(value: unknown): string {
  * ```
  */
 export interface CatalogueRead {
-  records: CatalogueRecord[];
+  records: TaggedCatalogueRecord[];
   skipped: number;
 }
 
@@ -81,7 +81,7 @@ export function readCatalogueRecords(input: string): CatalogueRead {
  * @returns The records and the count left out.
  */
 export function catalogueRecordsFromRows(rows: readonly unknown[]): CatalogueRead {
-  const records: CatalogueRecord[] = [];
+  const records: TaggedCatalogueRecord[] = [];
   let skipped = 0;
   for (const row of rows) {
     if (row === null || typeof row !== "object" || Array.isArray(row)) {
@@ -101,7 +101,7 @@ export function catalogueRecordsFromRows(rows: readonly unknown[]): CatalogueRea
     if (owner) record.owner = owner;
     if (launch) record.launch = launch;
     if (size) record.size = size;
-    records.push(record);
+    records.push(withRecordTags(record));
   }
   return { records, skipped };
 }
