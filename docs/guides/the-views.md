@@ -8,7 +8,7 @@ description: The realistic Earth, the Sun, Moon and planets, and meteors.
 ## The Earth from space
 
 An optional second look, for a page with room for a real picture: day and night by the real Sun, cities' lights, a sun glint on the sea, a cloud layer and the
-atmosphere at the rim, drawn with three.js through kazoku-ui's shared renderer. It is its own entry point, so the line globe above costs nothing extra.
+atmosphere at the rim, drawn with three.js through kazoku-ui's shared renderer. It is its own entry point, so a page that draws only the line globe pays nothing extra for it.
 
 <p align="center"><img alt="The Earth from space: Asia and the Pacific by day, with clouds and the sun glint" src="../images/realistic-desk.png" width="560"></p>
 

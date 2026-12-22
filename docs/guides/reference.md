@@ -7,7 +7,7 @@ description: Copy-paste examples, the code builder and what the package exports.
 
 ## Examples
 
-Every `ts` block in this README that is not marked `no-run` is type-checked and run against the package as npm packs it (`pnpm test:readme`).
+Every `ts` block in this guide that is not marked `no-run` is type-checked and run against the package as npm packs it (`pnpm test:readme`).
 
 ```ts
 import { COUNTRIES, countryList } from "@johnmorrisdotca/chikyu-earth";

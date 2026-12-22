@@ -1,5 +1,5 @@
 ---
-title: 現在地と外部データ
+title: 自分の場所とデータ
 section: how-to
 order: 34
 description: 現在地とお気に入りの場所、データの入口から渡す外部データを説明します。

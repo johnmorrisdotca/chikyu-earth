@@ -35,8 +35,8 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
   <br>**人工衛星を観察する方、宇宙が好きな方へ**。[自分のいる場所の上空を ISS が通る時刻](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)と、その方角、地平線からの高さ、明るさが分かります。[スペースシャトルの全135回の飛行](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)についても調べられます。軌道要素がある飛行は、軌道を再現できます。
 - **Researchers and outreach staff:** the [accuracy guide](docs/guides/accuracy.md) gives the measured errors in the Sun position and the SGP4 orbit model. See [NOTICE.md](NOTICE.md) for data terms, [Limits](docs/guides/limits-and-support.md#limits) for scope, and [How to cite](#how-to-cite--引用方法) for the citation.
   <br>**研究や普及活動に関わる方へ**。[精度のガイド](docs/guides/accuracy.md)には、太陽の位置と SGP4 軌道モデルの誤差を測った結果があります。データの利用条件は [NOTICE.md](NOTICE.md)、適用範囲は[制限](docs/guides/ja/limits-and-support.md#制限)、引用は[引用方法](#how-to-cite--引用方法)をご覧ください。
-- **Developers and sites with a place on them:** one tag, no build step, no canvas, an SVG that prints sharply, markers that move with the globe, and countries as data (outlines, English and Japanese names and two-letter codes, no network). The install and the API are below.
-  <br>**開発者や、場所を紹介するサイトの運営者へ**。タグ1つで使え、ビルドも canvas も不要です。SVG は印刷してもくっきりし、目印は地球儀と一緒に動きます。国の輪郭、英語と日本語の国名、2文字コードをネット接続なしでデータとして使えます。インストール方法と API は下にあります。
+- **Developers and sites with a place on them:** one tag, no build step, no canvas, an SVG that prints sharply, markers that move with the globe, and countries as data (outlines, English and Japanese names and two-letter codes, no network). The install is below, and the API is in the [reference guide](docs/guides/reference.md#api).
+  <br>**開発者や、場所を紹介するサイトの運営者へ**。タグ1つで使え、ビルドも canvas も不要です。SVG は印刷してもくっきりし、目印は地球儀と一緒に動きます。国の輪郭、英語と日本語の国名、2文字コードをネット接続なしでデータとして使えます。インストール方法は下に、API は[リファレンスのガイド](docs/guides/ja/reference.md#api)にあります。
 
 ## Try it now, nothing to install / インストールせずに試す
 
@@ -184,7 +184,7 @@ export function ChikyuEarth({ center = "139.7,35.7", look = "thick" }: { center?
 | React, Vue, Svelte, Angular; Next.js, Nuxt, SvelteKit | [frameworks guide](docs/guides/frameworks.md) |
 | An `<iframe>` of the embed page, no script of your own<br>埋め込みページを `<iframe>` で表示し、スクリプトは自分で書かずに使えます | [iframe guide](docs/guides/embed-in-an-iframe.md) |
 | TypeScript types, an SVG string on a server, Node<br>TypeScript の型、サーバー上の SVG 文字列、Node | [TypeScript and Node guide](docs/guides/typescript-and-node.md) |
-| The web component (`<chikyu-earth>`, `<chikyu-earth-realistic>`)<br>Web コンポーネント（`<chikyu-earth>`、`<chikyu-earth-realistic>`） | every one of the above; its attributes are in [The element](docs/guides/ja/controls-and-element.md#要素)<br>上記のどの方法でも使えます。属性は[要素](docs/guides/ja/controls-and-element.md#要素)をご覧ください。 |
+| The web component (`<chikyu-earth>`, `<chikyu-earth-realistic>`)<br>Web コンポーネント（`<chikyu-earth>`、`<chikyu-earth-realistic>`） | every one of the above; its attributes are in [The element](docs/guides/controls-and-element.md#the-element)<br>上記のどの方法でも使えます。属性は[要素](docs/guides/ja/controls-and-element.md#要素)をご覧ください。 |
 | Something does not appear<br>何も表示されないとき | [troubleshooting](docs/guides/troubleshooting.md) |
 
 The guides are also in Japanese (日本語), one language to a page: [docs/guides/ja/](docs/guides/ja/getting-started.md).

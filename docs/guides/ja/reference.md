@@ -7,7 +7,7 @@ description: 使用例、コード作成ツール、パッケージが公開す�
 
 ## 使用例
 
-この README の `ts` ブロックのうち `no-run` が付いていないものはすべて、npm が梱包したパッケージで型チェックと実行を行います（`pnpm test:readme`）。
+このガイドの `ts` ブロックのうち `no-run` が付いていないものはすべて、npm が梱包したパッケージで型チェックと実行を行います（`pnpm test:readme`）。
 
 ```ts
 import { COUNTRIES, countryList } from "@johnmorrisdotca/chikyu-earth";
