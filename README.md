@@ -32,7 +32,7 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
 - **Teachers and students:** the Earth lit by the real Sun, so [day and night](https://johnmorrisdotca.github.io/chikyu-earth/?look=realistic) can be seen for any date and time, and [sheets to print](https://johnmorrisdotca.github.io/chikyu-earth/kids.html) in English and Japanese: the globe to colour, a world map, my country, [day and night](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=daynight) and the seasons.
   <br>**先生と生徒の方へ**。実際の太陽の光が当たる地球で、好きな日時の[昼と夜](https://johnmorrisdotca.github.io/chikyu-earth/?look=realistic)を見られます。英語と日本語の[印刷用シート](https://johnmorrisdotca.github.io/chikyu-earth/kids.html)には、ぬり絵の地球儀、世界地図、自分の国、[昼と夜](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=daynight)、季節があります。
 - **Satellite spotters and space enthusiasts:** [when the ISS passes over your place](https://johnmorrisdotca.github.io/chikyu-earth/passes.html), with the direction, the height and how bright, and facts for [all 135 Space Shuttle flights](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z) with orbital replays where element sets are available.
-  <br>**人工衛星を観察する方、宇宙が好きな方へ**。[自分のいる場所の上空を ISS が通る時刻](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)と、その方角、高度、明るさが分かります。[スペースシャトルの全135回の飛行](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)についても調べられます。軌道要素がある飛行は、軌道を再現できます。
+  <br>**人工衛星を観察する方、宇宙が好きな方へ**。[自分のいる場所の上空を ISS が通る時刻](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)と、その方角、地平線からの高さ、明るさが分かります。[スペースシャトルの全135回の飛行](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)についても調べられます。軌道要素がある飛行は、軌道を再現できます。
 - **Researchers and outreach staff:** the [accuracy guide](docs/guides/accuracy.md) gives the measured errors in the Sun position and the SGP4 orbit model. See [NOTICE.md](NOTICE.md) for data terms, [Limits](#limits--制限) for scope, and [How to cite](#how-to-cite--引用方法) for the citation.
   <br>**研究や普及活動に関わる方へ**。[精度のガイド](docs/guides/accuracy.md)には、太陽の位置と SGP4 軌道モデルの誤差を測った結果があります。データの利用条件は [NOTICE.md](NOTICE.md)、適用範囲は[制限](#limits--制限)、引用は[引用方法](#how-to-cite--引用方法)をご覧ください。
 - **Developers and sites with a place on them:** one tag, no build step, no canvas, an SVG that prints sharply, markers that move with the globe, and countries as data (outlines, English and Japanese names and two-letter codes, no network). The install and the API are below.
@@ -73,7 +73,7 @@ Chikyu Earth はパソコンだけでなく、スマートフォンやタブレ�
 - The Sun, the Moon and the planets where they are on a date and time (`/space`), and satellites at the places SGP4 puts them (`/satellites`), with a camera that rides along.
   <br>指定した日時の太陽、月、惑星（`/space`）と、SGP4 で位置を求めた人工衛星（`/satellites`）です。天体や衛星に乗って見るカメラもあります。
 - When you can see the ISS (`/passes`): the next passes of the ISS, Tiangong and Hubble over any place, with direction, height, brightness and whether the satellite is lit while the sky is dark, a sky dome that draws each, and `<chikyu-passes>`.
-  <br>ISS をいつ見られるか（`/passes`）を調べられます。ISS、天宮、ハッブル宇宙望遠鏡が指定した場所の上空を次に通る時刻、方角、高度、明るさ、空が暗いときに衛星に光が当たっているかが分かります。各通過を空の図に描く `<chikyu-passes>` もあります。
+  <br>ISS をいつ見られるか（`/passes`）を調べられます。ISS、天宮、ハッブル宇宙望遠鏡が指定した場所の上空を次に通る時刻、方角、地平線からの高さ、明るさ、空が暗いときに衛星に光が当たっているかが分かります。各通過を空の図に描く `<chikyu-passes>` もあります。
 - Markers with labels, groups, clusters and events (`/markers`), on either globe.
   <br>どちらの地球儀でも、ラベルやグループ、クラスタ、イベントに対応した目印（`/markers`）を使えます。
 - Pure parts that run on a server: `globe()`, the rotation and view maths, `COUNTRIES` and `countryList()`.
@@ -295,7 +295,7 @@ The body and sky labels use `MicromaJP-Regular.woff2`. It includes hiragana and 
 
 `city-names` on `<chikyu-earth-realistic>` and `<chikyu-space>` names cities on the Earth from kuni's list: the capitals first, then the cities of a million and the large ones as the Earth grows on the screen, the most populous first, in the page's language (Japanese where kuni has the name), never overlapping and none on the far side. kuni is an optional peer loaded only when it is set, a tier at a time; the look is the property `cityNamesStyle`; nothing is drawn at rest: [guide](docs/guides/city-names.md).
 
-`<chikyu-earth-realistic>` と `<chikyu-space>` の `city-names` は、kuni の一覧から地球上の都市名を表示します。最初は首都を、画面で地球が大きくなると人口100万人規模の都市や大都市を、人口の多い順に表示します。名前はページの言語で表示し、日本語名が kuni にあれば日本語を使います。名前は重ならず、地球の裏側には表示しません。kuni はオプションのピア依存関係で、属性を設定したときだけ段階ごとに読み込みます。見た目は `cityNamesStyle` プロパティで設定できます。静止中は描画しません（[ガイド](docs/guides/city-names.md)）。
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `city-names` は、kuni の一覧から地球上の都市名を表示します。最初は首都を、画面で地球が大きくなると人口100万人以上の都市や大都市を、人口の多い順に表示します。名前はページの言語で表示し、日本語名が kuni にあれば日本語を使います。名前は重ならず、地球の裏側には表示しません。kuni はオプションのピア依存関係で、属性を設定したときだけ段階ごとに読み込みます。見た目は `cityNamesStyle` プロパティで設定できます。静止中は描画しません（[ガイド](docs/guides/city-names.md)）。
 
 ```html
 <chikyu-earth-realistic city-names="24"></chikyu-earth-realistic>
@@ -354,7 +354,7 @@ A page's own list of marks (the site's fireballs, say) is the same property: `pl
 
 The package draws; you bring the data. `@johnmorrisdotca/chikyu-earth/door` takes a finer map of the Earth, or a list of satellites' orbit data, as a **source**: a small object that carries its own licence and credit, so the screen can always say whose data it shows. With no source nothing changes: the Earth is drawn from the package's own pictures and tiles (`OWN_SOURCES`, written from `NOTICE.md`, never non-commercial or share-alike). A source of yours may be either, and the credit line prints that beside the licence.
 
-描画はパッケージが行い、データはページ側で用意します。`@johnmorrisdotca/chikyu-earth/door` は、より細かい地球の地図や衛星の軌道データ一覧を**ソース**として受け取ります。ソースは、誰のデータを表示しているかを画面でいつでも示せるように、ライセンスと出典を持つ小さなオブジェクトです。ソースを渡さなければ、従来どおりパッケージの画像とタイルで地球を描きます（`OWN_SOURCES` は `NOTICE.md` から作られ、非営利限定や継承を条件とする素材は含みません）。自分で用意するソースにはどちらの条件も設定でき、出典表示にはその条件がライセンスと並んで表示されます。
+描画はパッケージが行い、データはページ側で用意します。`@johnmorrisdotca/chikyu-earth/door` は、より細かい地球の地図や衛星の軌道データ一覧を**ソース**として受け取ります。ソースは、誰のデータを表示しているかを画面でいつでも示せるように、ライセンスと出典を持つ小さなオブジェクトです。ソースを渡さなければ、従来どおりパッケージの画像とタイルで地球を描きます（`OWN_SOURCES` は `NOTICE.md` から作られ、非営利のみ、または同一条件での共有を求める素材は含みません）。自分で用意するソースにはどちらの条件も設定でき、出典表示にはその条件がライセンスと並んで表示されます。
 
 ```js
 import { createSourceBook, creditLine, mapKeys, mergeElementSets, ownCredit } from "@johnmorrisdotca/chikyu-earth/door";
@@ -437,7 +437,7 @@ Try `findInCatalogue("low Earth orbit")`, `findInCatalogue("robotic space telesc
 
 `findPasses(elements, place, { from, to })` gives the next passes of a satellite over a place: when it comes up, is highest and goes down (UTC, with the compass word and degrees at each, and the height), how bright it looks, and whether it can be seen, which needs the satellite in sunlight while the watcher's sky is in civil twilight or darker (each pass says which). It is a pure function over the same SGP4 as the rest, with no DOM and no clock. `skySvg` draws a pass across the sky as an SVG string, `groundTrack` gives the path under the satellite for a globe, and `<chikyu-passes>` lists the passes and draws the dome, in English and Japanese. The ISS, Tianhe and Hubble have estimated standard magnitudes (from their size and an assumed albedo); give better ones with `magnitudes`.
 
-`findPasses(elements, place, { from, to })` は、指定した場所の上空を衛星が次に通過する時刻を調べます。現れる時刻、いちばん高くなる時刻、沈む時刻（UTC、それぞれの方角名と角度、高度）や、見かけの明るさ、見えるかどうかが分かります。衛星が太陽に照らされ、見る人の空が市民薄明かそれより暗ければ見えます。通過ごとに空の暗さも分かります。ほかと同じ SGP4 を使う純粋な関数で、DOM や時計に依存しません。`skySvg` は空を横切る通過を SVG 文字列で描き、`groundTrack` は地球儀に描くための衛星の地上軌跡を返します。`<chikyu-passes>` は、通過の一覧と空の図を英語と日本語で表示します。ISS、天和、ハッブル宇宙望遠鏡の標準等級には、大きさと仮定した反射率から見積もった値を使います。より正確な値があれば `magnitudes` で指定できます。
+`findPasses(elements, place, { from, to })` は、指定した場所の上空を衛星が次に通過する時刻を調べます。現れる時刻、いちばん高くなる時刻、沈む時刻（UTC、それぞれの方角名と角度、地平線からの高さ）や、見かけの明るさ、見えるかどうかが分かります。衛星が太陽に照らされ、見る人の空が市民薄明かそれより暗ければ見えます。通過ごとに空の暗さも分かります。ほかと同じ SGP4 を使う純粋な関数で、DOM や時計に依存しません。`skySvg` は空を横切る通過を SVG 文字列で描き、`groundTrack` は地球儀に描くための衛星の地上軌跡を返します。`<chikyu-passes>` は、通過の一覧と空の図を英語と日本語で表示します。ISS、天和、ハッブル宇宙望遠鏡の標準等級には、大きさと仮定した反射率から見積もった値を使います。より正確な値があれば `magnitudes` で指定できます。
 
 ```ts
 import { findPasses } from "@johnmorrisdotca/chikyu-earth/passes";
@@ -684,7 +684,7 @@ A page that cannot run script uses an iframe of the embed page:
 
 [The code builder](https://johnmorrisdotca.github.io/chikyu-earth/builder.html) is one screen, and the demo's "Put it in your page" is the same panel (the family's `<kazoku-embed-panel>`): choose the place to centre on, the look, the graticule and the size, then pick how your page is made (HTML from a CDN, a module, React, Vue, Angular, Svelte or an iframe) and copy the code. The picture beside the code is made from the same choices; Open the embed page, Read the docs and the credit line are under it. It writes the same text the guides show.
 
-[コード作成ツール](https://johnmorrisdotca.github.io/chikyu-earth/builder.html)は1画面で使え、デモの埋め込み用パネルと同じシリーズ共通の `<kazoku-embed-panel>` です。中心にする場所、見た目、経線・緯線、大きさを選び、ページの作り方（CDN から読み込む HTML、モジュール、React、Vue、Angular、Svelte、iframe）を選んでコードをコピーします。コードの横の絵は同じ設定から作られ、その下に埋め込みページとドキュメントへのリンク、出典が表示されます。ガイドと同じコードが出力されます。
+[コード作成ツール](https://johnmorrisdotca.github.io/chikyu-earth/builder.html)は1画面で使え、デモの「自分のページに入れる」と同じシリーズ共通の `<kazoku-embed-panel>` です。中心にする場所、見た目、経線・緯線、大きさを選び、ページの作り方（CDN から読み込む HTML、モジュール、React、Vue、Angular、Svelte、iframe）を選んでコードをコピーします。コードの横の絵は同じ設定から作られ、その下に「埋め込みページを開く」と「ドキュメントを読む」のリンク、出典が表示されます。ガイドと同じコードが出力されます。
 
 <p align="center"><img alt="The code builder: the ten places, the three looks, the graticule, four sizes, seven tabs for each way a page is made, a picture of the globe and the code to copy" src="docs/images/builder-desk.png" width="640"></p>
 
@@ -777,7 +777,7 @@ Chikyu Earth は、学習や授業、描画、空の衛星を肉眼で探すこ�
 - **Satellite places.** They are SGP4's, from orbital elements you supply, which are only a snapshot: the error grows by a few kilometres a day, the ISS is moved by a reboost every month or two, and elements more than 14 days from the date shown are drawn dimmer and past 30 days left out. Good for a picture.
   <br>**衛星の位置。** 渡された軌道要素をもとに SGP4 で求めます。軌道要素はある時点の記録なので、誤差は1日につき数 km ずつ大きくなります。ISS は1〜2か月ごとに軌道を上げます。表示日時と軌道要素の時刻が14日より離れていると暗く描き、30日より離れていると表示しません。衛星の位置を絵で見る用途に向いています。
 - **Passes.** Times, directions and heights matched Skyfield on 249 passes, every time within a second and every direction within 0.06 degree away from straight overhead (the [passes guide](docs/guides/passes.md#how-well-it-matches) has the numbers), but a pass is only as good as the elements are new, and the brightness is a model good to a magnitude or two, not a measurement.
-  <br>**通過予報。** 249回の通過について時刻、方角、高度が Skyfield と一致し、時刻はすべて1秒以内、天頂付近を除く方角はすべて0.06度以内でした（数値は[通過のガイド](docs/guides/passes.md#how-well-it-matches)をご覧ください）。予報の精度は軌道要素の新しさに左右されます。明るさはモデルで求めた1〜2等級程度の精度の値で、実測値ではありません。
+  <br>**通過予報。** 249回の通過について時刻、方角、地平線からの高さが Skyfield と一致し、時刻はすべて1秒以内、天頂付近を除く方角はすべて0.06度以内でした（数値は[通過のガイド](docs/guides/passes.md#how-well-it-matches)をご覧ください）。予報の精度は軌道要素の新しさに左右されます。明るさはモデルで求めた1〜2等級程度の精度の値で、実測値ではありません。
 - **The Sun, the Moon and the planets** come from astronomy-engine in the space view. On the compressed scale the distances are squeezed and the bodies drawn larger than life, and between two lookups the Moon is placed by interpolation within 0.1 degree. The [accuracy guide](docs/guides/accuracy.md) gives the measured agreement with published references for the realistic Earth's Sun and the package's SGP4 calculations.
   <br>**太陽、月、惑星**の位置は、宇宙ビューで astronomy-engine から得ています。距離を縮めた縮尺では、天体間の距離は短く、天体自体は実際より大きく描きます。計算時刻の間の月の位置は補間し、誤差は0.1度以内です。[精度のガイド](docs/guides/accuracy.md)では、リアルな地球での太陽の位置とパッケージの SGP4 の計算を、公開されている参照値と照合した結果を示します。
 - **WebGL.** The Earth from space and the space view need it; without it the line globe is drawn.
@@ -902,7 +902,7 @@ Chikyu (地球, ちきゅう) is Japanese for the Earth.
 
 Chikyu（地球、ちきゅう）は、英語の Earth にあたる日本語です。
 
-## The family / シリーズ
+## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
 Chikyu Earth is one of forty-four packages, each made for the same site, each at
