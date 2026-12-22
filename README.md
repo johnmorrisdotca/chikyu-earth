@@ -216,6 +216,8 @@ The full page, the rule and what lives where, each example run by `pnpm test:usa
 An optional second look, for a page with room for a real picture: day and night by the real Sun, cities' lights, a sun glint on the sea, a cloud layer and the
 atmosphere at the rim, drawn with three.js through kazoku-ui's shared renderer. It is its own entry point, so the line globe above costs nothing extra.
 
+実写の画像を載せられるページには、もう1つの見た目を選べます。実際の太陽の位置に合わせた昼と夜、街の明かり、海に映る太陽光、雲の層、地球の縁の大気を、kazoku-ui の共有レンダラーを通じて three.js で描きます。別のエントリーポイントなので、上の線画の地球儀だけを使う場合に追加の負担はありません。
+
 <p align="center"><img alt="The Earth from space: Asia and the Pacific by day, with clouds and the sun glint" src="docs/images/realistic-desk.png" width="560"></p>
 
 ```html
@@ -230,17 +232,23 @@ at most 30 times a second while it does, in one WebGL context, with textures tha
 tiles, [how](docs/guides/earth-tiles.md)) it loads only the finer tiles in view, so you can zoom in to 40 times and stay sharp. `tiles-finer="gibs"` (off unless set) also asks NASA's imagery service for a daily picture, only closer than those tiles, and the credit line names it while it is on screen. With `speed="86400"` (a day a second; the name `<chikyu-space>` uses) its clock runs on from the date shown and the Sun, the night side and the clouds follow it ([guide](docs/guides/time-and-play.md)). `immersive` fills the window, `camera="space"` holds the camera in the stars so the Earth turns beneath it, and it draws every satellite group at once ([guide](docs/guides/full-screen-and-camera.md)). All of it, the budget and the tests:
 [docs/realistic.md](docs/realistic.md). Enable [Aurora](docs/guides/aurora.md) on either 3D Earth to show the current NOAA SWPC forecast.
 
+オプションのピア依存関係 `three` と、`dist/textures/` にある NASA の画像が必要です。パッケージは共有レンダラーと操作のために `@johnmorrisdotca/kazoku-ui` をインストールします。変化がなければ描画せず、変化があるときも1つの WebGL コンテキストで毎秒30回まで描きます。ズームに合わせて大きなテクスチャを使い、あとで解放します。`tiles="/tiles/"`（NASA の地図タイルのフォルダー。[設定方法](docs/guides/earth-tiles.md)）を指定すると、表示範囲内の細かいタイルだけを読み込むので、40倍まで拡大してもくっきり見えます。`tiles-finer="gibs"`（既定では無効）を指定すると、そのタイルより拡大した場合にだけ NASA の画像サービスから日ごとの画像を取得し、表示中は出典を記載します。`speed="86400"`（1秒で1日。`<chikyu-space>` と同じ属性名）を設定すると、表示された日時から時計が進み、太陽、夜側、雲がそれに合わせて動きます（[ガイド](docs/guides/time-and-play.md)）。`immersive` はウィンドウ全体に表示し、`camera="space"` は星空にカメラを固定して、その下で地球が回るようにします。また、すべての衛星グループを一度に描きます（[ガイド](docs/guides/full-screen-and-camera.md)）。機能全体、処理の上限、テストは [docs/realistic.md](docs/realistic.md) にあります。どちらの3D地球でも、[オーロラ](docs/guides/aurora.md)を有効にすると、NOAA SWPC の最新予報を表示できます。
+
 ## The Sun, the Moon and the planets / 太陽、月、惑星
 
 `<chikyu-space>` (`@johnmorrisdotca/chikyu-earth/space/element`) places the Earth, the Moon, the Sun, the planets and Pluto (the real ones, with their moons, when [wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets) is installed: [guide](docs/guides/the-real-planets.md)) where they are at a date and time, with the Moon's phase and the Earth's day side
 from the light, a compressed scale you can read (and a true one that shows how empty it is), time that runs forwards or backwards (Play, Pause and Back in the demo, and a `chikyu-timechange` event for a date box to follow: [guide](docs/guides/time-and-play.md)), and a zoom from the Earth to the solar system. Positions are
 computed locally in the browser by astronomy-engine (MIT). [docs/space.md](docs/space.md). The solar system is wakusei-planets' to own, so this view is moving there; this package keeps the Earth and its satellites ([why two packages](docs/guides/two-packages.md)).
 
+`<chikyu-space>`（`@johnmorrisdotca/chikyu-earth/space/element`）は、指定した日時の位置に地球、月、太陽、惑星、冥王星を置きます。[wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets) が入っていれば、実際の天体をその衛星と一緒に描きます（[ガイド](docs/guides/the-real-planets.md)）。光に合わせて月の満ち欠けと地球の昼側を描き、距離を縮めた見やすい縮尺と、天体間の空間の広さが分かる実際の縮尺を選べます。時間は前にも後ろにも進められます。デモには再生、一時停止、もとの日付に戻る操作があり、`chikyu-timechange` イベントで日付欄も追従できます（[ガイド](docs/guides/time-and-play.md)）。地球から太陽系全体までズームできます。位置は astronomy-engine（MIT）がブラウザー内で計算します。[docs/space.md](docs/space.md) もご覧ください。太陽系は wakusei-planets が担当するため、このビューはそちらへ移行中です。このパッケージには地球とその衛星が残ります（[2つのパッケージに分ける理由](docs/guides/two-packages.md)）。
+
 <p align="center"><img alt="The solar system on 2 November 2026 in the compressed scale: orbits round the Sun, the planets named" src="docs/images/space-solar.png" width="420"></p>
 
 ## Meteors / 流星
 
 `<chikyu-earth-realistic meteors>` and `<chikyu-space meteors>` draw meteors as they look from space: short streaks 80 to 120 km up, only on the dark side and in twilight, more of them under an active shower's radiant, and only while the clock runs. Each streak's place and moment are drawn at random, and the element says so under the picture; how many there are, where they fall, their height and the showers' dates are real. `meteors-strength` (0 to 1, the property `meteorsStrength`; 1 when you say nothing) makes them subtler: fewer streaks and fainter ones, none at 0, with every real figure unchanged. The showers are the International Meteor Organization's working list for 2026 (37 of them), each linked by IAU code to its parent body and checked against the IAU Meteor Data Center's lists, in an entry point of its own with the rate functions, which needs no browser: [guide](docs/guides/meteors.md).
+
+`<chikyu-earth-realistic meteors>` と `<chikyu-space meteors>` は、宇宙から見た流星を描きます。高度80〜120 km の短い光の筋で、夜側と薄明の場所に限り、活動中の流星群の放射点の下では数が増えます。時計が進んでいる間だけ表示します。1本ずつの場所と時刻はランダムに決まり、そのことを絵の下に表示します。数、落ちる場所、高度、流星群の日付は実際の値です。`meteors-strength`（0〜1、プロパティは `meteorsStrength`、既定値は1）を下げると、筋が少なく淡くなり、0では表示されません。実際の数値は変わりません。流星群は国際流星機構の2026年の作業用リストに載っている37件です。それぞれ IAU コードで母天体に結び付け、IAU 流星データセンターのリストと照合しています。流星群と出現頻度を計算する関数には、ブラウザーの要らない専用のエントリーポイントがあります（[ガイド](docs/guides/meteors.md)）。
 
 ```js
 import { activeShowers } from "@johnmorrisdotca/chikyu-earth/meteors";
@@ -252,6 +260,8 @@ for (const { shower, zhr } of activeShowers(Date.UTC(2026, 11, 14, 8))) console.
 ## A name on the Earth / 地球に名前を描く
 
 `body-label` on `<chikyu-earth-realistic>` and `<chikyu-space>` writes the Earth's name (`EARTH`, `地球` on a Japanese page) on the globe so it turns with it and the surface shows through the letters: the family's shared label (kazoku-ui's `body-label`), in the family's plain attributes (`body-label` = `painted`, `etched`, `outline` or `burned`, then `body-label-strength`, `-repeat`, `-latitude`, `-facing`, `-font`, `-fallback-font`) and the property `bodyLabel`. The default is Microma JP, painted, half strength, once, turning with the Earth. Off unless set; nothing is fetched until it is; nothing is drawn at rest: [guide](docs/guides/body-label.md).
+
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `body-label` は、地球の名前（`EARTH`、日本語ページでは `地球`）を地球儀に描きます。文字は地球と一緒に回り、文字越しに表面が見えます。シリーズ共通のラベル（kazoku-ui の `body-label`）で、共通の属性（`body-label` は `painted`、`etched`、`outline`、`burned` のいずれか。ほかに `body-label-strength`、`-repeat`、`-latitude`、`-facing`、`-font`、`-fallback-font`）と `bodyLabel` プロパティで設定します。既定では Microma JP を使い、塗装の見た目で強さは半分、表示は1か所で、地球と一緒に回ります。設定するまでは無効で読み込みも行わず、静止中は描画しません（[ガイド](docs/guides/body-label.md)）。
 
 ```js
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel } from "@johnmorrisdotca/chikyu-earth/realistic";
@@ -269,9 +279,13 @@ console.log(bodyLabelText("en"), bodyLabelText("ja"), BODY_LABEL_ATTRIBUTES.leng
 
 The body and sky labels use `MicromaJP-Regular.woff2`. It includes hiragana and katakana, with fallback for kanji. Both SIL Open Font License 1.1 notices are listed in [NOTICE.md](NOTICE.md#body-and-sky-labels).
 
+天体と空のラベルには `MicromaJP-Regular.woff2` を使います。ひらがなとカタカナが入っており、漢字には代替フォントを使います。SIL Open Font License 1.1 の2つの通知は [NOTICE.md](NOTICE.md#body-and-sky-labels) にあります。
+
 ## Names on the stars and faint constellation lines / 星の名前と淡い星座線
 
 `star-names`, `star-names-magnitude` and `constellation-lines` on `<chikyu-space>` and `<chikyu-earth-realistic>` lay the names of the brightest stars, and the 88 constellations as very faint lines (the figure under the pointer at full strength, with its name), over the sky the page draws: hoshi-stars' sky labels, an optional peer loaded only when one is set, in hoshi's own attribute names. Names use Microma JP, are in the page's language, never overlap and are left out behind the Earth, the Moon and the Sun; nothing is drawn at rest: [guide](docs/guides/sky-names.md).
+
+`<chikyu-space>` と `<chikyu-earth-realistic>` の `star-names`、`star-names-magnitude`、`constellation-lines` は、ページが描く空に明るい星の名前と88星座のごく淡い線を重ねます。ポインターを重ねた星座は線を最大の濃さにし、名前も表示します。hoshi-stars の空のラベルと同じ属性名を使います。このオプションのピア依存関係は、いずれかの属性が設定されたときだけ読み込みます。名前には Microma JP を使い、ページの言語で表示します。他の名前と重ならず、地球、月、太陽の裏に隠れる名前は表示しません。静止中は描画しません（[ガイド](docs/guides/sky-names.md)）。
 
 ```html
 <chikyu-space star-names="12" constellation-lines="0.16"></chikyu-space>
@@ -281,11 +295,15 @@ The body and sky labels use `MicromaJP-Regular.woff2`. It includes hiragana and 
 
 `city-names` on `<chikyu-earth-realistic>` and `<chikyu-space>` names cities on the Earth from kuni's list: the capitals first, then the cities of a million and the large ones as the Earth grows on the screen, the most populous first, in the page's language (Japanese where kuni has the name), never overlapping and none on the far side. kuni is an optional peer loaded only when it is set, a tier at a time; the look is the property `cityNamesStyle`; nothing is drawn at rest: [guide](docs/guides/city-names.md).
 
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `city-names` は、kuni の一覧から地球上の都市名を表示します。最初は首都を、画面で地球が大きくなると人口100万人の都市や大都市を、人口の多い順に表示します。名前はページの言語で表示し、日本語名が kuni にあれば日本語を使います。名前は重ならず、地球の裏側には表示しません。kuni はオプションのピア依存関係で、属性を設定したときだけ段階ごとに読み込みます。見た目は `cityNamesStyle` プロパティで設定できます。静止中は描画しません（[ガイド](docs/guides/city-names.md)）。
+
 ```html
 <chikyu-earth-realistic city-names="24"></chikyu-earth-realistic>
 ```
 
 A page's own boxes laid over the Earth (its bar, a card, a notice) can be kept clear of the Earth's names: the property `keepOut` takes a list of rectangles `{ x, y, w, h }` in the element's own box, in CSS pixels from its top left, the same shape and name as `<wakusei-space>`'s. A city, country, sea or ocean name that would touch one moves round its place if there is room and is left out if there is not; a city whose dot is under one is not named. It is a property only, and an empty list (the default) changes nothing: [guide](docs/guides/city-names.md#keeping-names-out-of-the-pages-boxes).
+
+地球に重ねるページ側のボックス（操作バー、カード、お知らせなど）に名前がかからないようにできます。`keepOut` プロパティには、要素の左上からの CSS ピクセルで表した長方形 `{ x, y, w, h }` のリストを渡します。名前も形式も `<wakusei-space>` と同じです。都市、国、海や大洋の名前がボックスに重なりそうなときは、空きがあれば位置をずらし、なければ表示を省きます。都市を示す点がボックスの下にある場合も、その名前は表示しません。プロパティでのみ設定でき、既定の空リストでは何も変わりません（[ガイド](docs/guides/city-names.md#keeping-names-out-of-the-pages-boxes)）。
 
 ```ts
 import { keepOutBoxes, readKeepOut } from "@johnmorrisdotca/chikyu-earth/realistic";
@@ -298,6 +316,8 @@ console.log(keepOutBoxes(bar)[0]!.top);
 
 `borders` on `<chikyu-earth-realistic>` and `<chikyu-space>` draws the borders between countries on the land, as thin lines that turn with the Earth, by day and by night, from chizu's `world-geo` (Natural Earth 1:110m, public domain), loaded only when it is set (44 kB gzipped), and from its finer `world-geo-detail` (1:50m) once the Earth is large. `borders="regions"` adds chizu's provinces and states (or a page's own, `borderData.regions`) once the Earth is large enough to tell them apart, and `region-names` names them. Each set is one batch of lines; nothing is drawn at rest: [guide](docs/guides/borders.md).
 
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `borders` は、陸上の国境を、昼も夜も地球と一緒に回る細い線で描きます。指定したときだけ chizu の `world-geo`（Natural Earth 1:110m、パブリックドメイン、gzip 圧縮で44 kB）を読み込み、地球が大きくなるとより細かい `world-geo-detail`（1:50m）を使います。`borders="regions"` は、地球が見分けられる大きさになると、chizu の州や省などの境界（またはページが `borderData.regions` で渡す境界）を加え、`region-names` はその名前を表示します。線は種類ごとにまとめて1回で描き、静止中は描画しません（[ガイド](docs/guides/borders.md)）。
+
 ```html
 <chikyu-earth-realistic borders="countries"></chikyu-earth-realistic>
 ```
@@ -305,6 +325,8 @@ console.log(keepOutBoxes(bar)[0]!.top);
 ## The grid and country names / 経線・緯線と国名
 
 `grid` on `<chikyu-earth-realistic>` and `<chikyu-space>` draws the meridians and parallels on the Earth (every 30 degrees while it is small on the screen, every 15 once it is large), with the equator, the tropics, the polar circles and the prime meridian picked out, light by day and dim by night. `country-names` names the countries in sight at the middle of the part of each you can see, in the page's language (chizu's English and Japanese names), never over another name and never on the far side. Both are off unless set; the grid is one batch of lines and nothing is drawn at rest: [guide](docs/guides/grid-and-country-names.md).
+
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `grid` は地球に経線と緯線を描きます。画面で地球が小さいときは30度間隔、大きくなると15度間隔です。赤道、回帰線、極圏、本初子午線を目立たせ、昼側では明るく、夜側では暗く描きます。`country-names` は、見えている各国の部分の中央に、ページの言語で国名を表示します（chizu の英語名と日本語名）。ほかの名前と重ならず、地球の裏側には表示しません。どちらも設定するまでは無効です。経線・緯線はまとめて1回で描き、静止中は描画しません（[ガイド](docs/guides/grid-and-country-names.md)）。
 
 ```html
 <chikyu-earth-realistic grid country-names></chikyu-earth-realistic>
@@ -314,9 +336,15 @@ console.log(keepOutBoxes(bar)[0]!.top);
 
 `route` on `<chikyu-earth>`, `<chikyu-earth-realistic>` and `<chikyu-space>` draws the line between two places (`lon,lat,lon,lat`). `routeInfo` gives the accurate distance on the Earth's real shape, the great-circle distance, the bearings and a flight time at 900 km/h. The line is off until it is set, and nothing is drawn at rest: [guide](docs/guides/routes.md).
 
+`<chikyu-earth>`、`<chikyu-earth-realistic>`、`<chikyu-space>` の `route` は2地点を結ぶ線（`lon,lat,lon,lat`）を描きます。`routeInfo` では、地球の実際の形に沿った正確な距離、大圏距離、方位、時速900 km での飛行時間が分かります。線は設定するまでは表示されず、静止中は描画しません（[ガイド](docs/guides/routes.md)）。
+
 `places` on `<chikyu-space>` and `<chikyu-earth-realistic>` marks places on the Earth, each a beam, a pin or a ring (`places-look`) standing out of the ground, turning with the Earth, hidden on its far side and dimmer at night: `kind: "here"` for the reader's own place (brighter, with a quiet pulse) and favourites, quieter, each with an optional `color`. Up to 5,000: the first 32 in sight stand up with their names, the rest are rings in one draw call, crowds are gathered with their count, and `goToPlace(id)` turns the view to one. In the space view `flyTo(lat, lon, { height, phase })` goes across at the height the camera has, then down to hover over the place (30 km over land with `tiles-finer`, else 400 km); a new `flyTo` or `goToPlace` bends the running move without stopping it, a hand ends it where it is, and reduced motion jumps there. Names never overlap; nothing is drawn at rest. Each place can have a `layer` (switched with `place-layers`), a `size` or `look` of its own and a `namePriority`, so a harbour is a short mark and its name gives way to a city's; a press on a place sends `chikyu-place-click` with its `id` and `kind`, and so does `Enter` after `P` and `Shift`+`P` have moved between the places from the keyboard (a ring shows which, a screen reader hears its name). `here-city` (off by default) names a `here` place with the nearest city within 100 km, in the page's language; kuni is loaded only then. The package never asks for the reader's place and stores or sends nothing: the page asks on a press and rounds the place with `nearby` first: [guide](docs/guides/places.md).
 
+`<chikyu-space>` と `<chikyu-earth-realistic>` の `places` は、地表に立つ光の柱、ピン、リング（`places-look`）で地球上の場所を示します。目印は地球と一緒に回り、裏側では隠れ、夜側では暗くなります。`kind: "here"` は見る人の現在地を明るくゆっくり明滅させ、お気に入りは控えめに表示します。それぞれ `color` で色を指定できます。最大5,000件までで、表示範囲に入る最初の32件には名前を添え、残りはリングとして1回の描画で表示します。密集している場所は件数付きでまとめ、`goToPlace(id)` で1か所に向きを変えます。宇宙ビューの `flyTo(lat, lon, { height, phase })` は、カメラの現在の高度で移動してから、指定の場所の上空まで降ります。陸上で `tiles-finer` を使うと30 km、それ以外では400 km です。移動中に `flyTo` や `goToPlace` を呼ぶと止まらずに進路が変わり、見る人が操作するとその場で止まります。動きを減らす設定ではすぐに着きます。名前は重ならず、静止中は描画しません。場所ごとに `layer`（`place-layers` で切り替え）、`size`、`look`、`namePriority` を設定できます。たとえば港の目印を低くして、都市名を優先できます。場所を押すと `id` と `kind` を含む `chikyu-place-click` が送られます。`P` や `Shift`+`P` で場所を切り替えたあとに `Enter` を押しても同じです。選んだ場所はリングで示され、スクリーンリーダーが名前を読み上げます。`here-city`（既定では無効）は `here` の場所に100 km 以内で最も近い都市の名前をページの言語で表示します。そのときだけ kuni を読み込みます。パッケージは見る人の現在地を尋ねず、保存も送信もしません。位置が必要なときは、ページ側でボタンなどが押されたときに尋ね、まず `nearby` で位置を丸めます（[ガイド](docs/guides/places.md)）。
+
 A page's own list of marks (the site's fireballs, say) is the same property: `places = [{ id, lat, lon, size, label, color }]`, where `size` is a number, the ring's radius in CSS pixels (1.5 to 14), so the page sizes each mark by its own figure. Nothing is drawn until the page sets the list; every mark in sight beyond the first 32 (those with a `label` are among them first) is a ring in one draw call, a mark behind the Earth is neither drawn nor pressed, a press sends `chikyu-place-click` with its `id`, and the names keep clear of the cities' names and of `keepOut`: [guide](docs/guides/page-marks.md). `<chikyu-earth>` takes `attachMarkers` instead.
+
+ページ独自の目印一覧（たとえば、そのサイトに載せる火球の一覧）も、同じプロパティ `places = [{ id, lat, lon, size, label, color }]` で渡せます。`size` は CSS ピクセルで表したリングの半径（1.5〜14）で、ページ側の数値に合わせて目印の大きさを決められます。ページが一覧を設定するまでは描画しません。見えている目印は `label` 付きのものから順に最初の32件を選び、それ以降をリングとして1回で描きます。地球の裏側にある目印は描画されず、押すこともできません。押すと `id` を含む `chikyu-place-click` が送られます。名前は都市名や `keepOut` に重ならないようにします（[ガイド](docs/guides/page-marks.md)）。`<chikyu-earth>` では代わりに `attachMarkers` を使います。
 
 ```html
 <chikyu-space places='[{"id":"me","lon":-79.4,"lat":43.7,"label":"You are here","kind":"here"}]'></chikyu-space>
@@ -325,6 +353,8 @@ A page's own list of marks (the site's fireballs, say) is the same property: `pl
 ## Outside data: the data door / 外部データ：データの入口
 
 The package draws; you bring the data. `@johnmorrisdotca/chikyu-earth/door` takes a finer map of the Earth, or a list of satellites' orbit data, as a **source**: a small object that carries its own licence and credit, so the screen can always say whose data it shows. With no source nothing changes: the Earth is drawn from the package's own pictures and tiles (`OWN_SOURCES`, written from `NOTICE.md`, never non-commercial or share-alike). A source of yours may be either, and the credit line prints that beside the licence.
+
+描画はパッケージが行い、データはページ側で用意します。`@johnmorrisdotca/chikyu-earth/door` は、より細かい地球の地図や衛星の軌道データ一覧を**ソース**として受け取ります。ソースは、誰のデータを表示しているかを画面でいつでも示せるように、ライセンスと出典を持つ小さなオブジェクトです。ソースを渡さなければ、従来どおりパッケージの画像とタイルで地球を描きます（`OWN_SOURCES` は `NOTICE.md` から作られ、非営利限定や継承を条件とする素材は含みません）。自分で用意するソースにはどちらの条件も設定でき、出典表示にはその条件がライセンスと並んで表示されます。
 
 ```js
 import { createSourceBook, creditLine, mapKeys, mergeElementSets, ownCredit } from "@johnmorrisdotca/chikyu-earth/door";
@@ -373,9 +403,13 @@ console.log(`${book.mapSources("day").length} day maps with the source off`);
 
 `<chikyu-earth-realistic>` takes map sources and `<chikyu-passes>` takes orbit data: `sources`, `addSource(source)` (checked at once, returns the way to take it away), `removeSource(id)`, `enableSource(id, on)`, `data="own"` to ignore every outside source, and `credits()` with `chikyu-creditschange` to say whose data was in the last drawn frame. `earthTiles(base)` is the package's own folder of tiles as a source (what `tiles="..."` means), and `elementsFrom(url, info)` makes a source of an address you chose, read politely. The tiles of a view share one 72 MB budget, six loads at a time, and nothing is sent at rest. Every old attribute and function stays: [guide](docs/guides/data-door.md).
 
+`<chikyu-earth-realistic>` は地図のソースを、`<chikyu-passes>` は軌道データを受け取ります。`sources`、`addSource(source)`（その場で確認し、外すための関数を返します）、`removeSource(id)`、`enableSource(id, on)` を使えます。`data="own"` を指定すると外部のソースをすべて無視します。最後に描画したフレームに誰のデータが使われたかは、`credits()` と `chikyu-creditschange` で分かります。`earthTiles(base)` はパッケージのタイルフォルダーをソースにします（`tiles="..."` がこれにあたります）。`elementsFrom(url, info)` は指定したアドレスからソースを作り、接続先に負担をかけないように読み込みます。ビュー内のタイル全体の上限は72 MB で、同時に読み込むのは6つまでです。静止中はリクエストを送りません。従来の属性と関数はすべてそのまま使えます（[ガイド](docs/guides/data-door.md)）。
+
 ## Satellites / 人工衛星
 
 The ISS, a space station or thousands of Starlink satellites at the places SGP4 puts them for the date and time shown, on `<chikyu-space>`: a group is one draw call however many it holds, press one to get its name, height and speed, and its orbit is drawn. Chikyu fetches nothing: your page passes in orbital elements (CelesTrak's JSON, within its usage policy), and satellite.js (MIT, an optional peer) does the maths about once a second, with every frame between interpolated. `fetchElements(url)` reads OMM JSON, CSV or TLE from an address you choose, politely (https, not again within two hours, stop on any answer that is not 200). A satellite whose elements are more than 14 days from the time shown is drawn dimmer, and one more than 30 days away is left out. A group is hidden while the clock runs faster than 60 times real time. `nearest` and `within` say which satellites are closest to a place, a direction in the sky or another satellite, and `closeApproach` the next time two of them pass; each call places every satellite once and does not run again by itself. `ringSatellites` rings the ones you name. `createSatelliteHistory(sets, { launch, decay })` gives one satellite a history: it is placed at any moment from the element set nearest that moment, not before its launch or after it has come down (`describe(ms)` says when), and after the newest set as a shaded prediction with its uncertainty stated and growing (`uncertaintyKm`, checked against NASA/JPL Horizons); `altitudeSeries(sets)` is the mean height at each set's epoch for a chart; on `<chikyu-space>`, `setSatelliteHistory(id, history)` draws it and `observe(id, { orbits })` is the Observe view, outside the satellite with the Earth turning and its trail over its last orbits ([guide](docs/guides/satellite-history.md)). A small catalogue (`SATELLITE_GROUPS`, `CATALOGUE`, `findInCatalogue`) names fourteen groups (stations, weather, GPS, Galileo, OneWeb and more) and about forty satellites worth following, with no elements in it. The guide has the rules for getting elements and the budget, each line tested: [satellites guide](docs/guides/satellites.md), [docs/satellites.md](docs/satellites.md).
+
+`<chikyu-space>` は、ISS や宇宙ステーション、数千機の Starlink 衛星を、表示された日時について SGP4 で求めた位置に描きます。1グループに何機いても描画は1回で、衛星を押すと名前、高度、速さと軌道が表示されます。Chikyu 自体はデータを取得しません。ページ側が軌道要素（CelesTrak の利用規約に従った JSON など）を渡すと、satellite.js（MIT、オプションのピア依存関係）が約1秒ごとに計算し、その間のフレームを補間します。`fetchElements(url)` は、指定したアドレスから OMM JSON、CSV、TLE を読み込みます。HTTPS を使い、2時間以内は同じ取得を繰り返さず、応答が200以外なら取得を止めます。表示日時と要素の時刻が14日より離れた衛星は暗く描き、30日より離れた衛星は表示しません。時計が実時間の60倍を超えて進む間はグループを隠します。`nearest` と `within` では、場所、空の方角、またはほかの衛星に近い衛星を調べられ、`closeApproach` では2機が次に接近する時刻を調べられます。呼び出しごとに各衛星の位置を1回計算し、自動で再計算はしません。`ringSatellites` は指定した衛星をリングで囲みます。`createSatelliteHistory(sets, { launch, decay })` は1機の履歴を作ります。指定した時刻にいちばん近い軌道要素で衛星を配置しますが、打ち上げ前と落下後は配置しません（`describe(ms)` で時期が分かります）。最新の要素より先では、推定を淡く表示し、時間とともに大きくなる不確かさを示します（`uncertaintyKm`、NASA/JPL Horizons と照合済み）。`altitudeSeries(sets)` は、グラフ用に各要素の元期での平均高度を返します。`<chikyu-space>` では `setSatelliteHistory(id, history)` で履歴を描き、`observe(id, { orbits })` で衛星の外から回る地球と最近の軌道に沿う航跡を見る Observe ビューを開けます（[ガイド](docs/guides/satellite-history.md)）。小さなカタログ（`SATELLITE_GROUPS`、`CATALOGUE`、`findInCatalogue`）は、宇宙ステーション、気象衛星、GPS、Galileo、OneWeb など14グループと、観察したい約40機を紹介します。軌道要素は含みません。要素を取得する際の決まり、処理の上限、各コード例のテストについては[人工衛星のガイド](docs/guides/satellites.md)と [docs/satellites.md](docs/satellites.md) をご覧ください。
 
 <p align="center"><img alt="The ISS, ringed, over South Africa on 3 November 2026, with its orbit and the stations' orbits" src="docs/images/space-sat-iss.png" width="420"></p>
 
@@ -391,13 +425,19 @@ document.querySelector("chikyu-space")!.setSatellites("stations", createSatellit
 
 Try `findInCatalogue("low Earth orbit")`, `findInCatalogue("robotic space telescope")` or `findInCatalogue("静止軌道")` (geostationary orbit) from `.../satellites`. The named satellites, groups and `catalogueRows()` carry sorted tag IDs, including broader kinds. `TAGS` gives the English and Japanese labels, readings and search words. Use `findCatalogueTags` to look up a kind for your own list and `catalogueFacets` to count every matching named satellite. [Satellite guide](docs/guides/satellites.md)
 
+`.../satellites` の `findInCatalogue("low Earth orbit")`、`findInCatalogue("robotic space telescope")`、`findInCatalogue("静止軌道")` を試せます。名前付きの衛星、グループ、`catalogueRows()` には、より大きなくくりの種類も含めて、並べ替え済みのタグ ID が付きます。`TAGS` では英語と日本語の表示名、読み方、検索語が分かります。自分の一覧に使う種類を調べるには `findCatalogueTags` を、当てはまる名前付きの衛星を数えるには `catalogueFacets` を使います。[人工衛星のガイド](docs/guides/satellites.md)もご覧ください。
+
 `readCatalogueRecords` and the packed catalogue reader derive tags from each object's type and orbit class. `findCountries("South American countries")` searches the globe's outlines by Chizu's geographic groups as well as by name or code. [Catalogue guide](docs/guides/catalogue.md)
+
+`readCatalogueRecords` とパック形式のカタログを読む機能は、各物体の種類と軌道の区分からタグを付けます。`findCountries("South American countries")` は、地球儀の輪郭データを国名や国コードだけでなく、Chizu の地理区分でも探せます。[カタログのガイド](docs/guides/catalogue.md)もご覧ください。
 
 ## Passes: when can I see the ISS? / 通過予報：ISS はいつ見える？
 
 <p align="center"><img alt="The passes page on a desk: a place, the satellite, the days and the sky to choose; the list of passes; the sky dome with the pressed pass drawn across it; and the same path on a small globe" src="docs/images/passes-desk.webp" width="760"></p>
 
 `findPasses(elements, place, { from, to })` gives the next passes of a satellite over a place: when it comes up, is highest and goes down (UTC, with the compass word and degrees at each, and the height), how bright it looks, and whether it can be seen, which needs the satellite in sunlight while the watcher's sky is in civil twilight or darker (each pass says which). It is a pure function over the same SGP4 as the rest, with no DOM and no clock. `skySvg` draws a pass across the sky as an SVG string, `groundTrack` gives the path under the satellite for a globe, and `<chikyu-passes>` lists the passes and draws the dome, in English and Japanese. The ISS, Tianhe and Hubble have estimated standard magnitudes (from their size and an assumed albedo); give better ones with `magnitudes`.
+
+`findPasses(elements, place, { from, to })` は、指定した場所の上空を衛星が次に通過する時刻を調べます。現れる時刻、いちばん高くなる時刻、沈む時刻（UTC、それぞれの方角名と角度、高度）や、見かけの明るさ、見えるかどうかが分かります。衛星が太陽に照らされ、見る人の空が市民薄明かそれより暗ければ見えます。通過ごとに空の暗さも分かります。ほかと同じ SGP4 を使う純粋な関数で、DOM や時計に依存しません。`skySvg` は空を横切る通過を SVG 文字列で描き、`groundTrack` は地球儀に描くための衛星の地上軌跡を返します。`<chikyu-passes>` は、通過の一覧と空の図を英語と日本語で表示します。ISS、天和、ハッブル宇宙望遠鏡の標準等級には、大きさと仮定した反射率から見積もった値を使います。より正確な値があれば `magnitudes` で指定できます。
 
 ```ts
 import { findPasses } from "@johnmorrisdotca/chikyu-earth/passes";
@@ -424,6 +464,8 @@ console.log(next ? `${new Date(next.highest.ms).toISOString()}: ${next.highest.c
 
 Passes are only as good as the orbit data are new: each pass says how old its elements are, and the ISS's change with every reboost. Checked against Skyfield (249 passes: every time within a second, directions within 0.06 degree), and by hand against a sky-watching site's published predictions (all found, times within two seconds). Brightness is a model from the satellite's size, good to a magnitude or two. The guide has the numbers and the rules: [passes guide](docs/guides/passes.md). The demo's page [Passes over me](https://johnmorrisdotca.github.io/chikyu-earth/passes.html) has a map, a search, "My location" (asked for only when pressed) and the code for every way a page is made.
 
+通過予報の精度は、軌道データの新しさに左右されます。予報には各通過の軌道要素がどれだけ古いかが表示されます。ISS の軌道要素は軌道を上げるたびに変わります。Skyfield と照合した249回の通過では、すべての時刻が1秒以内、方角は0.06度以内で一致しました。観測情報サイトが公開した予報とも手作業で照合し、すべての通過が見つかり、時刻は2秒以内で一致しました。明るさは衛星の大きさからモデルで求めた値で、1〜2等級程度の精度です。数値と計算の決まりは[通過のガイド](docs/guides/passes.md)をご覧ください。デモの[わたしの空を通る衛星](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)には、地図、検索、押したときにだけ位置を尋ねる「現在地」ボタン、ページの作り方ごとのコードがあります。
+
 ## Riding along / 乗って見る
 
 <p align="center"><img alt="Riding along with the ISS, tipped towards the horizon: the Earth's curve and atmosphere, and the orbits of the other stations in the sky" src="docs/images/space-ride-horizon.png" width="420"></p>
@@ -432,9 +474,13 @@ Passes are only as good as the orbit data are new: each pass says how old its el
 as the body moves along its orbit; switch to another body and the camera glides there; from one satellite to another it glides round the Earth along the great circle, never through it and at least 100 km above the ground, with the facing kept level, so a satellite on the far side is reached in one smooth flight and Back is the same flight the other way. Straight down or toward the horizon, from the body or following it at a distance, time faster or slower. A ridden satellite is in the picture by default (the camera a little behind and above it, a small drawing of it where the page has no model, not to scale); `ride-viewpoint="inside"` (property `rideViewpoint`, option `viewpoint`) puts the camera at the satellite instead. A drag turns the view where the camera is, like turning your head (the satellite leaves the picture as you look away); `ride-drag="orbit"` (property `rideDrag`, option `drag`) takes the camera round the satellite as before. Seen from above, the model shrinks as the ride rises and hands over to the ordinary mark by 2,000 km; `ride-model-size="fixed"` (property `rideModelSize`, option `modelSize`) keeps one size at every height. `ride-up="north"` (property `rideUp`, option `up`) puts north at the top of the view above a satellite, so it is seen to go the way it really goes; a small compass on a ride shows north and the heading (`compass="off"` hides it; `compass-place` puts it in another corner, `top-left` by default, and `compass-offset="x,y"` sets the pixels in from that corner, 8,8 by default; properties `compassPlace` and `compassOffset`), `rideTrack` and `chikyu-ride-track` give the heading, ground point and whether the Sun lights it, and the chosen orbit is amber in sunlight and blue in the Earth's shadow (`path-light="off"` for one colour). `ride-model-share`, `ride-model-seat` and `ride-zoom` frame and zoom the ridden satellite (properties `rideModelShare`, `rideModelSeat`, `rideZoom`). `face("ahead")` (behind, left, right, down, up; the keys W, S, A, D, F, R) turns a ride from the satellite or following it that way; the view above a satellite looks down on it and has no facings, so there `face()` returns `false` and the camera stays as it was. In every view the camera is never under the ground: it is held at least 1 km above it. It animates continuously, so it keeps to the
 same budget: at most 30 frames a second (one a second for reduced motion), nothing drawn while paused, out of sight or hidden. [Ride along guide](docs/guides/ride-along.md), [docs/ride-along.md](docs/ride-along.md).
 
+`space.ride({ group: "stations", index: 0 }, { look: "horizon" })` は、表示時刻に ISS（または Starlink 衛星、月、惑星）が実際にいる位置にカメラを置き、地球を見ます。天体や衛星が軌道を進むと、下に地球が流れていきます。別の天体や衛星に切り替えると、カメラはなめらかに移動します。衛星から衛星へは、視点の向きを水平に保ち、地中を通らず地表から100 km 以上の高さで、地球を回り込む大圏の経路を進みます。裏側の衛星にもひと続きの飛行で着き、戻るときは同じ経路を逆に進みます。真下や地平線の方を向いたり、衛星から見たり離れて追ったり、時間を速めたり遅くしたりできます。既定では、乗っている衛星が画面に入ります。カメラは少し後ろの上方にあり、ページにモデルがなければ、縮尺に合わせない小さな絵を表示します。`ride-viewpoint="inside"`（プロパティは `rideViewpoint`、オプションは `viewpoint`）では衛星の位置にカメラを置きます。ドラッグすると、首を回すようにカメラの位置で向きが変わります。よそを向けば衛星は画面から外れます。`ride-drag="orbit"`（プロパティは `rideDrag`、オプションは `drag`）では従来どおりカメラが衛星のまわりを回ります。上から見下ろす場合は、高度が上がるにつれてモデルが小さくなり、2,000 km までには通常の印に切り替わります。`ride-model-size="fixed"`（プロパティは `rideModelSize`、オプションは `modelSize`）ならどの高度でも同じ大きさです。`ride-up="north"`（プロパティは `rideUp`、オプションは `up`）では、上から見るときに北を上にするので、衛星が実際に進む向きが分かります。小さな方位磁針が北と進行方向を示します。`compass="off"` で隠せ、`compass-place` で表示する隅を変更でき（既定は `top-left`）、`compass-offset="x,y"` で隅からの距離をピクセルで指定できます（既定は8,8。プロパティは `compassPlace` と `compassOffset`）。`rideTrack` と `chikyu-ride-track` は進行方向、地表の真下の地点、太陽光が当たっているかを返します。選んだ軌道は日なたで琥珀色、地球の影では青です（`path-light="off"` で1色）。`ride-model-share`、`ride-model-seat`、`ride-zoom` で乗っている衛星の画面での収まりとズームを調整します（プロパティは `rideModelShare`、`rideModelSeat`、`rideZoom`）。`face("ahead")` などで、衛星から見るときも後ろから追うときも、前、後ろ、左、右、下、上を向けます（キーは W、S、A、D、F、R）。上から見下ろす表示では向きを切り替えないため、`face()` は `false` を返し、カメラはそのままです。どのビューでもカメラを地中に入れず、地表から1 km 以上に保ちます。連続で動く表示でも、描画は同じ上限の毎秒30フレームまでです（動きを減らす設定では毎秒1フレームまで）。一時停止中、画面の外にあるとき、非表示のときは描画しません。[ライドのガイド](docs/guides/ride-along.md)と [docs/ride-along.md](docs/ride-along.md) もご覧ください。
+
 ## Printable sheets / 印刷用のシート
 
 `@johnmorrisdotca/chikyu-earth/sheets` draws five printable sheets for children and everyone as SVG strings measured in millimetres, with no browser and no dependency: the globe to colour (the continents in thick outlines, the continents and oceans named; three sides), a world map, a "my country" sheet (the outline, the capital as a star, a box to draw the flag), day and night for a date and time (the line between them from the package's own sun position, the night hatched so black and white prints well) and the seasons (the Earth at the March and September equinoxes and the June and December solstices, tilted 23.4 degrees, with the length of the day at 45 degrees north). A4, US Letter, A3 or Tabloid, English or Japanese, thick lines and big type (`kid`) or thin and small (`normal`). The demo's [sheets page](https://johnmorrisdotca.github.io/chikyu-earth/kids.html) puts kazoku-ui's header (the brand, the title, a Name box) and footer (credits, version, a QR code) round them and has Print / save PDF, and the Pages build makes [ready-made PDFs](https://johnmorrisdotca.github.io/chikyu-earth/pdf/). [Guide](docs/guides/printable-sheets.md).
+
+`@johnmorrisdotca/chikyu-earth/sheets` は、子どもから大人まで使える5種類の印刷用シートを、ミリメートル単位の SVG 文字列で描きます。ブラウザーも依存パッケージも不要です。ぬり絵の地球儀（大陸は太い輪郭で、大陸名と海洋名付き、3方向から表示）、世界地図、「わたしの国」（国の輪郭、首都の星印、国旗を描く枠）、指定した日時の昼と夜（パッケージ内で求めた太陽の位置から境目の線を引き、白黒印刷で見やすいように夜側に斜線を入れます）、季節（3月と9月の春分と秋分、6月と12月の夏至と冬至の地球を23.4度傾け、北緯45度での昼の長さを表示します）があります。用紙は A4、US Letter、A3、Tabloid、言語は英語または日本語を選べます。太い線と大きい文字（`kid`）、または細い線と小さい文字（`normal`）を選べます。デモの[シートのページ](https://johnmorrisdotca.github.io/chikyu-earth/kids.html)には kazoku-ui のヘッダー（ブランド、題名、名前欄）とフッター（出典、バージョン、QR コード）、印刷・PDF 保存の機能があります。Pages のビルド済みの [PDF](https://johnmorrisdotca.github.io/chikyu-earth/pdf/) もあります。[ガイド](docs/guides/printable-sheets.md)もご覧ください。
 
 ```ts
 import { dayNightSvg, globeSheetSvg, terminator } from "@johnmorrisdotca/chikyu-earth/sheets";
@@ -448,6 +494,8 @@ console.log(dayNightSvg(Date.UTC(2026, 5, 21, 12), room).includes('data-sun="0.'
 
 Mark any place at `[lon, lat]` with a label, colour or icon, in groups you can show or hide, on either look. Chikyu ships no places; yours move with the globe, fade on the far side, make room
 for their labels, gather into clusters when crowded, and fire hover, click and keyboard events with your own data. One canvas pass for thousands, a pool of 24 buttons for the labels. [docs/markers.md](docs/markers.md).
+
+どちらの見た目でも、`[lon, lat]` で指定した場所にラベル、色、アイコンを付けて目印を置けます。グループごとに表示・非表示を切り替えられます。Chikyu に場所のデータは同梱されていません。自分で置いた目印は地球儀と一緒に動き、裏側では薄くなります。ラベルを置く場所を調整し、目印が密集したらクラスタにまとめます。ホバー、クリック、キー操作では、渡したデータを含むイベントが発生します。何千件でも canvas での描画は1回で、ラベルには24個のボタンを使い回します。[docs/markers.md](docs/markers.md) もご覧ください。
 
 ```ts no-run
 import "@johnmorrisdotca/chikyu-earth/element";
@@ -465,14 +513,18 @@ wheel to zoom (a plain wheel at Fit scrolls the page), the arrow keys, `+`, `-` 
 `controls="none"` takes the hands off; `zoom-min` and `zoom-max` change the range. Chikyu does not draw its own zoom,
 rotate or drag controls.
 
-| Element | Zoom range | Why it stops there |
+各要素には共通の [kazoku-ui の操作機能](https://github.com/johnmorrisdotca/kazoku-ui)が組み込まれているので、操作バーがなくても、どのビューでもズーム、移動、回転ができます。ドラッグで回し、ズーム後は移動できます。タッチでのピンチ、Ctrl を押しながらのホイール操作でズームできます。全体表示でホイールだけを回すとページがスクロールします。要素にフォーカスがあるときは、矢印キーと `+`、`-`、`0` が使えます。`controls="none"` で操作を無効にし、`zoom-min` と `zoom-max` でズームの範囲を変えられます。Chikyu はズームや回転、ドラッグのための独自の操作部品を描きません。
+
+| Element / 要素 | Zoom range / ズームの範囲 | Why it stops there / 上限・下限の理由 |
 | --- | --- | --- |
-| `<chikyu-earth>` | 0.1 to 20 times | Natural Earth 1:110m outlines, redrawn at each zoom; at 20 times the view is about 640 km across and a coast is a few straight segments |
-| `<chikyu-earth-realistic>` | 0.1 to 5 times; 40 with `tiles` found (20 for a set that stops at level 4) | the package's pictures are 4096 pixels across at most; the finest tile level is up to 8 times that |
-| `<chikyu-space>` | a millionth to 2.5 times; 0.5 to 40 riding from a body | the zoom is the camera's distance (the whole solar system needs a millionth); close in, the Earth's picture and the textures stay sharp to 2.5 |
+| `<chikyu-earth>` | 0.1 to 20 times<br>0.1〜20倍 | Natural Earth 1:110m outlines, redrawn at each zoom; at 20 times the view is about 640 km across and a coast is a few straight segments<br>Natural Earth 1:110m の輪郭をズームするたびに描き直します。20倍では画面の横幅が約640 km に相当し、海岸線は数本の直線になります。 |
+| `<chikyu-earth-realistic>` | 0.1 to 5 times; 40 with `tiles` found (20 for a set that stops at level 4)<br>0.1〜5倍、`tiles` が見つかれば40倍（レベル4までのタイルなら20倍） | the package's pictures are 4096 pixels across at most; the finest tile level is up to 8 times that<br>パッケージの画像は幅4096ピクセルまでで、いちばん細かいタイルはその最大8倍です。 |
+| `<chikyu-space>` | a millionth to 2.5 times; 0.5 to 40 riding from a body<br>100万分の1〜2.5倍、天体に乗ると0.5〜40倍 | the zoom is the camera's distance (the whole solar system needs a millionth); close in, the Earth's picture and the textures stay sharp to 2.5<br>ズームはカメラの距離で決まります。太陽系全体には100万分の1が必要です。近づいたとき、地球の画像とテクスチャがくっきり見えるのは2.5倍までです。 |
 
 [Zoom, pan and turn](docs/guides/zoom-and-pan.md) says more. For buttons, a slider, Auto-turn and the address, add the
 bar for the element (give it an `id` and a `tabindex`); it takes the hands over and the page applies its events:
+
+詳しくは[ズーム、移動、回転](docs/guides/zoom-and-pan.md)をご覧ください。ボタン、スライダー、自動回転、アドレスへの反映を使うには、要素に `id` と `tabindex` を付け、操作バーを追加します。操作はバーが引き受け、ページがバーのイベントを反映します。
 
 ```html
 <chikyu-earth id="earth" size="420" tabindex="0"></chikyu-earth>
@@ -495,6 +547,8 @@ The mapping is `rotate([lambda0 + yaw, phi0 + tilt])`, `scale(baseScale * zoom)`
 `translate([cx + panX, cy + panY])`, where `lambda0` and `phi0` are the home centre. Front returns to that home
 view. Auto-turn's `0.004178` degrees a second is 360° per sidereal day; kazoku-ui leaves it still for a reader who
 prefers reduced motion, and a drag or zoom never stops or resets it.
+
+対応する計算は `rotate([lambda0 + yaw, phi0 + tilt])`、`scale(baseScale * zoom)`、`translate([cx + panX, cy + panY])` です。`lambda0` と `phi0` は最初の中心点です。正面表示にすると最初の向きに戻ります。自動回転は毎秒 `0.004178` 度で、1恒星日で360°回ります。動きを減らす設定をしている人には kazoku-ui が自動回転を止め、ドラッグやズームで自動回転が止まったり初期化されたりすることはありません。
 
 ## Draw one as a string / 文字列として描く
 
