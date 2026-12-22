@@ -61,8 +61,6 @@ export const TILE_AHEAD_MS = 600;
 export const TILE_BUDGET = 72 * 1024 * 1024;
 
 const IN_FLIGHT = 6;
-/** How much wider the camera ahead looks, as a share of the view: it is worked out once a draw, so it first needs a level up to a draw's descent below the height where the view will, and sees a little less ground there. */
-const AHEAD_WIDER = 0.03;
 const NEW_PER_DRAW = 8;
 /** A finer tile fades in over this many milliseconds, then the loop stops. A reader who asked for less motion skips it. */
 const FADE_MS = 300;
@@ -180,8 +178,8 @@ export interface TileStats {
 }
 
 export interface TileSet {
-  /** Put the tiles right for a draw. `ahead`, while a move runs, is where it has the camera `TILE_AHEAD_MS` from now: its tiles, at most one level finer than the view's, are fetched after those in view. */
-  sync(camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, ahead?: TileCamera): void;
+  /** Put the tiles right for a draw. `ahead`, while a move runs, gives the camera where the move has it `TILE_AHEAD_MS` from now, no closer than a `radius` of `most`: its tiles, at most one level finer than the view's, are fetched after those in view. */
+  sync(camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, ahead?: (most: number) => TileCamera): void;
   readonly stats: TileStats;
   dispose(): void;
 }
@@ -456,15 +454,20 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     return coveringTile(tile, level);
   };
 
-  /** The level and the tiles a camera needs; `now`, for a camera ahead, is the view's level, which it goes no more than one level finer than. */
-  const choose = (camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, now?: number | null): { level: number | null; day: VisibleTile[]; night: TileId[] } => {
+  /** The level and the tiles a camera needs; for a camera ahead, `now` is the view's level, which it goes no more than one level finer than, and `ahead` gives it from further off. */
+  const choose = (camera: TileCamera, sun: readonly [number, number, number], night: boolean, ratio: number, now?: number | null, ahead?: (most: number) => TileCamera): { level: number | null; day: VisibleTile[]; night: TileId[] } => {
     const day = manifest?.layers["day"];
     if (!day || deps.cap() < MAX_TEXTURE) return { level: null, day: [], night: [] };
     const nightLayer = night ? nightLevels() : undefined;
     let level = tileLevel(camera.radius * ratio, day, baseDay);
     if (now !== undefined) level = aheadLevel(now, level, day, baseDay);
+    // a camera ahead is worked out once a draw, so it is already past the height where a finer level begins when it first needs it, and sees less ground than the view will there: it looks from that height
+    if (ahead && level !== undefined && level > (now ?? -1)) {
+      const coarser = Math.max(baseDay, ...day.levels.filter((entry) => entry.level < level!).map((entry) => entry.width));
+      camera = ahead((coarser * TEXEL_SLACK) / (2 * Math.PI * ratio));
+    }
     while (level !== undefined) {
-      const tiles = tilesInView(level, camera, sun, now === undefined ? 0 : AHEAD_WIDER);
+      const tiles = tilesInView(level, camera, sun);
       const seen = new Set<string>();
       const dark: TileId[] = [];
       if (nightLayer) {
@@ -712,7 +715,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
       gridSeen = new Set(jobs.map((job) => job.key));
       wantedKeys = new Set([...wanted.day.map((tile) => keyOf("day", tile)), ...wanted.night.map((id) => keyOf("night", id)), ...jobs.map((job) => job.key)]);
       // where a move takes the camera next: the tiles it needs and the view does not, after those in view and no more than the limit leaves room for
-      const next = ahead && pyramidReady ? choose(ahead, sun, night, ratio, wanted.level) : { level: null, day: [] as VisibleTile[], night: [] as TileId[] };
+      const next = ahead && pyramidReady ? choose(ahead(Number.POSITIVE_INFINITY), sun, night, ratio, wanted.level, ahead) : { level: null, day: [] as VisibleTile[], night: [] as TileId[] };
       if (!ahead) aheadAsked.clear();
       for (const item of [
         ...next.day.map((tile) => ({ layer: "day" as const, id: { level: tile.level, col: tile.col, row: tile.row }, key: keyOf("day", tile) })),

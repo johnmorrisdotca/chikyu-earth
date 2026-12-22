@@ -435,7 +435,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
           textures.sync(radius * model.ratio());
           const next = deps.ahead?.();
           const nextLook = next ? lookAt(centre, next) : null;
-          const ahead = next && nextLook ? { lon: nextLook.lon, lat: nextLook.lat, width: size.width, height: size.height, panX: next.panX, panY: next.panY, radius: discRadius(size.width, size.height, next.zoom) } : undefined;
+          const ahead = next && nextLook ? (most: number) => ({ lon: nextLook.lon, lat: nextLook.lat, width: size.width, height: size.height, panX: next.panX, panY: next.panY, radius: Math.min(most, discRadius(size.width, size.height, next.zoom)) }) : undefined;
           tiles.sync({ lon: look.lon, lat: look.lat, width: size.width, height: size.height, panX: view.panX, panY: view.panY, radius }, [sunDir.value.x, sunDir.value.y, sunDir.value.z], true, model.ratio(), ahead);
           deps.onTiled?.();
           // the name written on the Earth: the layer is made the first time the settings ask for it, and keeps itself right

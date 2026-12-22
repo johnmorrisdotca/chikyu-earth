@@ -9,7 +9,7 @@ import { OWN_SOURCES, createSourceBook, creditLine, creditsOf, earthTiles, eleme
 import type { EarthMapSource, ElementRecordSource, ImageTile, SourceInfo } from "../src/door/index.ts";
 import { createTileSet, type TileSources } from "../src/realistic/tile-set.ts";
 import type { ThreeParts } from "../src/realistic/textures.ts";
-import type { TileCamera } from "../src/realistic/tiles.ts";
+import { tilesInView, type TileCamera } from "../src/realistic/tiles.ts";
 import type { ElementSet } from "../src/satellites/types.ts";
 
 const info = (id: string, more: Partial<SourceInfo> = {}): SourceInfo => ({
@@ -89,7 +89,7 @@ function rig(sources: TileSources, options: { budgetBytes?: number; limit?: numb
     assets,
     set: undefined as never,
     sync(camera = CAMERA, ahead) {
-      state.set.sync(camera, SUN, true, 1, ahead);
+      state.set.sync(camera, SUN, true, 1, ahead && ((most) => ({ ...ahead, radius: Math.min(most, ahead.radius) })));
     },
     dispose() {
       state.set.dispose();
@@ -512,8 +512,25 @@ test("6b. while a move runs, the tiles of the camera ahead are fetched after tho
   assert.equal(earth.set.stats.level, 4);
   assert.equal(day.calls.length, calls, "no tile is fetched when the camera gets there");
   assert.equal(earth.set.stats.loading, 0);
-  assert.ok(earth.set.stats.shown >= ahead.requested, "the tiles fetched ahead are on the sphere");
+  assert.ok(earth.set.stats.shown >= tilesInView(4, NEARER).length, "the tiles fetched ahead that are in view are on the sphere");
   assert.deepEqual(earth.set.stats.ahead, { requested: 0, ready: 0 }, "at rest nothing is held ahead");
+  earth.dispose();
+});
+
+test("6b2. a camera ahead already past the height where the finer level begins still fetches every tile the view needs at that height", async () => {
+  const day = mine();
+  const earth = rig({ day: day.source });
+  await until(() => {
+    earth.sync();
+    return earth.set.stats.ready;
+  }, "the manifest");
+  // level 3 is enough up to a disc of 1629.7 pixels: 8192 texels round, each up to a quarter wider than a pixel
+  earth.sync(CAMERA, { ...CAMERA, radius: 3000 });
+  await until(() => earth.set.stats.loading === 0, "the loads");
+  assert.ok(day.calls.some(isLevel(4)), "level 4 is fetched ahead");
+  earth.sync({ ...CAMERA, radius: 1630 });
+  assert.equal(earth.set.stats.level, 4);
+  assert.equal(earth.set.stats.loading, 0, "nothing is left to ask for at the crossing");
   earth.dispose();
 });
 

@@ -1327,19 +1327,20 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             const look = perspective(camera, eye);
             // a fly-to's camera a moment from now, looking at the Earth's centre as the view's own does, for the tiles it will need
             const next = focus === "Earth" && !ride ? deps.ahead?.() : null;
-            let ahead: TileCamera | undefined;
-            if (next) {
-              const distance = 1 + next.heightKm / 6371;
-              aheadEye.set(next.aim[0] * distance, next.aim[1] * distance, next.aim[2] * distance);
-              aheadCamera.copy(camera);
-              aheadCamera.position.copy(aheadEye).applyAxisAngle(upAxis, turn);
-              aheadCamera.up.set(0, 1, 0);
-              aheadCamera.lookAt(0, 0, 0);
-              aheadCamera.near = Math.max(1e-6, (distance - 1) * 0.5);
-              aheadCamera.updateProjectionMatrix();
-              aheadCamera.updateMatrixWorld();
-              ahead = { lon: 0, lat: 0, width: size.width, height: size.height, panX: 0, panY: 0, radius: focal / Math.max(1e-4, distance - 1), perspective: perspective(aheadCamera, aheadEye) };
-            }
+            const ahead = next
+              ? (most: number): TileCamera => {
+                  const distance = 1 + Math.max(next.heightKm / 6371, focal / most);
+                  aheadEye.set(next.aim[0] * distance, next.aim[1] * distance, next.aim[2] * distance);
+                  aheadCamera.copy(camera);
+                  aheadCamera.position.copy(aheadEye).applyAxisAngle(upAxis, turn);
+                  aheadCamera.up.set(0, 1, 0);
+                  aheadCamera.lookAt(0, 0, 0);
+                  aheadCamera.near = Math.max(1e-6, (distance - 1) * 0.5);
+                  aheadCamera.updateProjectionMatrix();
+                  aheadCamera.updateMatrixWorld();
+                  return { lon: 0, lat: 0, width: size.width, height: size.height, panX: 0, panY: 0, radius: focal / Math.max(1e-4, distance - 1), perspective: perspective(aheadCamera, aheadEye) };
+                }
+              : undefined;
             // the clouds give way as their texels grow past the map tiles' pixels, fragment by fragment: the tiles' radius is `focal / distance`, so a texel is `texelK / distance` pixels wide; `cloudShown` is the nearest ground's
             model.cloudShown = cloudFade((focal / away) * model.ratio(), model.cloudFade);
             cloudMaterial.uniforms["fadeGone"]!.value = model.cloudFade;

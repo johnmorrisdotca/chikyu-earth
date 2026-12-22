@@ -292,7 +292,6 @@ const tileAt = (level: number, lon: number, lat: number): TileId => {
  * @param level - A pyramid level.
  * @param camera - The camera.
  * @param sun - The Sun's direction as the camera sees it (+x right, +y up, +z toward the viewer), to read each tile's `ndl`; left out, `ndl` is 1.
- * @param wider - How much wider than usual to look, on every side, as a share of the longer side of the box: for a camera a move has not reached yet.
  * @returns The tiles in view, the nearest to the middle of the box first.
  *
  * @example
@@ -303,13 +302,13 @@ const tileAt = (level: number, lon: number, lat: number): TileId => {
  * console.log(tiles.length, tiles[0]);
  * ```
  */
-export function tilesInView(level: number, camera: TileCamera, sun?: readonly [number, number, number], wider = 0): VisibleTile[] {
+export function tilesInView(level: number, camera: TileCamera, sun?: readonly [number, number, number]): VisibleTile[] {
   const columns = tileColumns(level);
   const rows = tileRows(level);
   const lonRad = camera.lon * RAD;
   const latRad = camera.lat * RAD;
   const look = camera.perspective;
-  const margin = Math.min(160, Math.min(camera.width, camera.height) / 4) + wider * Math.max(camera.width, camera.height);
+  const margin = Math.min(160, Math.min(camera.width, camera.height) / 4);
   const cx = camera.width / 2 + camera.panX;
   const cy = camera.height / 2 + camera.panY;
   const found = new Map<number, { d: number; ndl: number }>();

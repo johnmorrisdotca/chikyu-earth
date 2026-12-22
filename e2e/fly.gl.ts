@@ -380,7 +380,8 @@ test.describe("the tiles of a descent", () => {
     // each tile comes 100 ms after it is asked for, as over a network: a level fetched only when the camera needs it is still on its way then. The move and the network are both timed by the page's
     // own clock, moved by the test one frame at a time, so a machine that draws slowly does not bring the camera down before its tiles
     const TILE_MS = 100;
-    const TILE_FRAME_MS = 16;
+    // five frames to a tile's time, so a tile takes just that and not the rest of a frame more
+    const TILE_FRAME_MS = 20;
     let now = 0;
     let stepped = false;
     let waiting: { due: number; release: () => void }[] = [];
