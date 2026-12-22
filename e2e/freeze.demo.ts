@@ -133,6 +133,8 @@ for (const look of LOOKS) {
   test.describe(`the ${look} look`, () => {
     test("at rest nothing is drawn and no frame is asked for", async ({ page }) => {
       await open(page, look);
+      // pictures that arrive late are gathered for a second and drawn in one frame: that frame is of the opening, not of the rest
+      await untilStill(page);
       const rest = await bounded(page, 3000, look);
       expect(rest.draws).toBe(0);
       expect(rest.frames).toBe(0);
