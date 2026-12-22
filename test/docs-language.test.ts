@@ -21,6 +21,11 @@ const ALLOWED: Allowed[] = [
     reason: "The licence's own name, as its notices write it.",
   },
   {
+    file: "docs/guides/ja/layers.md",
+    quoted: ["SIL Open Font License"],
+    reason: "The licence's own name, as its notices write it.",
+  },
+  {
     file: "docs/guides/ja/troubleshooting.md",
     quoted: ["HTMLElement is not defined", "The `style` prop expects a mapping", "Maximum call stack size exceeded", "Failed to resolve component: chikyu-earth"],
     reason: "The error messages as the browser, React and Vue print them in English: a reader searches for them as written.",
@@ -83,7 +88,7 @@ function proseOf(text: string, allowed: Allowed[]): string[] {
       .replace(/(``+).*?\1/g, "")
       .replace(/`[^`]*`/g, "")
       .replace(/\]\([^)]*\)/g, "]")
-      .replace(/\b(?:href|src|srcset|id|class|style)="[^"]*"/g, "")
+      .replace(/\b(?:href|src|srcset|id|class|style|alt)="[^"]*"/g, "")
       .replace(/https?:\/\/[^\s)>\]"]+/g, "")
       .replace(/<\/?[a-z][a-z0-9-]*/gi, "");
     lines.push(line);
