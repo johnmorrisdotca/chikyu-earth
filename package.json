@@ -57,7 +57,12 @@
     "geojson",
     "topojson",
     "visualization",
-    "3d"
+    "3d",
+    "satellite-passes",
+    "地球",
+    "地球儀",
+    "人工衛星",
+    "昼と夜"
   ],
   "homepage": "https://johnmorrisdotca.github.io/chikyu-earth/",
   "repository": {
