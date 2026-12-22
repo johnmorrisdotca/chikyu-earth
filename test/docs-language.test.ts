@@ -6,19 +6,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "vitest";
 
-/** An exception to the rule. `both`: the page is about the translations themselves and may show both languages side by side. `quoted`: Japanese (or English, on a Japanese page) strings that are proper names or titles and stay as they are. `between`: a generated block, from one marker to the other, that is the family's own text. */
-type Allowed = { file: string; reason: string; both?: boolean; quoted?: string[]; between?: [string, string] };
+/** An exception to the rule. `both`: the page intentionally uses both languages. `quoted`: Japanese (or English, on a Japanese page) strings that are proper names or titles and stay as they are. */
+type Allowed = { file: string; reason: string; both?: boolean; quoted?: string[] };
 
 const ALLOWED: Allowed[] = [
   {
     file: "README.md",
-    between: ["<!-- family:start", "<!-- family:end -->"],
-    reason: "The list of the family is made by scripts/family-readme.mjs from the family's own template, the same in every package; each sibling is listed with its own Japanese name, a proper noun.",
-  },
-  {
-    file: "README.md",
-    quoted: ["<sub>地球</sub>", "(地球, ちきゅう)", "(日本語)"],
-    reason: "The package's own name in Japanese, in the title and once in the section that says what the name means, and the name of the Japanese guides.",
+    both: true,
+    reason: "The package README has English and Japanese together. The guides have a separate page for each language.",
   },
   {
     file: "docs/guides/ja/body-label.md",
@@ -52,12 +47,6 @@ function pages(directory = ".", out: string[] = []): string[] {
 /** The text a reader reads: without fenced code, code spans, comments, link addresses, bare addresses and tag attributes that are addresses. */
 function proseOf(text: string, allowed: Allowed[]): string[] {
   let source = text.replace(/\r\n/g, "\n");
-  for (const { between } of allowed) {
-    if (!between) continue;
-    const start = source.indexOf(between[0]);
-    const end = source.indexOf(between[1], start);
-    if (start >= 0 && end > start) source = source.slice(0, start) + source.slice(end + between[1].length);
-  }
   for (const name of allowed.flatMap((entry) => entry.quoted ?? []).sort((x, y) => y.length - x.length)) source = source.split(name).join(" ");
   const lines: string[] = [];
   let fence = "";
@@ -115,8 +104,8 @@ describe("the docs are single-language", () => {
   it("have an English page with no Japanese outside code, except what ALLOWED names", () => {
     const found: string[] = [];
     for (const file of all) {
-      if (isJapanese(file)) continue;
       const allowed = allowedOf(file);
+      if (isJapanese(file) || allowed.some((entry) => entry.both)) continue;
       proseOf(readFileSync(file, "utf8"), allowed).forEach((line, index) => {
         if (JAPANESE.test(line)) found.push(`${file}:${index + 1}: ${line.trim().slice(0, 100)}`);
       });
@@ -140,7 +129,10 @@ describe("the docs are single-language", () => {
     for (const entry of ALLOWED) {
       const text = readFileSync(entry.file, "utf8");
       for (const name of entry.quoted ?? []) assert.ok(text.includes(name), `${entry.file} no longer holds ${name}`);
-      if (entry.between) assert.ok(text.includes(entry.between[0]), `${entry.file} no longer holds ${entry.between[0]}`);
+      if (entry.both) {
+        const headings = proseOf(text, [entry]).flatMap((line) => /^#{2,3} [A-Za-z].* \/ (.+)$/.exec(line)?.[1] ?? []);
+        assert.ok(headings.some((title) => JAPANESE.test(title)), `${entry.file} needs a bilingual heading`);
+      }
     }
   });
 });

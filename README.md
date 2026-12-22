@@ -33,8 +33,8 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
   <br>**先生と生徒の方へ**。実際の太陽の光が当たる地球で、好きな日時の[昼と夜](https://johnmorrisdotca.github.io/chikyu-earth/?look=realistic)を見られます。英語と日本語の[印刷用シート](https://johnmorrisdotca.github.io/chikyu-earth/kids.html)には、ぬり絵の地球儀、世界地図、自分の国、[昼と夜](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=daynight)、季節があります。
 - **Satellite spotters and space enthusiasts:** [when the ISS passes over your place](https://johnmorrisdotca.github.io/chikyu-earth/passes.html), with the direction, the height and how bright, and facts for [all 135 Space Shuttle flights](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z) with orbital replays where element sets are available.
   <br>**人工衛星を観察する方、宇宙が好きな方へ**。[自分のいる場所の上空を ISS が通る時刻](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)と、その方角、高度、明るさが分かります。[スペースシャトルの全135回の飛行](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)についても調べられます。軌道要素がある飛行は、軌道を再現できます。
-- **Researchers and outreach staff:** the [accuracy guide](docs/guides/accuracy.md) gives the measured errors in the Sun position and the SGP4 orbit model. See [NOTICE.md](NOTICE.md) for data terms, [Limits](#limits) for scope, and [How to cite](#how-to-cite) for the citation.
-  <br>**研究や普及活動に関わる方へ**。[精度のガイド](docs/guides/accuracy.md)には、太陽の位置と SGP4 軌道モデルの誤差を測った結果があります。データの利用条件は [NOTICE.md](NOTICE.md)、適用範囲は[制限](#limits)、引用は[引用方法](#how-to-cite)をご覧ください。
+- **Researchers and outreach staff:** the [accuracy guide](docs/guides/accuracy.md) gives the measured errors in the Sun position and the SGP4 orbit model. See [NOTICE.md](NOTICE.md) for data terms, [Limits](#limits--制限) for scope, and [How to cite](#how-to-cite--引用方法) for the citation.
+  <br>**研究や普及活動に関わる方へ**。[精度のガイド](docs/guides/accuracy.md)には、太陽の位置と SGP4 軌道モデルの誤差を測った結果があります。データの利用条件は [NOTICE.md](NOTICE.md)、適用範囲は[制限](#limits--制限)、引用は[引用方法](#how-to-cite--引用方法)をご覧ください。
 - **Developers and sites with a place on them:** one tag, no build step, no canvas, an SVG that prints sharply, markers that move with the globe, and countries as data (outlines, English and Japanese names and two-letter codes, no network). The install and the API are below.
   <br>**開発者や、場所を紹介するサイトの運営者へ**。タグ1つで使え、ビルドも canvas も不要です。SVG は印刷してもくっきりし、目印は地球儀と一緒に動きます。国の輪郭、英語と日本語の国名、2文字コードをネット接続なしでデータとして使えます。インストール方法と API は下にあります。
 
@@ -46,7 +46,7 @@ It runs in the browser of a phone, a tablet or a computer: nothing to install, n
 
 **Look up:** **[When can I see the ISS?](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)** (pick a place, search, or press My location) · **[The Earth, the Moon and the planets](https://johnmorrisdotca.github.io/chikyu-earth/?look=space)** · **[Space Shuttle STS-31, which put the Hubble telescope up](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)**
 
-**調べる**　**[ISS はいつ見える？](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)**（場所を選ぶか、検索するか、「現在地」を押します） · **[地球、月、惑星](https://johnmorrisdotca.github.io/chikyu-earth/?look=space)** · **[Hubble 宇宙望遠鏡を打ち上げたスペースシャトル STS-31](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)**
+**調べる**　**[ISS はいつ見える？](https://johnmorrisdotca.github.io/chikyu-earth/passes.html)**（場所を選ぶか、検索するか、「現在地」を押します） · **[地球、月、惑星](https://johnmorrisdotca.github.io/chikyu-earth/?look=space)** · **[ハッブル宇宙望遠鏡を軌道に乗せたスペースシャトル STS-31](https://johnmorrisdotca.github.io/chikyu-earth/?look=space&mission=sts-31&time=1990-04-25T00:00Z)**
 
 **Check:** **[Accuracy and limits of the Sun and orbit models](https://johnmorrisdotca.github.io/chikyu-earth/docs/guides/accuracy.html)**
 
@@ -73,7 +73,7 @@ Chikyu Earth はパソコンだけでなく、スマートフォンやタブレ�
 - The Sun, the Moon and the planets where they are on a date and time (`/space`), and satellites at the places SGP4 puts them (`/satellites`), with a camera that rides along.
   <br>指定した日時の太陽、月、惑星（`/space`）と、SGP4 で位置を求めた人工衛星（`/satellites`）です。天体や衛星に乗って見るカメラもあります。
 - When you can see the ISS (`/passes`): the next passes of the ISS, Tiangong and Hubble over any place, with direction, height, brightness and whether the satellite is lit while the sky is dark, a sky dome that draws each, and `<chikyu-passes>`.
-  <br>ISS をいつ見られるか（`/passes`）を調べられます。ISS、Tiangong、Hubble が指定した場所の上空を次に通る時刻、方角、高度、明るさ、空が暗いときに衛星に光が当たっているかが分かります。各通過を天球図に描く `<chikyu-passes>` もあります。
+  <br>ISS をいつ見られるか（`/passes`）を調べられます。ISS、天宮、ハッブル宇宙望遠鏡が指定した場所の上空を次に通る時刻、方角、高度、明るさ、空が暗いときに衛星に光が当たっているかが分かります。各通過を空の図に描く `<chikyu-passes>` もあります。
 - Markers with labels, groups, clusters and events (`/markers`), on either globe.
   <br>どちらの地球儀でも、ラベルやグループ、クラスタ、イベントに対応した目印（`/markers`）を使えます。
 - Pure parts that run on a server: `globe()`, the rotation and view maths, `COUNTRIES` and `countryList()`.
@@ -184,7 +184,7 @@ export function ChikyuEarth({ center = "139.7,35.7", look = "thick" }: { center?
 | React, Vue, Svelte, Angular; Next.js, Nuxt, SvelteKit | [frameworks guide](docs/guides/frameworks.md) |
 | An `<iframe>` of the embed page, no script of your own<br>埋め込みページを `<iframe>` で表示し、スクリプトは自分で書かずに使えます | [iframe guide](docs/guides/embed-in-an-iframe.md) |
 | TypeScript types, an SVG string on a server, Node<br>TypeScript の型、サーバー上の SVG 文字列、Node | [TypeScript and Node guide](docs/guides/typescript-and-node.md) |
-| The web component (`<chikyu-earth>`, `<chikyu-earth-realistic>`)<br>Web コンポーネント（`<chikyu-earth>`、`<chikyu-earth-realistic>`） | every one of the above; its attributes are in [The element](#the-element)<br>上記のどの方法でも使えます。属性は[要素](#the-element)をご覧ください。 |
+| The web component (`<chikyu-earth>`, `<chikyu-earth-realistic>`)<br>Web コンポーネント（`<chikyu-earth>`、`<chikyu-earth-realistic>`） | every one of the above; its attributes are in [The element](#the-element--要素)<br>上記のどの方法でも使えます。属性は[要素](#the-element--要素)をご覧ください。 |
 | Something does not appear<br>何も表示されないとき | [troubleshooting](docs/guides/troubleshooting.md) |
 
 The guides are also in Japanese (日本語), one language to a page: [docs/guides/ja/](docs/guides/ja/getting-started.md).
@@ -295,7 +295,7 @@ The body and sky labels use `MicromaJP-Regular.woff2`. It includes hiragana and 
 
 `city-names` on `<chikyu-earth-realistic>` and `<chikyu-space>` names cities on the Earth from kuni's list: the capitals first, then the cities of a million and the large ones as the Earth grows on the screen, the most populous first, in the page's language (Japanese where kuni has the name), never overlapping and none on the far side. kuni is an optional peer loaded only when it is set, a tier at a time; the look is the property `cityNamesStyle`; nothing is drawn at rest: [guide](docs/guides/city-names.md).
 
-`<chikyu-earth-realistic>` と `<chikyu-space>` の `city-names` は、kuni の一覧から地球上の都市名を表示します。最初は首都を、画面で地球が大きくなると人口100万人の都市や大都市を、人口の多い順に表示します。名前はページの言語で表示し、日本語名が kuni にあれば日本語を使います。名前は重ならず、地球の裏側には表示しません。kuni はオプションのピア依存関係で、属性を設定したときだけ段階ごとに読み込みます。見た目は `cityNamesStyle` プロパティで設定できます。静止中は描画しません（[ガイド](docs/guides/city-names.md)）。
+`<chikyu-earth-realistic>` と `<chikyu-space>` の `city-names` は、kuni の一覧から地球上の都市名を表示します。最初は首都を、画面で地球が大きくなると人口100万人規模の都市や大都市を、人口の多い順に表示します。名前はページの言語で表示し、日本語名が kuni にあれば日本語を使います。名前は重ならず、地球の裏側には表示しません。kuni はオプションのピア依存関係で、属性を設定したときだけ段階ごとに読み込みます。見た目は `cityNamesStyle` プロパティで設定できます。静止中は描画しません（[ガイド](docs/guides/city-names.md)）。
 
 ```html
 <chikyu-earth-realistic city-names="24"></chikyu-earth-realistic>
@@ -409,7 +409,7 @@ console.log(`${book.mapSources("day").length} day maps with the source off`);
 
 The ISS, a space station or thousands of Starlink satellites at the places SGP4 puts them for the date and time shown, on `<chikyu-space>`: a group is one draw call however many it holds, press one to get its name, height and speed, and its orbit is drawn. Chikyu fetches nothing: your page passes in orbital elements (CelesTrak's JSON, within its usage policy), and satellite.js (MIT, an optional peer) does the maths about once a second, with every frame between interpolated. `fetchElements(url)` reads OMM JSON, CSV or TLE from an address you choose, politely (https, not again within two hours, stop on any answer that is not 200). A satellite whose elements are more than 14 days from the time shown is drawn dimmer, and one more than 30 days away is left out. A group is hidden while the clock runs faster than 60 times real time. `nearest` and `within` say which satellites are closest to a place, a direction in the sky or another satellite, and `closeApproach` the next time two of them pass; each call places every satellite once and does not run again by itself. `ringSatellites` rings the ones you name. `createSatelliteHistory(sets, { launch, decay })` gives one satellite a history: it is placed at any moment from the element set nearest that moment, not before its launch or after it has come down (`describe(ms)` says when), and after the newest set as a shaded prediction with its uncertainty stated and growing (`uncertaintyKm`, checked against NASA/JPL Horizons); `altitudeSeries(sets)` is the mean height at each set's epoch for a chart; on `<chikyu-space>`, `setSatelliteHistory(id, history)` draws it and `observe(id, { orbits })` is the Observe view, outside the satellite with the Earth turning and its trail over its last orbits ([guide](docs/guides/satellite-history.md)). A small catalogue (`SATELLITE_GROUPS`, `CATALOGUE`, `findInCatalogue`) names fourteen groups (stations, weather, GPS, Galileo, OneWeb and more) and about forty satellites worth following, with no elements in it. The guide has the rules for getting elements and the budget, each line tested: [satellites guide](docs/guides/satellites.md), [docs/satellites.md](docs/satellites.md).
 
-`<chikyu-space>` は、ISS や宇宙ステーション、数千機の Starlink 衛星を、表示された日時について SGP4 で求めた位置に描きます。1グループに何機いても描画は1回で、衛星を押すと名前、高度、速さと軌道が表示されます。Chikyu 自体はデータを取得しません。ページ側が軌道要素（CelesTrak の利用規約に従った JSON など）を渡すと、satellite.js（MIT、オプションのピア依存関係）が約1秒ごとに計算し、その間のフレームを補間します。`fetchElements(url)` は、指定したアドレスから OMM JSON、CSV、TLE を読み込みます。HTTPS を使い、2時間以内は同じ取得を繰り返さず、応答が200以外なら取得を止めます。表示日時と要素の時刻が14日より離れた衛星は暗く描き、30日より離れた衛星は表示しません。時計が実時間の60倍を超えて進む間はグループを隠します。`nearest` と `within` では、場所、空の方角、またはほかの衛星に近い衛星を調べられ、`closeApproach` では2機が次に接近する時刻を調べられます。呼び出しごとに各衛星の位置を1回計算し、自動で再計算はしません。`ringSatellites` は指定した衛星をリングで囲みます。`createSatelliteHistory(sets, { launch, decay })` は1機の履歴を作ります。指定した時刻にいちばん近い軌道要素で衛星を配置しますが、打ち上げ前と落下後は配置しません（`describe(ms)` で時期が分かります）。最新の要素より先では、推定を淡く表示し、時間とともに大きくなる不確かさを示します（`uncertaintyKm`、NASA/JPL Horizons と照合済み）。`altitudeSeries(sets)` は、グラフ用に各要素の元期での平均高度を返します。`<chikyu-space>` では `setSatelliteHistory(id, history)` で履歴を描き、`observe(id, { orbits })` で衛星の外から回る地球と最近の軌道に沿う航跡を見る Observe ビューを開けます（[ガイド](docs/guides/satellite-history.md)）。小さなカタログ（`SATELLITE_GROUPS`、`CATALOGUE`、`findInCatalogue`）は、宇宙ステーション、気象衛星、GPS、Galileo、OneWeb など14グループと、観察したい約40機を紹介します。軌道要素は含みません。要素を取得する際の決まり、処理の上限、各コード例のテストについては[人工衛星のガイド](docs/guides/satellites.md)と [docs/satellites.md](docs/satellites.md) をご覧ください。
+`<chikyu-space>` は、ISS や宇宙ステーション、数千機の Starlink 衛星を、表示された日時について SGP4 で求めた位置に描きます。1グループに何機いても描画は1回で、衛星を押すと名前、高度、速さと軌道が表示されます。Chikyu 自体はデータを取得しません。ページ側が軌道要素（CelesTrak の利用規約に従った JSON など）を渡すと、satellite.js（MIT、オプションのピア依存関係）が約1秒ごとに計算し、その間のフレームを補間します。`fetchElements(url)` は、指定したアドレスから OMM JSON、CSV、TLE を読み込みます。HTTPS を使い、2時間以内は同じ取得を繰り返さず、応答が200以外なら取得を止めます。表示日時と要素の時刻が14日より離れた衛星は暗く描き、30日より離れた衛星は表示しません。時計が実時間の60倍を超えて進む間はグループを隠します。`nearest` と `within` では、場所、空の方角、またはほかの衛星に近い衛星を調べられ、`closeApproach` では2機が次に接近する時刻を調べられます。呼び出しごとに各衛星の位置を1回計算し、自動で再計算はしません。`ringSatellites` は指定した衛星をリングで囲みます。`createSatelliteHistory(sets, { launch, decay })` は1機の履歴を作ります。指定した時刻にいちばん近い軌道要素で衛星を配置しますが、打ち上げ前と落下後は配置しません（`describe(ms)` で時期が分かります）。最新の要素より先では、推定を淡く表示し、時間とともに大きくなる不確かさを示します（`uncertaintyKm`、NASA/JPL Horizons と照合済み）。`altitudeSeries(sets)` は、グラフ用に各要素の元期での平均高度を返します。`<chikyu-space>` では `setSatelliteHistory(id, history)` で履歴を描き、`observe(id, { orbits })` で衛星の外から回る地球と最近の軌道に沿う航跡を見る Observe ビューを開けます（[ガイド](docs/guides/satellite-history.md)）。小さなカタログ（`SATELLITE_GROUPS`、`CATALOGUE`、`findInCatalogue`）は、宇宙ステーション、気象衛星、GPS、Galileo、OneWeb など14グループと、観察したい約40機を紹介します。軌道要素は含みません。要素を取得する際の決まり、処理の上限、テスト済みの各コード例については[人工衛星のガイド](docs/guides/satellites.md)と [docs/satellites.md](docs/satellites.md) をご覧ください。
 
 <p align="center"><img alt="The ISS, ringed, over South Africa on 3 November 2026, with its orbit and the stations' orbits" src="docs/images/space-sat-iss.png" width="420"></p>
 
@@ -554,6 +554,8 @@ prefers reduced motion, and a drag or zoom never stops or resets it.
 
 `globe()` returns the SVG markup, so a server, a build step or a test can draw the same globe with no DOM:
 
+`globe()` は SVG のマークアップを返します。サーバー、ビルド処理、テストでも、DOM なしで同じ地球儀を描けます。
+
 ```ts
 import { globe } from "@johnmorrisdotca/chikyu-earth";
 
@@ -564,22 +566,26 @@ The rotation is the pair d3-geo's `rotate` takes: `[-longitude, -latitude]` cent
 `rotate.ts` do the time maths — `SIDEREAL_DAY_MS`, `spinAt(ms)`, `centreRotation(point)` and
 `rotationAt(centre, now, start)`.
 
+回転には d3-geo の `rotate` に渡す2つの値を使います。`[-longitude, -latitude]` でその場所が中心になります。`rotate.ts` の `SIDEREAL_DAY_MS`、`spinAt(ms)`、`centreRotation(point)`、`rotationAt(centre, now, start)` が時刻に関わる計算を担います。
+
 ## The element / 要素
 
-| Attribute | What it does | Default |
+| Attribute / 属性 | What it does / 役割 | Default / 既定値 |
 | --- | --- | --- |
-| `size` | Width and height of the square SVG, in pixels. | `320` |
-| `center` | `"longitude,latitude"` to centre on. The element never asks the browser where the reader is: a page that wants that asks on a press and sets `center`. | `0,0` |
-| `look` | `line` or `thick`. (`style` is the older name for it: a framework reads `style` as CSS, so use `look` there.) | `line` |
-| `graticule` | Draw a light graticule under the countries. | off |
-| `controls` | `none` takes off the drag, pinch, wheel and keys the element carries. | on |
-| `zoom-min`, `zoom-max` | The zoom range, over the element's own (0.1 to 20). | 0.1, 20 |
+| `size` | Width and height of the square SVG, in pixels.<br>正方形の SVG の幅と高さをピクセルで指定します。 | `320` |
+| `center` | `"longitude,latitude"` to centre on. The element never asks the browser where the reader is: a page that wants that asks on a press and sets `center`.<br>中心を `"longitude,latitude"` で指定します。この要素はブラウザーに見る人の現在地を尋ねません。必要なら、ページ側でボタンなどが押されたときに尋ねて `center` を設定します。 | `0,0` |
+| `look` | `line` or `thick`. (`style` is the older name for it: a framework reads `style` as CSS, so use `look` there.)<br>`line` または `thick` です。`style` は以前の属性名です。フレームワークが `style` を CSS として扱うため、フレームワークでは `look` を使ってください。 | `line` |
+| `graticule` | Draw a light graticule under the countries.<br>国の下に薄い経線・緯線を描きます。 | off<br>オフ |
+| `controls` | `none` takes off the drag, pinch, wheel and keys the element carries.<br>`none` を指定すると、要素のドラッグ、ピンチ、ホイール、キー操作を無効にします。 | on<br>オン |
+| `zoom-min`, `zoom-max` | The zoom range, over the element's own (0.1 to 20).<br>要素本来のズーム範囲（0.1〜20）を上書きします。 | 0.1, 20 |
 
 `setView(view, final = true)` applies a shared controller's `{ yaw, tilt, zoom, panX, panY }`. Every call updates
 the state; pass `final: false` for the cheap relative transform during a gesture and `final: true` for the full
 projection redraw. `projectionView(centre, size, view)` is the same mapping as a pure function: yaw is added to the
 home longitude, tilt is subtracted from its latitude, zoom multiplies the scale, and pan offsets the translation.
 Front is therefore the home centre; Fit is 1x with no pan.
+
+`setView(view, final = true)` は共通コントローラーの `{ yaw, tilt, zoom, panX, panY }` を反映します。呼び出すたびに状態を更新します。操作中に負荷の小さい相対変換を行うには `final: false`、投影を計算し直して描画するには `final: true` を渡します。`projectionView(centre, size, view)` は同じ対応付けを行う純粋な関数です。基準の経度に `yaw` を足し、基準の緯度から `tilt` を引きます。`zoom` は縮尺に掛け、移動量は平行移動の値に加えます。そのため、正面表示は基準の中心点を向き、全体表示は平行移動なしの1倍になります。
 
 ## The data / データ
 
@@ -589,6 +595,8 @@ chizu's English and Japanese names. Nothing is fetched at runtime. `COUNTRIES` i
 Antarctica included); `countryList()` is just the names and codes. `alpha2` is the two-letter code, `XK` for Kosovo,
 and `null` for Northern Cyprus and Somaliland, which have none:
 
+地球儀が描く国はすべて [chizu](https://github.com/johnmorrisdotca/chizu) の `world-geo` エントリーポイント（`@johnmorrisdotca/chizu/world-geo`）から来ています。**Natural Earth** 1:110m（パブリックドメイン）の経度・緯度データに、chizu の英語名と日本語名が付いています。実行時の取得はありません。`COUNTRIES` はその GeoJSON（南極を含む177件の地物）で、`countryList()` は名前とコードだけを返します。`alpha2` は2文字コードで、コソボは `XK`、コードのない北キプロスとソマリランドは `null` です。
+
 ```ts
 import { countryList } from "@johnmorrisdotca/chikyu-earth";
 
@@ -597,9 +605,13 @@ countryList().find((c) => c.alpha2 === "JP"); // { name: "Japan", ja: "日本", 
 
 To take newer outlines, update `@johnmorrisdotca/chizu`; there is no data file in this repository.
 
+より新しい輪郭を取り込むには `@johnmorrisdotca/chizu` を更新します。このリポジトリにデータファイルはありません。
+
 ## Examples / 使用例
 
 Every `ts` block in this README that is not marked `no-run` is type-checked and run against the package as npm packs it (`pnpm test:readme`).
+
+この README の `ts` ブロックのうち `no-run` が付いていないものはすべて、npm が梱包したパッケージで型チェックと実行を行います（`pnpm test:readme`）。
 
 ```ts
 import { COUNTRIES, countryList } from "@johnmorrisdotca/chikyu-earth";
@@ -610,6 +622,8 @@ countryList().find((country) => country.alpha2 === "CA")?.ja; // "カナダ"
 
 A globe with a graticule, centred on Tokyo, as a string:
 
+東京を中心とし、経線・緯線を付けた地球儀を文字列で描く例です。
+
 ```ts
 import { globe } from "@johnmorrisdotca/chikyu-earth";
 
@@ -618,6 +632,8 @@ if (!svg.startsWith("<svg")) throw new Error("not an SVG");
 ```
 
 The turn of the Earth, from the time:
+
+時刻から地球の回転を求める例です。
 
 ```ts
 import { centreRotation, rotationAt, SIDEREAL_DAY_MS, spinAt } from "@johnmorrisdotca/chikyu-earth";
@@ -628,6 +644,8 @@ console.log(centreRotation(tokyo), rotationAt(tokyo, SIDEREAL_DAY_MS / 2, 0), sp
 
 What a shared controller's camera means for the projection:
 
+共通コントローラーのカメラの設定が投影にどう反映されるかを示す例です。
+
 ```ts
 import { HOME_VIEW, projectionView } from "@johnmorrisdotca/chikyu-earth";
 
@@ -637,6 +655,8 @@ console.log(view.scale, view.translate);
 
 A look that does not exist falls back to the default instead of failing:
 
+存在しない見た目を指定すると、エラーにならず既定の見た目になります。
+
 ```ts
 import { cleanStyle, STYLE_NAMES } from "@johnmorrisdotca/chikyu-earth";
 
@@ -645,12 +665,16 @@ console.log(STYLE_NAMES, cleanStyle("neon"));
 
 The globe with a graticule and the realistic Earth, side by side in HTML:
 
+HTML で、経線・緯線付きの地球儀とリアルな地球を並べる例です。
+
 ```html
 <chikyu-earth center="-79.38,43.65" look="line" graticule size="240"></chikyu-earth>
 <chikyu-earth-realistic center="-79.38,43.65" time="2026-06-21T12:00Z" style="display: block; width: 240px"></chikyu-earth-realistic>
 ```
 
 A page that cannot run script uses an iframe of the embed page:
+
+スクリプトを実行できないページでは、埋め込みページを iframe で表示します。
 
 ```html
 <iframe src="https://johnmorrisdotca.github.io/chikyu-earth/embed.html?look=thick&center=10,30&graticule=1" title="The Earth" width="320" height="320" style="border:0"></iframe>
@@ -660,91 +684,106 @@ A page that cannot run script uses an iframe of the embed page:
 
 [The code builder](https://johnmorrisdotca.github.io/chikyu-earth/builder.html) is one screen, and the demo's "Put it in your page" is the same panel (the family's `<kazoku-embed-panel>`): choose the place to centre on, the look, the graticule and the size, then pick how your page is made (HTML from a CDN, a module, React, Vue, Angular, Svelte or an iframe) and copy the code. The picture beside the code is made from the same choices; Open the embed page, Read the docs and the credit line are under it. It writes the same text the guides show.
 
+[コード作成ツール](https://johnmorrisdotca.github.io/chikyu-earth/builder.html)は1画面で使え、デモの埋め込み用パネルと同じシリーズ共通の `<kazoku-embed-panel>` です。中心にする場所、見た目、経線・緯線、大きさを選び、ページの作り方（CDN から読み込む HTML、モジュール、React、Vue、Angular、Svelte、iframe）を選んでコードをコピーします。コードの横の絵は同じ設定から作られ、その下に埋め込みページとドキュメントへのリンク、出典が表示されます。ガイドと同じコードが出力されます。
+
 <p align="center"><img alt="The code builder: the ten places, the three looks, the graticule, four sizes, seven tabs for each way a page is made, a picture of the globe and the code to copy" src="docs/images/builder-desk.png" width="640"></p>
 
 ## API
 
 The reference is a site, made from the source's own doc comments: every export has a summary, its parameters, what it returns and an example that runs when the site is built. [Open the reference](https://johnmorrisdotca.github.io/chikyu-earth/docs/).
 
-| Entry point | What it gives |
+リファレンスは、ソースのドキュメントコメントから作ったサイトです。どのエクスポートにも、概要、引数、戻り値、サイトのビルド時に実行される例があります。[リファレンスを開く](https://johnmorrisdotca.github.io/chikyu-earth/docs/)。
+
+| Entry point / エントリーポイント | What it gives / 内容 |
 | --- | --- |
-| `@johnmorrisdotca/chikyu-earth` | The pure side: `globe`, `COUNTRIES`, `countryList`, the looks, the rotation and view maths. No browser. |
+| `@johnmorrisdotca/chikyu-earth` | The pure side: `globe`, `COUNTRIES`, `countryList`, the looks, the rotation and view maths. No browser.<br>`globe`、`COUNTRIES`、`countryList`、見た目の設定、回転と表示の計算を含む純粋な部分です。ブラウザーは不要です。 |
 | `.../element` | `<chikyu-earth>`. |
-| `.../realistic`, `.../realistic/element` | The Earth from space; `three` for the element. |
-| `.../markers` | `attachMarkers` and the pure projection, clusters and labels. |
-| `.../space`, `.../space/element` | The Sun, the Moon and the planets; `astronomy-engine` and `three`. |
-| `.../space/no-cultures`, `.../realistic/no-cultures` | The same two elements with no sky culture but the IAU's: nothing under `hoshi-stars/cultures` is in the build ([guide](docs/guides/sky-names.md)). |
-| `.../satellites` | SGP4 for a group of satellites; `satellite.js`. |
-| `.../meteors` | The year's meteor showers, and when and where their meteors fall. No DOM, no dependency. |
-| `.../door` | The data door: sources of your own maps and orbit data with their licence and credit, `creditLine`, the package's own sources. No DOM, no dependency. |
-| `.../passes`, `.../passes/element` | Passes of a satellite over a place, the sky dome, `<chikyu-passes>`; `satellite.js`. |
-| `.../flat`, `.../flat/define` | The facts and orbital planes of a group of satellites (no dependency), and `<chikyu-flat>`, satellites on a flat world map; `satellite.js` for the element. |
-| `.../track`, `.../track/define` | One satellite's ground track and the night side, as numbers, and `<chikyu-track>`, a small flat map drawn by chizu; `satellite.js` for the element. [Guide](docs/guides/ground-track.md). |
-| `.../catalogue` | The Earth-orbit catalogue's pure parts: the class of an orbit from its elements, the kind of an object, colours, legend, fleets, and the packed file of up to 200,000 objects. No data, no DOM, no dependency. |
-| `.../sheets` | Printable SVGs for the globe, world map, countries, day and night, and seasons. |
-| `.../place` | The country, continent, sea or nearest city at a point. |
-| `.../photos` | NASA GIBS image addresses, dates to try and source credits. |
+| `.../realistic`, `.../realistic/element` | The Earth from space; `three` for the element.<br>宇宙から見た地球です。要素には `three` が必要です。 |
+| `.../markers` | `attachMarkers` and the pure projection, clusters and labels.<br>`attachMarkers` と、純粋な投影、クラスタ、ラベルの処理です。 |
+| `.../space`, `.../space/element` | The Sun, the Moon and the planets; `astronomy-engine` and `three`.<br>太陽、月、惑星です。`astronomy-engine` と `three` を使います。 |
+| `.../space/no-cultures`, `.../realistic/no-cultures` | The same two elements with no sky culture but the IAU's: nothing under `hoshi-stars/cultures` is in the build ([guide](docs/guides/sky-names.md)).<br>同じ2つの要素で、空の文化は IAU のものだけを使います。`hoshi-stars/cultures` 以下をビルドに含めません（[ガイド](docs/guides/sky-names.md)）。 |
+| `.../satellites` | SGP4 for a group of satellites; `satellite.js`.<br>衛星グループの SGP4 計算です。`satellite.js` を使います。 |
+| `.../meteors` | The year's meteor showers, and when and where their meteors fall. No DOM, no dependency.<br>その年の流星群と、流星がいつ、どこに落ちるかを扱います。DOM も依存パッケージも不要です。 |
+| `.../door` | The data door: sources of your own maps and orbit data with their licence and credit, `creditLine`, the package's own sources. No DOM, no dependency.<br>データの入口です。独自の地図と軌道データのソースをライセンスや出典とともに扱えます。`creditLine` とパッケージのソースも含みます。DOM も依存パッケージも不要です。 |
+| `.../passes`, `.../passes/element` | Passes of a satellite over a place, the sky dome, `<chikyu-passes>`; `satellite.js`.<br>ある場所を通る衛星の予報、空の図、`<chikyu-passes>` です。`satellite.js` を使います。 |
+| `.../flat`, `.../flat/define` | The facts and orbital planes of a group of satellites (no dependency), and `<chikyu-flat>`, satellites on a flat world map; `satellite.js` for the element.<br>衛星グループの情報と軌道面（依存パッケージ不要）、および平面の世界地図に衛星を描く `<chikyu-flat>` です。要素には `satellite.js` が必要です。 |
+| `.../track`, `.../track/define` | One satellite's ground track and the night side, as numbers, and `<chikyu-track>`, a small flat map drawn by chizu; `satellite.js` for the element. [Guide](docs/guides/ground-track.md).<br>1機の衛星の地上軌跡と夜側を表す数値、および chizu で小さな平面地図を描く `<chikyu-track>` です。要素には `satellite.js` が必要です。[ガイド](docs/guides/ground-track.md)もご覧ください。 |
+| `.../catalogue` | The Earth-orbit catalogue's pure parts: the class of an orbit from its elements, the kind of an object, colours, legend, fleets, and the packed file of up to 200,000 objects. No data, no DOM, no dependency.<br>地球の軌道上にある物体のカタログの純粋な部分です。軌道要素から求める軌道の区分、物体の種類、色、凡例、衛星群、最大20万件を収録できるパック形式のファイルを扱います。データは含まず、DOM も依存パッケージも不要です。 |
+| `.../sheets` | Printable SVGs for the globe, world map, countries, day and night, and seasons.<br>地球儀、世界地図、国、昼と夜、季節を印刷できる SVG です。 |
+| `.../place` | The country, continent, sea or nearest city at a point.<br>指定した地点の国、大陸、海、または最寄りの都市を調べます。 |
+| `.../photos` | NASA GIBS image addresses, dates to try and source credits.<br>NASA GIBS の画像のアドレス、試せる日付、出典です。 |
 
 ## Guides / ガイド
 
 Each guide has a Japanese twin in [docs/guides/ja](docs/guides/ja/getting-started.md).
 
-| Guide | What it is for |
+各ガイドの日本語版は [docs/guides/ja](docs/guides/ja/getting-started.md) にあります。
+
+| Guide / ガイド | What it is for / 内容 |
 | --- | --- |
-| [Getting started](docs/guides/getting-started.md) | A globe on a page |
-| [HTML and CDN](docs/guides/html-and-cdn.md) | A script tag from jsDelivr or unpkg |
+| [Getting started](docs/guides/getting-started.md) | A globe on a page<br>ページに地球儀を置きます。 |
+| [HTML and CDN](docs/guides/html-and-cdn.md) | A script tag from jsDelivr or unpkg<br>jsDelivr や unpkg の script タグを使います。 |
 | [Bundlers](docs/guides/bundlers.md) | Vite and webpack |
 | [Frameworks](docs/guides/frameworks.md) | React, Vue, Svelte, Angular |
-| [Embed in an iframe](docs/guides/embed-in-an-iframe.md) | No script of your own |
-| [TypeScript and Node](docs/guides/typescript-and-node.md) | Types and the pure side |
-| [The realistic Earth and markers](docs/guides/realistic-and-markers.md) | The Earth from space, markers |
-| [Aurora forecast](docs/guides/aurora.md) | The current NOAA SWPC forecast on the night side of either 3D Earth |
-| [Earth tiles](docs/guides/earth-tiles.md) | Finer Earth pictures and how to host them |
-| [The real planets](docs/guides/the-real-planets.md) | Planet and moon drawings from wakusei-planets |
-| [Satellites](docs/guides/satellites.md) | SGP4 and the space view |
-| [Full screen, the camera in the stars and every satellite](docs/guides/full-screen-and-camera.md) | `immersive`, `camera="space"`, the Earth's look, and every satellite group on the realistic Earth |
-| [When can I see the ISS?](docs/guides/passes.md) | Passes over a place, the sky dome, how it was checked |
-| [Satellites on a flat map](docs/guides/flat-map.md) | `<chikyu-flat>`: groups, orbital planes, footprints, the ground track, the clock, the photo look (`look="photo"`); the facts of a group |
-| [Ground track](docs/guides/ground-track.md) | The path of a single satellite on the Earth |
-| [Satellite history](docs/guides/satellite-history.md) | Dated element sets and an orbiter's trail |
-| [Space Shuttle flights](docs/guides/missions.md) | Flight facts, historical orbits and Hubble visits |
-| [Nearest satellites](docs/guides/nearest.md) | Satellites closest to a place |
-| [The place under a point](docs/guides/place-of.md) | Find the country, sea, continent or nearest city |
-| [Satellite photos](docs/guides/satellite-photos.md) | A NASA GIBS picture of the ground under a point |
-| [Routes on the globe](docs/guides/routes.md) | The great-circle route between two places |
-| [Ride along](docs/guides/ride-along.md) | A camera on a moving body |
-| [The date follows the clock, and Play](docs/guides/time-and-play.md) | The `chikyu-timechange` event, a `speed` for the space view and the realistic Earth, Play, Pause and Back |
-| [Names on the stars and faint constellation lines](docs/guides/sky-names.md) | The brightest stars named and the constellations as faint lines over the sky, in hoshi-stars' attribute names |
-| [City names on the Earth](docs/guides/city-names.md) | Cities named from kuni's list, more as the Earth grows on the screen, in the page's language |
-| [Borders on the Earth](docs/guides/borders.md) | The borders between countries (finer when the Earth is large), chizu's regions and their names once it is larger still |
-| [The grid and country names on the Earth](docs/guides/grid-and-country-names.md) | Meridians and parallels with the special lines picked out, and the countries in sight named in the page's language |
-| [A beam from a satellite to the ground](docs/guides/beam.md) | A soft cone of light from the chosen satellite to a lit footprint, true to its height, with optional spot cells, in a ride too |
-| [A name on the Earth](docs/guides/body-label.md) | The Earth's name written on the globe, in the family's plain attribute names |
-| [Marks from a list your page hands in](docs/guides/page-marks.md) | A page's own list (id, lat, lon, a size in pixels, a name) drawn in one call, pressed for its id, off until set |
-| [You are here, and places on the Earth](docs/guides/places.md) | The reader's place and favourite places as markers standing out of the Earth, asked for only on a press, kept on the device |
-| [Meteors seen from space](docs/guides/meteors.md) | Streaks over the night side, the shower table, what is real and what is illustration |
-| [Outside data, the data door](docs/guides/data-door.md) | Hand the package your own maps of the Earth or orbit data with their licence and credit, switch them off, and show whose data is on the screen |
-| [Zoom, pan and turn](docs/guides/zoom-and-pan.md) | The hands every view carries, each zoom range and why |
-| [Printable sheets](docs/guides/printable-sheets.md) | The globe, a world map, my country, day and night and the seasons to print and colour |
-| [Why two packages](docs/guides/two-packages.md) | This package and wakusei-planets: which to install, alone and together |
-| [How it stays light](docs/guides/how-it-works.md) | The budget |
-| [How accurate it is](docs/guides/accuracy.md) | The Sun's overhead point, the day and night line and SGP4, each measured against a published reference, with its source and limit |
-| [Architecture](docs/guides/architecture.md) | How the layers fit |
-| [Troubleshooting](docs/guides/troubleshooting.md) | Something does not appear |
-| [Upgrading](docs/guides/upgrading.md) | What to act on between versions |
-| [The catalogue of objects in Earth orbit](docs/guides/catalogue.md) | The orbit class and kind of any object, colours, fleets, and the packed file a site hosts for up to 200,000 objects |
+| [Embed in an iframe](docs/guides/embed-in-an-iframe.md) | No script of your own<br>自分でスクリプトを書かずに埋め込みます。 |
+| [TypeScript and Node](docs/guides/typescript-and-node.md) | Types and the pure side<br>型と純粋な部分を使います。 |
+| [The realistic Earth and markers](docs/guides/realistic-and-markers.md) | The Earth from space, markers<br>宇宙から見た地球と目印を扱います。 |
+| [Aurora forecast](docs/guides/aurora.md) | The current NOAA SWPC forecast on the night side of either 3D Earth<br>どちらの3D地球でも、夜側に NOAA SWPC の最新予報を表示します。 |
+| [Earth tiles](docs/guides/earth-tiles.md) | Finer Earth pictures and how to host them<br>細かい地球画像とその配信方法を説明します。 |
+| [The real planets](docs/guides/the-real-planets.md) | Planet and moon drawings from wakusei-planets<br>wakusei-planets で惑星と衛星を描きます。 |
+| [Satellites](docs/guides/satellites.md) | SGP4 and the space view<br>SGP4 と宇宙ビューを扱います。 |
+| [Full screen, the camera in the stars and every satellite](docs/guides/full-screen-and-camera.md) | `immersive`, `camera="space"`, the Earth's look, and every satellite group on the realistic Earth<br>`immersive`、`camera="space"`、地球の見た目、リアルな地球での全衛星グループの表示を扱います。 |
+| [When can I see the ISS?](docs/guides/passes.md) | Passes over a place, the sky dome, how it was checked<br>ある場所の上空の通過、空の図、検証方法を説明します。 |
+| [Satellites on a flat map](docs/guides/flat-map.md) | `<chikyu-flat>`: groups, orbital planes, footprints, the ground track, the clock, the photo look (`look="photo"`); the facts of a group<br>`<chikyu-flat>` のグループ、軌道面、地表のカバー範囲、地上軌跡、時計、写真表示（`look="photo"`）と、グループの情報を扱います。 |
+| [Ground track](docs/guides/ground-track.md) | The path of a single satellite on the Earth<br>1機の衛星が地球上を通る道すじを表示します。 |
+| [Satellite history](docs/guides/satellite-history.md) | Dated element sets and an orbiter's trail<br>日付付きの軌道要素と、周回する衛星の航跡を扱います。 |
+| [Space Shuttle flights](docs/guides/missions.md) | Flight facts, historical orbits and Hubble visits<br>飛行の記録、過去の軌道、ハッブル宇宙望遠鏡への訪問を扱います。 |
+| [Nearest satellites](docs/guides/nearest.md) | Satellites closest to a place<br>ある場所に最も近い衛星を調べます。 |
+| [The place under a point](docs/guides/place-of.md) | Find the country, sea, continent or nearest city<br>国、海、大陸、最寄りの都市を調べます。 |
+| [Satellite photos](docs/guides/satellite-photos.md) | A NASA GIBS picture of the ground under a point<br>指定した地点の地表を写した NASA GIBS 画像を表示します。 |
+| [Routes on the globe](docs/guides/routes.md) | The great-circle route between two places<br>2地点を結ぶ大圏経路を描きます。 |
+| [Ride along](docs/guides/ride-along.md) | A camera on a moving body<br>動く天体や衛星にカメラを乗せます。 |
+| [The date follows the clock, and Play](docs/guides/time-and-play.md) | The `chikyu-timechange` event, a `speed` for the space view and the realistic Earth, Play, Pause and Back<br>`chikyu-timechange` イベント、宇宙ビューとリアルな地球での `speed`、再生、一時停止、もとの日付に戻る操作を扱います。 |
+| [Names on the stars and faint constellation lines](docs/guides/sky-names.md) | The brightest stars named and the constellations as faint lines over the sky, in hoshi-stars' attribute names<br>hoshi-stars と同じ属性名で、明るい星の名前と淡い星座線を空に表示します。 |
+| [City names on the Earth](docs/guides/city-names.md) | Cities named from kuni's list, more as the Earth grows on the screen, in the page's language<br>ページの言語で kuni の一覧の都市名を表示します。画面で地球が大きくなると都市名が増えます。 |
+| [Borders on the Earth](docs/guides/borders.md) | The borders between countries (finer when the Earth is large), chizu's regions and their names once it is larger still<br>国境を表示します。地球が大きくなるとより細かくなり、さらに大きくすると chizu の地域とその名前を表示します。 |
+| [The grid and country names on the Earth](docs/guides/grid-and-country-names.md) | Meridians and parallels with the special lines picked out, and the countries in sight named in the page's language<br>経線と緯線を描いて特別な線を目立たせ、見えている国の名前をページの言語で表示します。 |
+| [A beam from a satellite to the ground](docs/guides/beam.md) | A soft cone of light from the chosen satellite to a lit footprint, true to its height, with optional spot cells, in a ride too<br>選んだ衛星の高度に合わせ、地表を照らす淡い円錐形の光を描きます。範囲内にスポットを表示することもでき、衛星に乗る表示でも使えます。 |
+| [A name on the Earth](docs/guides/body-label.md) | The Earth's name written on the globe, in the family's plain attribute names<br>シリーズ共通の属性名を使って、地球儀に地球の名前を描きます。 |
+| [Marks from a list your page hands in](docs/guides/page-marks.md) | A page's own list (id, lat, lon, a size in pixels, a name) drawn in one call, pressed for its id, off until set<br>ページ独自の一覧（id、lat、lon、ピクセル単位の大きさ、名前）を1回で描き、押すと id を取得できます。一覧を設定するまでは無効です。 |
+| [You are here, and places on the Earth](docs/guides/places.md) | The reader's place and favourite places as markers standing out of the Earth, asked for only on a press, kept on the device<br>見る人の現在地とお気に入りを、地表から立ち上がる目印で示します。現在地は押されたときにだけ尋ね、端末に保存します。 |
+| [Meteors seen from space](docs/guides/meteors.md) | Streaks over the night side, the shower table, what is real and what is illustration<br>夜側の流星、流星群の表、実際のデータと演出の違いを説明します。 |
+| [Outside data, the data door](docs/guides/data-door.md) | Hand the package your own maps of the Earth or orbit data with their licence and credit, switch them off, and show whose data is on the screen<br>独自の地図や軌道データをライセンスと出典と一緒に渡し、オン・オフを切り替え、画面に表示しているデータの出典を示します。 |
+| [Zoom, pan and turn](docs/guides/zoom-and-pan.md) | The hands every view carries, each zoom range and why<br>各ビューに組み込まれた操作と、ズームの範囲、その理由を説明します。 |
+| [Printable sheets](docs/guides/printable-sheets.md) | The globe, a world map, my country, day and night and the seasons to print and colour<br>地球儀、世界地図、わたしの国、昼と夜、季節を印刷し、色を塗れます。 |
+| [Why two packages](docs/guides/two-packages.md) | This package and wakusei-planets: which to install, alone and together<br>このパッケージと wakusei-planets を単独で使う場合と一緒に使う場合を説明します。 |
+| [How it stays light](docs/guides/how-it-works.md) | The budget<br>処理の上限を説明します。 |
+| [How accurate it is](docs/guides/accuracy.md) | The Sun's overhead point, the day and night line and SGP4, each measured against a published reference, with its source and limit<br>太陽が真上に来る点、昼と夜の境目の線、SGP4 をそれぞれ公開されている参照値と比べた結果と、出典、限界を示します。 |
+| [Architecture](docs/guides/architecture.md) | How the layers fit<br>各層がどうつながっているかを説明します。 |
+| [Troubleshooting](docs/guides/troubleshooting.md) | Something does not appear<br>何かが表示されないときに確認します。 |
+| [Upgrading](docs/guides/upgrading.md) | What to act on between versions<br>バージョンを更新するときに必要な対応を説明します。 |
+| [The catalogue of objects in Earth orbit](docs/guides/catalogue.md) | The orbit class and kind of any object, colours, fleets, and the packed file a site hosts for up to 200,000 objects<br>各物体の軌道の区分、種類、色、衛星群、サイト側で配信する最大20万件のパック形式のファイルを扱います。 |
 
 ## Limits / 制限
 
 Chikyu Earth is made for learning, teaching, drawing and finding a satellite in the sky with your own eyes. It is not made for pointing an antenna or a telescope, for navigation, or for any work that needs a satellite's place to better than a few kilometres. It says where each number stops:
 
+Chikyu Earth は、学習や授業、描画、空の衛星を肉眼で探すことを目的としています。アンテナや望遠鏡の向きの調整、航法、衛星の位置に数キロメートルより高い精度が必要な作業には向きません。それぞれの数値の限界は以下のとおりです。
+
 - **Outlines.** Natural Earth 1:110m: good for a globe, not for a street map. `COUNTRIES` has 177 features, Antarctica included. Three places have no two-letter code (`alpha2` is `null`), and Kosovo is `XK`.
+  <br>**輪郭。** Natural Earth 1:110m は地球儀向けで、道路地図には向きません。`COUNTRIES` は南極を含む177件の地物を収録しています。3つの場所に2文字コードはなく（`alpha2` は `null`）、コソボは `XK` です。
 - **The pictures of the Earth.** The land, the oceans and the clouds of the realistic look are fixed NASA pictures (Blue Marble of September 2004 and its clouds, the city lights of 2016), not today's weather or today's coast. What follows the date is the light: the Sun's place comes from NOAA's low-precision formulas, tested against the almanac to 0.05 degree, so the direction of the light is right to about 0.05 degree, and the dusk is drawn as a soft band; it is not a table of sunrise or twilight times.
+  <br>**地球の画像。** リアルな地球の陸、海、雲には NASA の固定画像（2004年9月の Blue Marble と雲、2016年の街の明かり）を使っています。その日の天気や海岸の様子を示すものではありません。指定した日時に合わせて変わるのは光です。太陽の位置には NOAA の低精度の計算式を使い、天文暦との誤差が0.05度以内であることを確かめています。光の向きは約0.05度の精度で、昼と夜の境目はぼかした帯で描きます。日の出や薄明の時刻を示す表ではありません。
 - **Satellite places.** They are SGP4's, from orbital elements you supply, which are only a snapshot: the error grows by a few kilometres a day, the ISS is moved by a reboost every month or two, and elements more than 14 days from the date shown are drawn dimmer and past 30 days left out. Good for a picture.
+  <br>**衛星の位置。** 渡された軌道要素をもとに SGP4 で求めます。軌道要素はある時点の記録なので、誤差は1日につき数 km ずつ大きくなります。ISS は1〜2か月ごとに軌道を上げます。表示日時と軌道要素の時刻が14日より離れていると暗く描き、30日より離れていると表示しません。衛星の位置を絵で見る用途に向いています。
 - **Passes.** Times, directions and heights matched Skyfield on 249 passes, every time within a second and every direction within 0.06 degree away from straight overhead (the [passes guide](docs/guides/passes.md#how-well-it-matches) has the numbers), but a pass is only as good as the elements are new, and the brightness is a model good to a magnitude or two, not a measurement.
+  <br>**通過予報。** 249回の通過について時刻、方角、高度が Skyfield と一致し、時刻はすべて1秒以内、天頂付近を除く方角はすべて0.06度以内でした（数値は[通過のガイド](docs/guides/passes.md#how-well-it-matches)をご覧ください）。予報の精度は軌道要素の新しさに左右されます。明るさはモデルで求めた1〜2等級程度の精度の値で、実測値ではありません。
 - **The Sun, the Moon and the planets** come from astronomy-engine in the space view. On the compressed scale the distances are squeezed and the bodies drawn larger than life, and between two lookups the Moon is placed by interpolation within 0.1 degree. The [accuracy guide](docs/guides/accuracy.md) gives the measured agreement with published references for the realistic Earth's Sun and the package's SGP4 calculations.
+  <br>**太陽、月、惑星**の位置は、宇宙ビューで astronomy-engine から得ています。距離を縮めた縮尺では、天体間の距離は短く、天体自体は実際より大きく描きます。計算時刻の間の月の位置は補間し、誤差は0.1度以内です。[精度のガイド](docs/guides/accuracy.md)では、リアルな地球での太陽の位置とパッケージの SGP4 の計算を、公開されている参照値と照合した結果を示します。
 - **WebGL.** The Earth from space and the space view need it; without it the line globe is drawn.
+  <br>**WebGL。** 宇宙から見た地球と宇宙ビューには WebGL が必要です。使えないときは線画の地球儀を描きます。
 - **Data terms.** [NOTICE.md](NOTICE.md) gives the terms of every source. CelesTrak states no licence or credit rule for its element sets: the demo uses them as a snapshot, within its usage policy and with credit, and never fetches them for a visitor; NOTICE.md says so.
+  <br>**データの利用条件。** 各出典の利用条件は [NOTICE.md](NOTICE.md) にあります。CelesTrak は軌道要素のライセンスや出典表記の決まりを明記していません。デモは利用規約に沿って、ある時点のデータを出典付きで使い、訪問者のためにデータを取りに行くことはありません。この扱いは NOTICE.md に記載しています。
 
 ```ts
 import { countryList } from "@johnmorrisdotca/chikyu-earth";
@@ -758,12 +797,18 @@ console.log(countryList().filter((country) => country.alpha2 === null).map((coun
 
 GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gives BibTeX and APA. Cite the version you used (`npm ls @johnmorrisdotca/chikyu-earth`), and credit the sources behind the numbers and pictures: [NOTICE.md](NOTICE.md) says who made each one and under what terms.
 
+GitHub の「Cite this repository」ボタンは [CITATION.cff](CITATION.cff) を読み込み、BibTeX と APA の形式で引用情報を表示します。使ったバージョン（`npm ls @johnmorrisdotca/chikyu-earth`）を引用し、数値や画像の出典も明記してください。[NOTICE.md](NOTICE.md) に各データの作成元と利用条件があります。
+
 ## Accessibility / アクセシビリティ
 
 - A reader who prefers reduced motion gets a still globe, and the riding-along camera draws at most one frame a second.
+  <br>動きを減らす設定では地球儀は静止し、衛星などに乗って見るカメラの描画も毎秒1フレームまでになります。
 - The view takes the keyboard through the shared controls, and the markers' labels are real buttons.
+  <br>共通の操作機能でビューをキーボードから操作できます。目印のラベルはボタンになっています。
 - With `<chikyu-space>` or `<chikyu-earth-realistic>` focused, `P` and `Shift`+`P` move between the places in the picture, a ring shows which one, a screen reader hears its name (in English or Japanese), and `Enter` sends `chikyu-place-click`: [guide](docs/guides/places.md).
+  <br>`<chikyu-space>` または `<chikyu-earth-realistic>` にフォーカスを置き、`P` と `Shift`+`P` で画面内の場所を切り替えられます。選んだ場所をリングで示し、スクリーンリーダーが英語または日本語で名前を読み上げます。`Enter` は `chikyu-place-click` を送ります（[ガイド](docs/guides/places.md)）。
 - Names are available in English and Japanese.
+  <br>名前は英語と日本語で表示できます。
 
 ```html
 <div id="globe" tabindex="0" role="group" aria-label="The Earth"><chikyu-earth size="420"></chikyu-earth></div>
@@ -772,17 +817,22 @@ GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gi
 ## Browser and runtime support / 対応ブラウザーと実行環境
 
 - The package needs Node 24 or later. The pure side runs in Node and in any current browser; the elements need a current browser.
+  <br>パッケージには Node 24 以降が必要です。純粋な部分は Node と現行のブラウザーで動き、要素には現行のブラウザーが必要です。
 - The Earth from space and the space view need WebGL and `three` `>=0.160.0` (an optional peer); the space view also needs `astronomy-engine`, and satellites `satellite.js`:
+  <br>宇宙から見た地球と宇宙ビューには WebGL と `three` `>=0.160.0`（オプションのピア依存関係）が必要です。宇宙ビューには `astronomy-engine`、人工衛星には `satellite.js` も必要です。
 
 ```sh
 npm install three astronomy-engine satellite.js
 ```
 
 - The tests run the demo in Chromium and WebKit at a phone's width and a desk's, with WebGL drawn in software.
+  <br>テストでは Chromium と WebKit でデモを開き、スマートフォンとデスクトップの画面幅で確認します。WebGL はソフトウェアで描画します。
 
 ## Languages / 言語
 
 The countries have English and Japanese names (`countryList()` gives `name` and `ja`), the demo is in both, and every guide in [docs/guides](docs/guides) has a Japanese twin in [docs/guides/ja](docs/guides/ja/getting-started.md), one language to a page.
+
+国名は英語と日本語で使えます（`countryList()` は `name` と `ja` を返します）。デモも両言語に対応し、[docs/guides](docs/guides) のすべてのガイドに [docs/guides/ja](docs/guides/ja/getting-started.md) の日本語版があります。ガイドは1ページにつき1言語です。
 
 ```ts
 import { countryList } from "@johnmorrisdotca/chikyu-earth";
@@ -793,6 +843,8 @@ console.log(countryList().find((country) => country.alpha2 === "JP"));
 ## Architecture / 構成
 
 The core is a pure function that returns an SVG string. Separate entry points add the browser elements, other views and calculations. [Architecture](docs/guides/architecture.md) explains how they fit together.
+
+中核は SVG 文字列を返す純粋な関数です。ブラウザーで使う要素、ほかのビュー、計算機能は別のエントリーポイントで追加します。どう組み合わさっているかは[構成のガイド](docs/guides/architecture.md)をご覧ください。
 
 ```ts
 import { DEGREES_PER_MS } from "@johnmorrisdotca/chikyu-earth";
@@ -816,9 +868,13 @@ pnpm dev           # the demo on http://127.0.0.1:8200/chikyu-earth/
 
 Coverage floors can only rise. The development checks are also documented in Japanese. [Japanese architecture guide](docs/guides/ja/architecture.md)
 
+カバレッジの下限は引き上げることだけができます。開発時のチェックは日本語でも説明しています。[日本語の構成ガイド](docs/guides/ja/architecture.md)をご覧ください。
+
 ## Contributing / 開発に参加する
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Work in a git worktree from `origin/main`, one branch per change:
+
+[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。`origin/main` から git worktree を作って作業し、変更ごとにブランチを1つ使います。
 
 ```sh
 git worktree add ../chikyu-work -b my-change origin/main
@@ -826,17 +882,25 @@ git worktree add ../chikyu-work -b my-change origin/main
 
 The rules that matter most: draw from public facts and cite them, no data of our own, a look changes lines and fills and never the geometry, and a fact with no source is left out.
 
+主な決まりは、公開されている事実をもとに描いて出典を示すこと、独自のデータを持たないこと、見た目の変更は線や塗りだけにとどめて形は変えないこと、出典のない情報は載せないことです。
+
 ## Changes / 変更履歴
 
 [CHANGELOG.md](CHANGELOG.md) lists every release with its date.
+
+[CHANGELOG.md](CHANGELOG.md) にすべてのリリースとその日付が載っています。
 
 ## Licence / ライセンス
 
 MIT: see [LICENSE](LICENSE). The outlines are Natural Earth's (public domain), and the realistic Earth's pictures are made from NASA Earth Observatory images: [NOTICE.md](NOTICE.md) says what each rests on.
 
+MIT ライセンスです。[LICENSE](LICENSE) をご覧ください。輪郭は Natural Earth（パブリックドメイン）、リアルな地球の画像は NASA Earth Observatory の画像をもとにしています。それぞれの出典は [NOTICE.md](NOTICE.md) にあります。
+
 ## The name / 名前の由来
 
 Chikyu (地球, ちきゅう) is Japanese for the Earth.
+
+Chikyu（地球、ちきゅう）は、英語の Earth にあたる日本語です。
 
 ## The family / シリーズ
 
@@ -927,3 +991,5 @@ Chikyu Earth is one of forty-four packages, each made for the same site, each at
 [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/](docs/index.md) · [NOTICE.md](NOTICE.md) ·
 [CHANGELOG.md](CHANGELOG.md) · MIT licence. Dependencies: d3-geo and chizu (MIT); shared view controls are
 kazoku-ui (MIT), maintained by the owner.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [docs/](docs/index.md) · [NOTICE.md](NOTICE.md) · [CHANGELOG.md](CHANGELOG.md) · MIT ライセンス。依存パッケージは d3-geo と chizu（MIT）です。共通の操作機能には、所有者が保守する kazoku-ui（MIT）を使っています。
