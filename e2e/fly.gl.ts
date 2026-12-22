@@ -111,23 +111,49 @@ function noJumpNoStop(list: { t: number; turn: number; lift: number }[], key: "t
   }
 }
 
+/**
+ * With the page's clock stopped (`freezeClock`), let its time pass one frame of `FRAME_MS` at a time until `done`. A speed is measured between two frames, so with the frames this machine can draw it would be the mean over whatever
+ * a slow one took, and a move that slows over half a second would look like one that lost its speed at once.
+ */
+const FRAME_MS = 32;
+async function stepUntil(page: Page, done: () => boolean | Promise<boolean>, limitMs = 20_000): Promise<void> {
+  for (let passed = 0; !(await done()); passed += FRAME_MS) {
+    if (passed > limitMs) throw new Error(`still going after ${limitMs} ms of the page's time`);
+    await page.clock.fastForward(FRAME_MS);
+  }
+}
+async function stepFor(page: Page, ms: number): Promise<void> {
+  for (let passed = 0; passed < ms; passed += FRAME_MS) await page.clock.fastForward(FRAME_MS);
+}
+/** Step the page's time until something asked of the page has its answer. */
+async function stepWhile<T>(page: Page, going: Promise<T>): Promise<T> {
+  let ended = false;
+  const end = (): void => void (ended = true);
+  going.then(end, end);
+  await stepUntil(page, () => ended);
+  return going;
+}
+
 test.describe("a fly-to", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("a goToPlace to London during the turn to Tokyo bends the turn: the speed and the way on carry across, no draw stops or jumps, and it ends over London", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
+    await ownClock(page);
     const space = await openSpace(page);
     await space.evaluate((el, [tokyo, london]) => Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "favourite" }, { id: "london", ...london, label: "London", kind: "here" }]), [TOKYO, LONDON]);
     await untilStill(page);
     await record(space);
+    await freezeClock(page);
     await mark(page, "tokyo");
     await space.evaluate((el) => (el as HTMLElement & { goToPlace(text: string): Promise<unknown> }).goToPlace("tokyo"));
-    await page.waitForTimeout(400);
+    await stepFor(page, 400);
     await mark(page, "london");
     expect(await space.evaluate(async (el) => ((await (el as HTMLElement & { goToPlace(text: string): Promise<{ id: string } | undefined> }).goToPlace("London")) as { id: string }).id)).toBe("london");
-    await expect.poll(async () => (await flyOf(space)).flying, { timeout: 20_000 }).toBe(false);
-    await page.waitForTimeout(300);
+    await stepUntil(page, async () => !(await flyOf(space)).flying);
+    await stepFor(page, 300);
     const { samples: list, marks } = await samples(page);
+    await page.clock.resume();
     const s = steps(list);
     const at = marks["london"]!;
     const { before, after } = aroundOf(s, "turn", at);
@@ -143,13 +169,15 @@ test.describe("a fly-to", () => {
   });
 
   test("a flyTo to Lima during the descent over Tokyo blends the height and the turn, and comes down over Lima; a drag ends a move where it is", async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
+    await ownClock(page);
     const space = await openSpace(page);
     await space.evaluate((el, lima) => Reflect.set(el, "places", [{ id: "lima", ...lima, label: "Lima", kind: "here" }]), LIMA);
     await untilStill(page);
     const startKm = (await flyOf(space)).heightKm!;
     expect(startKm).toBeGreaterThan(5000);
     await record(space);
+    await freezeClock(page);
     const ends = space.evaluate((el, [tokyo, lima]) => {
       const fly = el as HTMLElement & { flyTo(lat: number, lon: number, options?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> };
       const told: string[] = [];
@@ -170,9 +198,10 @@ test.describe("a fly-to", () => {
         requestAnimationFrame(wait);
       });
     }, [TOKYO, LIMA]);
-    const result = await ends;
-    await page.waitForTimeout(300);
+    const result = await stepWhile(page, ends);
+    await stepFor(page, 300);
     const { samples: list } = await samples(page);
+    await page.clock.resume();
     const s = steps(list);
     const at = result.at;
     const { before, after } = aroundOf(s, "lift", at);
@@ -209,12 +238,12 @@ test.describe("a fly-to", () => {
     await page.mouse.up();
     expect((await going).reason).toBe("stopped");
     expect((await flyOf(space)).flying).toBe(false);
-    // and so does the signal
-    const signalled = space.evaluate((el, tokyo) => {
+    // and so does the signal (to London: the drag can end the move close to Tokyo, and a move there would be over before the signal)
+    const signalled = space.evaluate((el, london) => {
       const stop = new AbortController();
       setTimeout(() => stop.abort(), 200);
-      return (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { signal?: AbortSignal }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { signal: stop.signal });
-    }, TOKYO);
+      return (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { signal?: AbortSignal }): Promise<{ reason: string }> }).flyTo(london.lat, london.lon, { signal: stop.signal });
+    }, LONDON);
     expect((await signalled).reason).toBe("stopped");
 
     // nothing at rest after, once the larger pictures and the moons it no longer needs are let go (they are kept a while on timers of their own, and letting go is a draw)
@@ -232,21 +261,24 @@ test.describe("a fly-to on the realistic Earth", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("a goToPlace to London during the turn to Tokyo bends the turn, a flyTo during the descent bends the zoom, both end at the new place, and a drag or the signal ends a move where it is", async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
+    await ownClock(page);
     const earth = await openSpace(page, "", "realistic");
     await earth.evaluate((el, [tokyo, london]) => Reflect.set(el, "places", [{ id: "tokyo", ...tokyo, label: "Tokyo", kind: "favourite" }, { id: "london", ...london, label: "London", kind: "here" }]), [TOKYO, LONDON]);
     await untilStill(page);
 
     // the turn: goToPlace hands its steps on as "place", as it always has
     await record(earth, ["place"]);
+    await freezeClock(page);
     await mark(page, "tokyo");
     expect(await earth.evaluate(async (el) => ((await (el as HTMLElement & { goToPlace(text: string): Promise<{ id: string } | undefined> }).goToPlace("tokyo")) as { id: string }).id)).toBe("tokyo");
-    await page.waitForTimeout(400);
+    await stepFor(page, 400);
     await mark(page, "london");
     expect(await earth.evaluate(async (el) => ((await (el as HTMLElement & { goToPlace(text: string): Promise<{ id: string } | undefined> }).goToPlace("London")) as { id: string }).id)).toBe("london");
-    await expect.poll(async () => (await flyOf(earth)).flying, { timeout: 20_000 }).toBe(false);
-    await page.waitForTimeout(300);
+    await stepUntil(page, async () => !(await flyOf(earth)).flying);
+    await stepFor(page, 300);
     const turned = await samples(page);
+    await page.clock.resume();
     const t = steps(turned.samples);
     const { before, after } = aroundOf(t, "turn", turned.marks["london"]!);
     console.log(`turn speed before ${before.toFixed(3)} rad/s, after ${after.toFixed(3)} rad/s; ${t.length} steps; ${JSON.stringify(await flyOf(earth))}`);
@@ -261,6 +293,7 @@ test.describe("a fly-to on the realistic Earth", () => {
     const startKm = (await flyOf(earth)).heightKm;
     expect(startKm, "the whole disc stands for a camera far out").toBeGreaterThan(10_000);
     await record(earth);
+    await freezeClock(page);
     const ends = earth.evaluate((el, [tokyo, lima]) => {
       const fly = el as HTMLElement & { flyTo(lat: number, lon: number, options?: { height?: number }): Promise<{ reason: string; heightKm: number; held: string | null }> };
       const told: string[] = [];
@@ -279,9 +312,10 @@ test.describe("a fly-to on the realistic Earth", () => {
         requestAnimationFrame(wait);
       });
     }, [TOKYO, LIMA]);
-    const result = await ends;
-    await page.waitForTimeout(300);
+    const result = await stepWhile(page, ends);
+    await stepFor(page, 300);
     const down = steps((await samples(page)).samples);
+    await page.clock.resume();
     const lift = aroundOf(down, "lift", result.at);
     console.log(`height speed before ${lift.before.toFixed(3)}, after ${lift.after.toFixed(3)} (log a second); ${JSON.stringify(result)}`);
     expect(result.first.reason).toBe("redirected");
@@ -308,12 +342,12 @@ test.describe("a fly-to on the realistic Earth", () => {
     await page.mouse.up();
     expect((await going).reason).toBe("stopped");
     expect((await flyOf(earth)).flying).toBe(false);
-    // and so does the signal, for flyTo and for goToPlace
-    const signalled = earth.evaluate((el, tokyo) => {
+    // and so does the signal, for flyTo and for goToPlace (to London: the drag can end the move close to Tokyo, and a move there would be over before the signal)
+    const signalled = earth.evaluate((el, london) => {
       const stop = new AbortController();
       setTimeout(() => stop.abort(), 200);
-      return (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { signal?: AbortSignal }): Promise<{ reason: string }> }).flyTo(tokyo.lat, tokyo.lon, { signal: stop.signal });
-    }, TOKYO);
+      return (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { signal?: AbortSignal }): Promise<{ reason: string }> }).flyTo(london.lat, london.lon, { signal: stop.signal });
+    }, LONDON);
     expect((await signalled).reason).toBe("stopped");
     const placeStopped = await earth.evaluate(async (el) => {
       const stop = new AbortController();
@@ -346,7 +380,7 @@ test.describe("the tiles of a descent", () => {
     // each tile comes 100 ms after it is asked for, as over a network: a level fetched only when the camera needs it is still on its way then. The move and the network are both timed by the page's
     // own clock, moved by the test one frame at a time, so a machine that draws slowly does not bring the camera down before its tiles
     const TILE_MS = 100;
-    const FRAME_MS = 16;
+    const TILE_FRAME_MS = 16;
     let now = 0;
     let stepped = false;
     let waiting: { due: number; release: () => void }[] = [];
@@ -375,8 +409,8 @@ test.describe("the tiles of a descent", () => {
     // what the tiles are at each frame of the descent down to the finest level, read after the draw
     const frames: Frame[] = [];
     do {
-      await page.clock.fastForward(FRAME_MS);
-      now += FRAME_MS;
+      await page.clock.fastForward(TILE_FRAME_MS);
+      now += TILE_FRAME_MS;
       frames.push(await read());
       const due = waiting.filter((tile) => tile.due <= now);
       waiting = waiting.filter((tile) => tile.due > now);
