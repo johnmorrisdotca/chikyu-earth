@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Find satellites by kind** (MODULES-2187). English and Japanese tags cover the named satellites, their groups, imported orbit records and country outlines. The named finder matches tag words and counts the matching satellites by tag.
+
 ## 0.77.0 - 2026-12-22
 
 - **A descent has the edge of each finer level in hand too** (MODULES-1582). The camera ahead of a move now looks at a finer level from the height where that level begins, not from the lower height it has reached by then, so a tile at the very edge is no longer asked for a frame late. The browser check moves the page's clock frame by frame, so a slow machine measures the same descent as a fast one.

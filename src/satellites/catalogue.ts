@@ -475,18 +475,20 @@ function matchingEntries(text: string, { group, tag }: CatalogueSearchOptions): 
   const inside: CatalogueEntry[] = [];
   const tagged: CatalogueEntry[] = [];
   const variants: CatalogueEntry[] = [];
+  const descriptions: CatalogueEntry[] = [];
   const families = new Set<string>();
   for (const entry of candidates) {
     const name = squash(entry.name);
     const englishStart = wanted !== "" && name.startsWith(wanted);
-    const englishInside = wanted !== "" && (name.includes(wanted) || squash(entry.group).includes(wanted) || squash(entry.about).includes(wanted));
+    const englishInside = wanted !== "" && (name.includes(wanted) || squash(entry.group).includes(wanted));
     const jaName = japanese ? foldKana(SHORT_NAMES[entry.noradId]?.ja ?? entry.name).toLowerCase() : "";
     const labelJa = japanese ? foldKana(GROUPS_BY_ID.get(entry.group)?.labelJa ?? "").toLowerCase() : "";
     const jaStart = japanese && folded !== "" && jaName.startsWith(folded);
     const jaInside = japanese && folded !== "" && (jaName.includes(folded) || labelJa.includes(folded));
-    if (wanted !== "" && (String(entry.noradId) === wanted || name === wanted || squash(SHORT_NAMES[entry.noradId]?.en ?? "") === wanted) || japanese && jaName === folded) {
-      exact.push(entry);
-    } else if (englishStart || jaStart) starts.push(entry);
+    const exactEnglish = wanted !== "" && (String(entry.noradId) === wanted || name === wanted || squash(SHORT_NAMES[entry.noradId]?.en ?? "") === wanted);
+    const inDescription = wanted !== "" && squash(entry.about).includes(wanted);
+    if (exactEnglish || (japanese && jaName === folded)) exact.push(entry);
+    else if (englishStart || jaStart) starts.push(entry);
     else if (englishInside || jaInside) inside.push(entry);
     else if (entry.tags.some((id) => askedTags.has(id))) {
       const family = /^(SENTINEL-\d)[A-Z]$|^(LANDSAT|NOAA) \d+/.exec(entry.name);
@@ -496,15 +498,15 @@ function matchingEntries(text: string, { group, tag }: CatalogueSearchOptions): 
         if (id !== undefined) families.add(id);
         tagged.push(entry);
       }
-    }
+    } else if (inDescription) descriptions.push(entry);
   }
-  return [...exact, ...starts, ...inside, ...tagged, ...variants];
+  return [...exact, ...starts, ...inside, ...tagged, ...variants, ...descriptions];
 }
 
 /**
  * Find catalogue entries by name, group name, NORAD number or tag. Tag IDs, names, readings and search words work in either language.
  * An English or numeric query ignores case, spaces and punctuation, as before. Japanese is folded on both sides: letter case, character width (NFKC) and kana (`foldKana`: hiragana to katakana, small kana to full-size, the long-vowel mark left alone), so `はっぶる` finds `ハッブル`; kanji are matched as typed. The width fold is applied before the English comparison too.
- * Exact names and numbers come first, followed by name prefixes, text matches and tag-only matches.
+ * Exact names and numbers come first, followed by name prefixes, other names or groups, tags and descriptions.
  *
  * @param text - What the reader typed.
  * @param limit - The most entries to give back (8 by default).
