@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-## 0.77.0 - 2026-12-20
+## 0.77.0 - 2026-12-22
+
+- **A descent has the edge of each finer level in hand too** (MODULES-1582). The camera ahead of a move now looks 3% wider than the view, so a tile at the very edge is no longer asked for a frame late. `tilesInView` takes an optional `wider`. The browser check moves the page's clock frame by frame, so a slow machine measures the same descent as a fast one.
 
 - **Microma JP for Earth and sky labels** (MODULES-2171). The shared WOFF2 adds kana, with fallback for kanji. `loadMicromaJP` loads the font, and `loadMichroma` remains available as a deprecated alias.
 

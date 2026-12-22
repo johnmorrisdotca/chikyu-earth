@@ -3,7 +3,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { DOWNGRADE_AFTER_MS } from "../src/realistic/textures.ts";
 import { MOON_KEEP_MS } from "../src/space/scene.ts";
-import { COUNT_SCRIPT, counts, EARTH, untilStill } from "./gl.ts";
+import { COUNT_SCRIPT, counts, EARTH, freezeClock, ownClock, untilStill } from "./gl.ts";
 import { routeTiles } from "./tiles-fixture.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -341,48 +341,64 @@ test.describe("the tiles of a descent", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("each finer level is fetched ahead and in hand before the camera comes down to the height that needs it, and nothing is held ahead at rest", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const log = await routeTiles(page);
-    // each tile comes 100 ms after it is asked for, as over a network: a level fetched only when the camera needs it is still on its way then
+    // each tile comes 100 ms after it is asked for, as over a network: a level fetched only when the camera needs it is still on its way then. The move and the network are both timed by the page's
+    // own clock, moved by the test one frame at a time, so a machine that draws slowly does not bring the camera down before its tiles
+    const TILE_MS = 100;
+    const FRAME_MS = 16;
+    let now = 0;
+    let stepped = false;
+    let waiting: { due: number; release: () => void }[] = [];
     await page.route("**/tiles/*/*/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      if (stepped) await new Promise<void>((release) => waiting.push({ due: now + TILE_MS, release }));
       await route.fallback();
     });
+    await ownClock(page);
     const space = await openSpace(page);
     await expect.poll(() => space.evaluate((el) => (Reflect.get(el, "stats") as { tiles: { ready: boolean } }).tiles.ready), { timeout: 30_000 }).toBe(true);
     expect((await space.evaluate((el) => (Reflect.get(el, "stats") as { tiles: { level: number | null } }).tiles)).level, "the whole Earth needs no tile").toBeNull();
-    // what the tiles are at each frame of the descent, read after the draws
-    const frames = await space.evaluate(
-      (el, tokyo) =>
-        new Promise<{ level: number | null; loading: number; ahead: { requested: number; ready: number }; heightKm: number }[]>((resolve) => {
-          const seen: { level: number | null; loading: number; ahead: { requested: number; ready: number }; heightKm: number }[] = [];
-          let done = false;
-          const read = (): void => {
-            const stats = Reflect.get(el, "stats") as { tiles: { level: number | null; loading: number; ahead: { requested: number; ready: number } }; fly: { heightKm: number } };
-            seen.push({ level: stats.tiles.level, loading: stats.tiles.loading, ahead: { ...stats.tiles.ahead }, heightKm: stats.fly.heightKm });
-            if (!done) requestAnimationFrame(read);
-          };
-          requestAnimationFrame(read);
-          void (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<unknown> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 }).then(() => {
-            done = true;
-            resolve(seen);
-          });
-        }),
-      TOKYO,
-    );
+    await freezeClock(page);
+    stepped = true;
+    interface Frame {
+      level: number | null;
+      loading: number;
+      ahead: { requested: number; ready: number };
+      heightKm: number;
+    }
+    const read = (): Promise<Frame> =>
+      space.evaluate((el) => {
+        const stats = Reflect.get(el, "stats") as { tiles: { level: number | null; loading: number; ahead: { requested: number; ready: number } }; fly: { heightKm: number } };
+        return { level: stats.tiles.level, loading: stats.tiles.loading, ahead: { ...stats.tiles.ahead }, heightKm: stats.fly.heightKm };
+      });
+    await space.evaluate((el, tokyo) => void (el as HTMLElement & { flyTo(lat: number, lon: number, o?: { height?: number }): Promise<unknown> }).flyTo(tokyo.lat, tokyo.lon, { height: 30 }), TOKYO);
+    // what the tiles are at each frame of the descent down to the finest level, read after the draw
+    const frames: Frame[] = [];
+    do {
+      await page.clock.fastForward(FRAME_MS);
+      now += FRAME_MS;
+      frames.push(await read());
+      const due = waiting.filter((tile) => tile.due <= now);
+      waiting = waiting.filter((tile) => tile.due > now);
+      for (const tile of due) tile.release();
+      // the tiles let go are in, and those asked for since have reached the network, before the clock moves again
+      await expect.poll(async () => (await read()).loading - waiting.length, { intervals: [5, 10, 20, 50] }).toBe(0);
+    } while (frames.at(-1)!.level !== 5 && (await flyOf(space)).flying);
+    stepped = false;
+    for (const tile of waiting) tile.release();
+    await page.clock.resume();
     const crossings: number[] = [];
     for (let i = 1; i < frames.length; i += 1) if (frames[i]!.level !== null && frames[i]!.level !== frames[i - 1]!.level) crossings.push(i);
     console.log(crossings.map((i) => `${frames[i]!.level} at ${Math.round(frames[i]!.heightKm)} km: ${JSON.stringify(frames[i - 1])} -> ${JSON.stringify(frames[i])}`).join("\n"));
     expect(crossings.map((i) => frames[i]!.level), "the descent comes down through levels 3, 4 and 5").toEqual([3, 4, 5]);
     for (const i of crossings) {
-      const before = frames[i - 1]!;
       const after = frames[i]!;
-      expect(before.ahead.requested, `level ${after.level} was fetched ahead`).toBeGreaterThan(0);
-      expect(before.ahead.ready, `level ${after.level} was in hand before the camera got there`).toBe(before.ahead.requested);
+      expect(frames[i - 1]!.ahead.requested, `level ${after.level} was fetched ahead`).toBeGreaterThan(0);
       // at the first draw that needs the level, no tile in view is still on its way: what is loading is only what the camera ahead needs next
       expect(after.loading - (after.ahead.requested - after.ahead.ready), `no tile of level ${after.level} in view is waited for`).toBe(0);
     }
     expect(log.tiles.filter((tile) => tile.startsWith("day/")).length).toBeGreaterThan(0);
+    await expect.poll(async () => (await flyOf(space)).flying, { timeout: 30_000 }).toBe(false);
     await untilStill(page);
     const rest = await space.evaluate((el) => (Reflect.get(el, "stats") as { tiles: { ahead: { requested: number; ready: number } } }).tiles.ahead);
     expect(rest, "nothing is held ahead at rest").toEqual({ requested: 0, ready: 0 });

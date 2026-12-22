@@ -61,6 +61,8 @@ export const TILE_AHEAD_MS = 600;
 export const TILE_BUDGET = 72 * 1024 * 1024;
 
 const IN_FLIGHT = 6;
+/** How much wider the camera ahead looks, as a share of the view: it is worked out once a draw, so it first needs a level up to a draw's descent below the height where the view will, and sees a little less ground there. */
+const AHEAD_WIDER = 0.03;
 const NEW_PER_DRAW = 8;
 /** A finer tile fades in over this many milliseconds, then the loop stops. A reader who asked for less motion skips it. */
 const FADE_MS = 300;
@@ -462,7 +464,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     let level = tileLevel(camera.radius * ratio, day, baseDay);
     if (now !== undefined) level = aheadLevel(now, level, day, baseDay);
     while (level !== undefined) {
-      const tiles = tilesInView(level, camera, sun);
+      const tiles = tilesInView(level, camera, sun, now === undefined ? 0 : AHEAD_WIDER);
       const seen = new Set<string>();
       const dark: TileId[] = [];
       if (nightLayer) {
