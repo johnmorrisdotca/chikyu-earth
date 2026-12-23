@@ -4,6 +4,8 @@
 import { MAX_RECORDS } from "../data-door.ts";
 import type { ElementSet } from "../satellites/types.ts";
 import type { ObjectKind } from "./kinds.ts";
+import { classOfElements } from "./orbit.ts";
+import { expandTags } from "./tags.ts";
 
 /**
  * The radar size class Space-Track gives an object: small (under 0.1 square metres), medium or large (over 1).
@@ -42,6 +44,36 @@ export interface CatalogueRecord {
   /** The launch date, `yyyy-mm-dd`, or just the year. */
   launch?: string;
   size?: RadarSize;
+}
+
+/**
+ * A catalogue record read from OMM or a packed file, with kinds from its object type and orbit class.
+ *
+ * @example
+ * ```ts
+ * import type { TaggedCatalogueRecord } from "@johnmorrisdotca/chikyu-earth/catalogue";
+ *
+ * const isDebris = (record: TaggedCatalogueRecord): boolean => record.tags.includes("debris");
+ * console.log(typeof isDebris);
+ * ```
+ */
+export interface TaggedCatalogueRecord extends CatalogueRecord {
+  readonly tags: readonly string[];
+}
+
+const OBJECT_TAGS = { PAY: "payload", RB: "rocket-body", DEB: "debris", UNK: "unknown-object" } as const;
+const CLASS_TAGS = { leo: "low-earth-orbit", outer: "outer-low-orbit", meo: "medium-earth-orbit", geo: "geostationary-orbit", far: "far-orbit" } as const;
+
+// Derive on access so bulk reads can skip the calculation and edits to the record stay in sync.
+export function withRecordTags(record: CatalogueRecord): TaggedCatalogueRecord {
+  return {
+    ...record,
+    get tags() {
+      const orbit = classOfElements(this.set.MEAN_MOTION, this.set.ECCENTRICITY);
+      const kind = OBJECT_TAGS[this.kind];
+      return expandTags(orbit === null ? [kind] : [kind, CLASS_TAGS[orbit]]);
+    },
+  };
 }
 
 /**
@@ -226,11 +258,11 @@ export interface PackedCatalogue {
   /** Record `i` as an element set the satellites code reads. */
   setAt(i: number): ElementSet;
   /** Record `i` with what the catalogue says of it. */
-  recordAt(i: number): CatalogueRecord;
+  recordAt(i: number): TaggedCatalogueRecord;
   /** Every record as an element set. */
   sets(): ElementSet[];
   /** Every record. */
-  records(): CatalogueRecord[];
+  records(): TaggedCatalogueRecord[];
 }
 
 /**
@@ -313,7 +345,7 @@ export function unpackCatalogue(bytes: Uint8Array): PackedCatalogue {
     return set;
   };
   const kindAt = (i: number): ObjectKind => KINDS[kind[i]!] ?? "UNK";
-  const recordAt = (i: number): CatalogueRecord => {
+  const recordAt = (i: number): TaggedCatalogueRecord => {
     const record: CatalogueRecord = { set: setAt(i), kind: kindAt(i) };
     const owner = part(i, 2);
     const launch = part(i, 3);
@@ -321,7 +353,7 @@ export function unpackCatalogue(bytes: Uint8Array): PackedCatalogue {
     if (owner) record.owner = owner;
     if (launch) record.launch = launch;
     if (radar) record.size = radar;
-    return record;
+    return withRecordTags(record);
   };
   return {
     meta: metaValue,

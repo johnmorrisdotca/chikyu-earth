@@ -9,7 +9,7 @@ The documentation site, with every export's page, the guides in English and Japa
 - **Passes** — [guides/passes.md](guides/passes.md): `findPasses`, `skySvg`, `groundTrack` and `<chikyu-passes>`: when a satellite crosses the sky over a place, how it was checked against Skyfield, and why passes need fresh elements (Japanese: [guides/ja/passes.md](guides/ja/passes.md)).
 - **Riding along** — [ride-along.md](ride-along.md): `element.ride(target)`, the camera at a satellite, the Moon or a planet; [guides/ride-along.md](guides/ride-along.md) is the guide.
 - **Markers** — [markers.md](markers.md): `attachMarkers(element)`, groups, clusters, labels, events and the budget.
-- **The element** — `<chikyu-earth>` and its attributes are in the [README](../README.md#the-element).
+- **The element** — `<chikyu-earth>` and its attributes are in the [README](guides/controls-and-element.md#the-element).
 - **Drawing a string** — `globe(options)` returns the SVG. Options: `size`, `rotation`, `style`, `graticule`,
   or `centre` and `view` for the shared controls' camera.
 - **The shared view** — `src/view.ts` maps `{ yaw, tilt, zoom, panX, panY }` to d3-geo. If the home centre is

@@ -78,20 +78,25 @@ test("paused, nothing is drawn and no frame is asked for; at real time, at most 
 
 test("the pictures follow the zoom and go back after it, and nothing is held twice", async ({ page }) => {
   await open(page);
-  // three makes one empty texture of its own the first time a body with no picture is drawn: look at the planets once before counting.
+  // Both counts are of the same view at rest: a body out of sight keeps its pictures for MOON_KEEP_MS, so a count taken sooner may hold one that is about to go.
+  const atRest = async (): Promise<number> => {
+    await untilArrived(page);
+    await page.waitForTimeout(Math.max(DOWNGRADE_AFTER_MS, MOON_KEEP_MS) + 500);
+    return alive(await counts(page), "Texture");
+  };
   await jump(page, "Solar system");
   await settle(page, 1200);
+  const base = await atRest();
   await jump(page, "Earth");
   await settle(page, 1200);
-  const base = alive(await counts(page), "Texture");
+  const near = alive(await counts(page), "Texture");
   await page.locator("kazoku-view-controls").evaluate((el) => (Reflect.get(el, "controller") as { set(v: unknown, f: boolean, r: string): void }).set({ zoom: 2.5 }, true, "test"));
   await expect.poll(async () => (await statsOf(page)).tiers["day"] ?? 0).toBeGreaterThanOrEqual(2048);
   await settle(page, 1200);
-  expect(alive(await counts(page), "Texture")).toBeLessThanOrEqual(base + 5);
+  expect(alive(await counts(page), "Texture")).toBeLessThanOrEqual(near + 5);
   await jump(page, "Solar system");
   await expect.poll(async () => (await statsOf(page)).tiers["day"] ?? 1024, { timeout: 12_000 }).toBe(1024);
-  await settle(page, 2000);
-  expect(alive(await counts(page), "Texture"), "the larger pictures are freed again").toBe(base);
+  expect(await atRest(), "the larger pictures are freed again").toBe(base);
 });
 
 // The clock runs only while Play is on, and the replay bar leaves Play off for a reader who prefers reduced motion (the config's default): the tests that run time are of a reader with no preference.
@@ -355,12 +360,16 @@ test("zoomed in on Jupiter its moons are there, at the places the ephemeris give
 
 test("moons that have left the view are let go four seconds later even if nothing else is drawn: a view at rest asks for one more draw", async ({ page }) => {
   await open(page, `time=${NOV2}&speed=0&center=-100,40&bodies=realistic`);
+  // a far moon of another planet may stand in the Earth's own view, and is held as long as it is in it
+  await jump(page, "Earth");
+  await untilArrived(page);
+  const { moons } = (await bodiesOf(page)).bodies;
   await jump(page, "Jupiter and its moons");
-  await expect.poll(async () => (await bodiesOf(page)).bodies.moons, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
-  expect((await bodiesOf(page)).bodies.held, "the moons shown are held").toBeGreaterThanOrEqual(2);
+  await expect.poll(async () => (await bodiesOf(page)).bodies.moons, { timeout: 30_000 }).toBeGreaterThanOrEqual(moons + 2);
+  expect((await bodiesOf(page)).bodies.held, "the moons shown are held").toBeGreaterThanOrEqual(moons + 2);
   await jump(page, "Earth");
   // no further input: the view is at rest and draws nothing, so only the timer can bring the draw that lets the moons go (their drawings are freed, the planet's own stays)
-  await expect.poll(async () => (await bodiesOf(page)).bodies.held, { timeout: 12_000, message: "the moons are let go" }).toBe(0);
+  await expect.poll(async () => (await bodiesOf(page)).bodies.held, { timeout: 12_000, message: "the moons are let go" }).toBe(moons);
 });
 
 /** The share of the pixels of the Earth's disc (the middle of the view) that are not nearly black. */

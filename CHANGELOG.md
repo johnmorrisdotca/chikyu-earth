@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 0.79.1 - 2026-12-23
+
+### Fixed
+
+- Buttons, tabs and other controls are no longer selected as text when they are pressed or dragged.
+
+## 0.79.0 - 2026-12-22
+
+- **Find satellites by kind** (MODULES-2187). English and Japanese tags cover the named satellites, their groups, imported orbit records and country outlines. The named finder matches tag words and counts the matching satellites by tag. `findInCatalogue` now ranks a match found only in a description after a match in the tags, and `CountryProps` and `CatalogueEntry` now require `tags`, so code that builds them by hand must add it.
+
+- **The README is in English and Japanese.** Each part is in English and then in plain Japanese, and the longer detail moved into guides, so the whole page fits on npm.
+
+## 0.78.0 - 2026-12-22
+
+- **The country outlines come from chizu 2** (`^2.3.0`, previously `^1.17.1`). Somaliland is drawn with Somalia and northern Cyprus with Cyprus, as the United Nations lists them. A project that also uses chizu 2 now installs it once.
+
+- The browser check of the pictures held in the space view compares the same view at rest before and after a zoom.
+
 ## 0.77.0 - 2026-12-22
 
 - **A descent has the edge of each finer level in hand too** (MODULES-1582). The camera ahead of a move now looks at a finer level from the height where that level begins, not from the lower height it has reached by then, so a tile at the very edge is no longer asked for a frame late. The browser check moves the page's clock frame by frame, so a slow machine measures the same descent as a fast one.

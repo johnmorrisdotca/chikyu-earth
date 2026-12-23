@@ -122,6 +122,7 @@ const CSS = `
 .cm-label:focus-visible{outline:2px solid #6cd0ff;outline-offset:1px}
 .cm-label[hidden]{display:none}
 .cm-list{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.cm-labels,.cm-label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `;
 
 const EDGE = 16;
