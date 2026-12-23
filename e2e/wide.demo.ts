@@ -131,13 +131,13 @@ test.describe("the toggle, the T key and the address", () => {
   test("the toggle speaks the page's language, and follows the family chooser", async ({ page }) => {
     await open(page);
     await expect(page.locator(TOGGLE).getByRole("button")).toContainText("Wide");
-    await page.locator("header kazoku-menu.fam-menu button.opener").click();
+    await page.locator("kazoku-language-picker .opener").click();
     await page.locator('kazoku-language-picker button[data-v="ja"]').click();
     await page.keyboard.press("Escape");
     await expect(page.locator(TOGGLE).getByRole("button")).toContainText("ワイド");
     await page.keyboard.press("t");
     await expect(page.locator(TOGGLE).getByRole("button")).toContainText("標準");
-    await page.locator("header kazoku-menu.fam-menu button.opener").click();
+    await page.locator("kazoku-language-picker .opener").click();
     await page.locator('kazoku-language-picker button[data-v="en"]').click();
     await page.keyboard.press("Escape");
     await expect(page.locator(TOGGLE).getByRole("button")).toContainText("Normal");

@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@johnmorrisdotca/chizu':
-        specifier: ^2.3.0
-        version: 2.3.0(@johnmorrisdotca/kuni@1.22.0)
+        specifier: ^2.4.0
+        version: 2.4.0(@johnmorrisdotca/kuni@1.23.0)
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^1.9.0
-        version: 1.9.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
+        specifier: ^1.10.1
+        version: 1.10.1(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
@@ -37,14 +37,14 @@ importers:
         specifier: 2.6.10
         version: 2.6.10
       '@johnmorrisdotca/hata':
-        specifier: ^1.36.0
-        version: 1.36.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3))
+        specifier: ^1.37.0
+        version: 1.37.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3))
       '@johnmorrisdotca/hoshi-stars':
-        specifier: ^1.3.0
-        version: 1.3.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
+        specifier: ^1.4.0
+        version: 1.4.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
       '@johnmorrisdotca/kuni':
-        specifier: ^1.22.0
-        version: 1.22.0
+        specifier: ^1.23.0
+        version: 1.23.0
       '@johnmorrisdotca/wakusei-planets':
         specifier: ^1.4.0
         version: 1.4.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
@@ -423,8 +423,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@johnmorrisdotca/chizu@2.3.0':
-    resolution: {integrity: sha512-PGNCYIlAwC4dOcY/eX8fYYOLJPVAnlbld9hYPrhLK6+5HBlrrVPlDWaka9SN14H5T6Qit2mOSzznsWXakxpVnQ==}
+  '@johnmorrisdotca/chizu@2.4.0':
+    resolution: {integrity: sha512-x0j/w9nuLHUHsEVavo2jho+Z6gmDxwIk7yffWdkALZq9LmKxg2ywN9+1VTwXp7KOTt65mnStSkyI1dgrXrtEVA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@johnmorrisdotca/kuni': '>=1.6.0'
@@ -432,8 +432,8 @@ packages:
       '@johnmorrisdotca/kuni':
         optional: true
 
-  '@johnmorrisdotca/hata@1.36.0':
-    resolution: {integrity: sha512-ve2fMbTniLPOCrTmJYkdEAEz9Yrf/yMBl4Fy/ZuNGQl5Z03Em2Soi8K/GXZoGu2+PDW12lva1PYdgINurQdZ2Q==}
+  '@johnmorrisdotca/hata@1.37.0':
+    resolution: {integrity: sha512-8I3ak7C/kDiV1256iFYdbvLL0DQos5YzmtqorCUhHGY0yFBfo8qiUzdaUGmGWW3pZ5W9DS+Ajf1W6ERb9mdLjw==}
     engines: {node: '>=24'}
     peerDependencies:
       react: '>=18'
@@ -447,8 +447,8 @@ packages:
       vue:
         optional: true
 
-  '@johnmorrisdotca/hoshi-stars@1.3.0':
-    resolution: {integrity: sha512-7pGVwd60XoaUY6/Q3xhnYx7AozRmAqWUq92e3etmTHVfCewTJGxnzdPChFxiNdDEdzZb4/++EQ74/tH3skyImg==}
+  '@johnmorrisdotca/hoshi-stars@1.4.0':
+    resolution: {integrity: sha512-5uoN1R7xkoVAmjZ/YfhXvAEpmZUtP4zik7LzOsfMzOoSt6Z59ubu+FKBfcVnrQqCJPRIsrW6ZYGBXtYj52iOUQ==}
     engines: {node: '>=22'}
     peerDependencies:
       three: '>=0.160.0'
@@ -456,8 +456,8 @@ packages:
       three:
         optional: true
 
-  '@johnmorrisdotca/kazoku-ui@1.9.0':
-    resolution: {integrity: sha512-Q8Ee066wvrc521uUKaQZO2li/I1c2Ql0kr2t3NvzL++9F26bqrHuojvlgBlGNGFiInHy6thgyW9WRzAlUL+qNA==}
+  '@johnmorrisdotca/kazoku-ui@1.10.1':
+    resolution: {integrity: sha512-MRfI0C+yYnCuIdk37Dv3VEa5wabVXyi922Ngg7YpzwSbi+Hy6cJXMhoO4w3/ifq/WXF2V2lm0kWmcyedxGdmpw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -478,8 +478,8 @@ packages:
       typescript:
         optional: true
 
-  '@johnmorrisdotca/kuni@1.22.0':
-    resolution: {integrity: sha512-AiVOLGgP9RlGWoK394Ka/+OBGz2/n1xfCK/iR5IUxz/Tc/NVByhmxsYqQu0o1esJywJBPPzpkMqbh/3nl60hwg==}
+  '@johnmorrisdotca/kuni@1.23.0':
+    resolution: {integrity: sha512-LIVCHHW4L8sUrZTSLY1XTSxNV/RR0XTk2y31s+NiTxA83MIbDNjmTckls2zjHgX4/+4CeJNeY+OgYISkDjRjNA==}
     engines: {node: '>=24'}
 
   '@johnmorrisdotca/wakusei-planets@1.4.0':
@@ -1701,19 +1701,19 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@johnmorrisdotca/chizu@2.3.0(@johnmorrisdotca/kuni@1.22.0)':
+  '@johnmorrisdotca/chizu@2.4.0(@johnmorrisdotca/kuni@1.23.0)':
     optionalDependencies:
-      '@johnmorrisdotca/kuni': 1.22.0
+      '@johnmorrisdotca/kuni': 1.23.0
 
-  '@johnmorrisdotca/hata@1.36.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3))':
+  '@johnmorrisdotca/hata@1.37.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3))':
     optionalDependencies:
       react: 19.3.1
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
       vue: 3.5.44(typescript@5.9.3)
 
-  '@johnmorrisdotca/hoshi-stars@1.3.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
+  '@johnmorrisdotca/hoshi-stars@1.4.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.9.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.1(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
     optionalDependencies:
       three: 0.186.1
     transitivePeerDependencies:
@@ -1722,7 +1722,7 @@ snapshots:
       - pagefind
       - typescript
 
-  '@johnmorrisdotca/kazoku-ui@1.9.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@1.10.1(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
     optionalDependencies:
       esbuild: 0.25.12
       marked: 18.1.2
@@ -1730,11 +1730,11 @@ snapshots:
       three: 0.186.1
       typescript: 5.9.3
 
-  '@johnmorrisdotca/kuni@1.22.0': {}
+  '@johnmorrisdotca/kuni@1.23.0': {}
 
   '@johnmorrisdotca/wakusei-planets@1.4.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
     dependencies:
-      '@johnmorrisdotca/kazoku-ui': 1.9.0(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
+      '@johnmorrisdotca/kazoku-ui': 1.10.1(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
     optionalDependencies:
       astronomy-engine: 2.1.19
       three: 0.186.1
