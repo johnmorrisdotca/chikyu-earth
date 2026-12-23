@@ -1,7 +1,7 @@
 // Makes the files of the whole Earth-orbit catalogue the site hosts (demo/catalogue/): four packed groups (working satellites, inactive payloads, rocket bodies, debris) and manifest.json.
 //   node scripts/catalogue.ts fetch                          the scheduled build's job: one Space-Track login, ONE gp ask (every object on orbit), a pause, ONE satcat ask (only after 17:00 UTC); stops at the first answer that is not 200
 //                                                            and keeps the last files, saying their age. Needs SPACETRACK_USER and SPACETRACK_PASSWORD. Payloads are ONE group (`payloads`) unless CATALOGUE_WORKING_LIST=celestrak,
-//                                                            which adds ONE CelesTrak ask for its list of active satellites and splits them into `working` and `inactive` (that source is not yet approved: off by default)
+//                                                            which adds ONE CelesTrak ask for its list of active satellites and splits them into `working` and `inactive` (off by default and requires approval for this use)
 //   node scripts/catalogue.ts previous <address or directory> carry the files already on the site into demo/catalogue when they are newer than the ones there; asks nobody but the site itself
 //   node scripts/catalogue.ts from-files <gp.json> <satcat.json or -> <active.csv or -> <time retrieved, UTC>   make the files from files already downloaded; fetches nothing (a test, or a first run by hand)
 //   node scripts/catalogue.ts check <dir> [--optional]       the files hold what the site needs: exits with 1 if not (`--optional` passes when there are no files at all)
