@@ -149,6 +149,7 @@ const CSS = `
 .facts dd{margin:0;font-variant-numeric:tabular-nums}
 .empty{margin:12px 0;opacity:.85}
 .credit{margin:8px 0 0;font-size:.8em;opacity:.7}
+:where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `;
 
 interface Formats {
