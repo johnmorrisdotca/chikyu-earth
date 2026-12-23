@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/chikyu-earth",
-  "version": "0.79.0",
+  "version": "0.79.1",
   "description": "Chikyu Earth 地球 — A line-drawn globe for the web: country outlines that turn at the Earth's own rate, centred on the place you give it, with an optional realistic Earth from space (three.js), the Sun, Moon and planets, satellites on their orbits, and markers for any place. A web component and an SVG string.",
   "keywords": [
     "earth",
@@ -252,7 +252,7 @@
   },
   "dependencies": {
     "@johnmorrisdotca/chizu": "^2.4.0",
-    "@johnmorrisdotca/kazoku-ui": "^1.10.1",
+    "@johnmorrisdotca/kazoku-ui": "^1.10.2",
     "d3-geo": "^3.1.1"
   },
   "peerDependencies": {
@@ -293,7 +293,7 @@
     "@johnmorrisdotca/hata": "^1.37.0",
     "@johnmorrisdotca/hoshi-stars": "^1.4.0",
     "@johnmorrisdotca/kuni": "^1.23.0",
-    "@johnmorrisdotca/wakusei-planets": "^1.4.0",
+    "@johnmorrisdotca/wakusei-planets": "^1.5.0",
     "@playwright/test": "1.64.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/d3-geo": "^3.1.0",

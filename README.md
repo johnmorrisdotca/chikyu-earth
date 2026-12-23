@@ -271,7 +271,7 @@ Each guide has a Japanese twin in [docs/guides/ja](docs/guides/ja/getting-starte
 
 ## How to cite / 引用方法
 
-> Morris, J. (2026). *Chikyu Earth* (version 0.79.0) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
+> Morris, J. (2026). *Chikyu Earth* (version 0.79.1) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
 
 GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gives BibTeX and APA. Cite the version you used (`npm ls @johnmorrisdotca/chikyu-earth`), and credit the sources behind the numbers and pictures: [NOTICE.md](NOTICE.md) says who made each one and under what terms.
 
@@ -330,10 +330,10 @@ Chikyu（地球、ちきゅう）は、英語の Earth にあたる日本語で�
 ## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
-Chikyu Earth is one of forty-four packages, each made for the same site, each at
+Chikyu Earth is one of forty-five packages, each made for the same site, each at
 [github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). The code of every one is MIT.
 
-Chikyu Earth は、同じサイトのために作られた 44 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあり、コードはすべて MIT ライセンスです。
+Chikyu Earth は、同じサイトのために作られた 45 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあり、コードはすべて MIT ライセンスです。
 
 **Games — board / ボードゲーム**
 
@@ -415,7 +415,7 @@ Chikyu Earth は、同じサイトのために作られた 44 個のパッケー
 
 **Geography & data / 地理とデータ**
 
-- [address-plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): addresses in seven countries.
+- [Address Plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): addresses in seven countries.
   7か国の住所。
 - [Chizu](https://github.com/johnmorrisdotca/chizu) (地図), [demo](https://johnmorrisdotca.github.io/chizu/): maps of the world and its regions.
   世界と各地域の地図。
@@ -448,15 +448,20 @@ Chikyu Earth は、同じサイトのために作られた 44 個のパッケー
 - [Kamon Crests](https://github.com/johnmorrisdotca/kamon-crests) (家紋), [demo](https://johnmorrisdotca.github.io/kamon-crests/): Japanese family crests as SVG.
   日本の家紋を SVG で。
 
+**Fonts / フォント**
+
+- [Microma JP](https://github.com/johnmorrisdotca/michroma-jp) (ミクロマ): a wide Latin and kana display font.
+  横長の欧文・かな書体。
+
 **Developer tools / 開発ツール**
 
 - [REST in Pieces](https://github.com/spxis/rest-in-pieces) (レスト・イン・ピーシーズ), [demo](https://spxis.github.io/rest-in-pieces/): seeded test data and REST APIs.
   シード値で再現できるテストデータと REST API。
 
 
-**This package is Chikyu Earth.** The demos of all forty-four share one header and footer, so each links the rest.
+**This package is Chikyu Earth.** The demos of all forty-five share one header and footer, so each links the rest.
 
-**このパッケージは Chikyu Earth です。** 44 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
+**このパッケージは Chikyu Earth です。** 45 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->
 
 ## The rest / 関連資料

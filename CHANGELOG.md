@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.79.1 - 2026-12-23
+
+### Fixed
+
+- Buttons, tabs and other controls are no longer selected as text when they are pressed or dragged.
+
 ## 0.79.0 - 2026-12-22
 
 - **Find satellites by kind** (MODULES-2187). English and Japanese tags cover the named satellites, their groups, imported orbit records and country outlines. The named finder matches tag words and counts the matching satellites by tag. `findInCatalogue` now ranks a match found only in a description after a match in the tags, and `CountryProps` and `CatalogueEntry` now require `tags`, so code that builds them by hand must add it.
