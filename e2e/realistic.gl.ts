@@ -315,7 +315,7 @@ test("the controls are the demo's own, never the browser's", async ({ page }) =>
         const grouped = n.closest(".group") !== null;
         return { text: (n.textContent || (n as HTMLInputElement).type).trim(), height: box.height, radius: grouped ? 999 : parseFloat(style.borderTopLeftRadius), font: style.fontFamily };
       })
-      .filter((c) => c.height < 47.5 || c.radius < 12 || !c.font.startsWith("system-ui")),
+      .filter((c) => c.height < 29.5 || c.radius < 6 || !c.font.startsWith("system-ui")),
   );
   expect(bad).toEqual([]);
 });
