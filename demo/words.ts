@@ -392,7 +392,7 @@ export const WORDS: Record<"en" | "ja", Record<string, string>> = {
   ja: {
     pitch: "世界の国の輪郭を線で描いた地球儀です。地球と同じ速さで回ります。宇宙から見たような地球と、好きな場所の目印も使えます。",
     name: "「地球」(ちきゅう) は、私たちが住む星の名前です。",
-    nameLink: "名前について（英語）",
+    nameLink: "名前について",
     foot: "ウェブ用の地球儀です（MITライセンス）。出典：国の輪郭はNatural Earth、地球の画像はNASA、衛星の軌道データはCelesTrakとSpace-Track.org。",
     creditsAll: "出典の一覧（NOTICE.md）",
     pageMap: "地球儀",
