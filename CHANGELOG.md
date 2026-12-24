@@ -8,6 +8,8 @@
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer. / 同じアドレスへの同時の呼び出しは、提供元への問い合わせを1回にします。途中で切れた応答は、応答がないときと同じに扱います。
 - Passes and ground tracks give nothing for a time that is not a number, and no longer run without end. / 時刻が数値でないとき、通過予報と地上の軌跡は空になり、処理が終わらないこともなくなりました。
 - The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once. / 星の名前を表示する地球と宇宙の表示を取り外すたびに残っていた処理がなくなり、選んだ星の通知は1回になります。
+- What a page sets on an element by property stays: set before the element is on the page or before its tag is registered, and through removal and return. / ページがプロパティで設定した値は残ります。要素をページに置く前やタグを登録する前に設定した値も、取り外して戻した後も同じです。
+- A time property that is not a time reads as "now", and a centre that is not a place is ignored. / 時刻のプロパティに時刻でない値を入れると「現在」として扱い、場所でない中心は無視します。
 
 ## 0.79.2 - 2026-12-24
 

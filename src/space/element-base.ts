@@ -1,5 +1,6 @@
 // <chikyu-space>: the Earth, the Moon, the Sun and the planets where they are at a date and time, drawn with three.js through kazoku-ui's shared renderer. Optional:
 // the line globe and the Earth from space need neither this nor astronomy-engine. It draws only when something changes, at most 30 times a second.
+import { upgradeProperties } from "../upgrade.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { carryControls, wrapYaw, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
@@ -479,6 +480,9 @@ export class ChikyuSpace extends HTMLElement {
   /** The name and the faint orbit while the pointer rests on a satellite. */
   #hover: SatelliteHover | undefined;
   #pathControls: PathControls | undefined;
+  #pick: string | null = null;
+  /** Paths and looks set while there is nothing to hand them to yet. */
+  #early: ((controls: PathControls) => void)[] = [];
   /** The ease of `follow` from one share to the next, if one is running. */
   #followTimer: ReturnType<typeof setTimeout> | undefined;
   #focusBeforeRide: BodyName = "Earth";
@@ -522,20 +526,8 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProperties(this);
     document.fonts?.addEventListener?.("loadingdone", this.#onFonts);
-    this.#model.centre = readCentre(this.getAttribute("center")) ?? this.#model.centre;
-    this.#mode = readTime(this.getAttribute("time"));
-    this.#model.time = this.#mode === "now" ? Date.now() : this.#mode;
-    this.#speed = this.#readSpeed();
-    this.#model.mode = this.getAttribute("scale") === "true" ? "true" : "compressed";
-    this.#model.labels = this.getAttribute("labels") !== "off";
-    this.#model.orbits = this.getAttribute("orbits") !== "off";
-    this.#model.bodies = this.getAttribute("bodies") ?? "";
-    this.#model.light = readLight(this.getAttribute("light"));
-    this.#model.camera = readCamera(this.getAttribute("camera"));
-    this.#model.cloudDrift = Number.isFinite(Number(this.getAttribute("cloud-drift") ?? "0")) ? Number(this.getAttribute("cloud-drift") ?? "0") : 0;
-    this.#model.cloudFade = readCloudFade(this.getAttribute("cloud-fade"));
-    this.#model.earth = { size: readNumber(this.getAttribute("earth-size"), DEFAULT_EARTH_SIZE, 0.02, 50), x: readNumber(this.getAttribute("earth-x"), 0.5, -2, 3), y: readNumber(this.getAttribute("earth-y"), 0.5, -2, 3) };
     this.#model.stepMs = Math.max(1000, Math.abs(this.#speed) * 1000);
     this.#model.speed = this.#speed;
     if (!this.hasAttribute("role")) {
@@ -565,6 +557,7 @@ export class ChikyuSpace extends HTMLElement {
     });
     this.#sky.setStyle(this.#skyStyle);
     this.#sky.setKeepClear(this.#keepClear);
+    if (this.#pick !== null) this.#sky.pick(this.#pick);
     this.#placeLayer = createPlaceLayer(root.getElementById("places")!);
     this.#here = this.#openHereCity();
     this.#placeList = readPlaces(this.getAttribute("places"));
@@ -574,7 +567,6 @@ export class ChikyuSpace extends HTMLElement {
     this.#placeLayer.layers = readPlaceLayers(this.getAttribute("place-layers"));
     this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"), this.#ownRole);
     this.#placeKeys.sync(this.#placeList.length);
-    this.#dimOccluded = this.getAttribute("dim-occluded") !== "off";
     this.#placeLayer.dimOccluded = this.#dimOccluded;
     this.#cities = createCityHost({
       root,
@@ -687,6 +679,7 @@ export class ChikyuSpace extends HTMLElement {
         this.dispatchEvent(new CustomEvent("chikyu-ready"));
       } else if (this.#state === "loading") this.#set("unavailable");
     });
+    if (this.#mode === "now") this.#model.time = Date.now();
     this.#last = performance.now();
     this.#schedule();
     this.addEventListener("pointerdown", this.#down);
@@ -712,6 +705,7 @@ export class ChikyuSpace extends HTMLElement {
       pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
       riding: () => this.#model.ride !== null,
     });
+    for (const set of this.#early.splice(0)) set(this.#pathControls);
     this.#pathControls.sync();
     // before the shared hands (which hear it after this): a plain wheel in an immersive view zooms
     this.addEventListener("wheel", this.#wheel, { capture: true, passive: false });
@@ -757,6 +751,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#view = undefined;
     this.#taken?.release();
     this.#taken = undefined;
+    if (this.#sky?.stats.loaded) this.#pick = this.#sky.picked;
     this.#sky?.dispose();
     this.#sky = undefined;
     this.#here?.dispose();
@@ -1057,9 +1052,10 @@ export class ChikyuSpace extends HTMLElement {
    * Picking needs `constellation-lines`. `constellation-culture` (`iau` by default, `western`, `japanese` or `chinese`; each is fetched only when asked for, and the value is exactly what the page sets) makes the figures, the pick and the names those of that sky culture. The attribute `constellation-names` (off by default) writes the name of every figure in view at the middle of the part of it that is on the picture, quieter than the star names and clear of them, of the Earth, the Moon, the Sun, the places and satellites named, and of the places kept clear (`keepClear`).
    */
   get constellation(): string | null {
-    return this.#sky?.picked ?? null;
+    return this.#sky ? this.#sky.picked : this.#pick;
   }
   set constellation(value: string | null) {
+    this.#pick = value;
     this.#sky?.pick(value);
   }
 
@@ -1748,6 +1744,7 @@ export class ChikyuSpace extends HTMLElement {
     return { ...this.#model.centre };
   }
   set centre(value: GeoPoint) {
+    if (!Number.isFinite(Number(value?.lat)) || !Number.isFinite(Number(value?.lon))) return;
     this.#model.centre = { ...value };
     this.#model.cameraSpin = null;
     this.#gate?.request();
@@ -1874,7 +1871,8 @@ export class ChikyuSpace extends HTMLElement {
     return this.#model.time;
   }
   set time(value: number | Date | "now") {
-    this.#mode = value instanceof Date ? value.getTime() : value;
+    const at = value instanceof Date ? value.getTime() : typeof value === "number" ? value : readTime(value ?? null);
+    this.#mode = at === "now" || Number.isNaN(new Date(at).getTime()) ? "now" : at;
     this.#model.time = this.#mode === "now" ? Date.now() : this.#mode;
     this.#model.cameraSpin = null;
     this.#last = performance.now();
@@ -1888,7 +1886,7 @@ export class ChikyuSpace extends HTMLElement {
   }
   set speed(value: number) {
     // time up to this moment is calculated at the old speed, so a hold keeps the moment the reader saw last
-    if (this.#speed !== 0 && this.isConnected) this.#advance(performance.now());
+    if (this.#speed !== 0 && this.isConnected && this.#stage) this.#advance(performance.now());
     const was = this.#speed;
     if (this.isConnected && this.#view) this.#played = true;
     this.#speed = Number.isFinite(value) ? value : 1;
@@ -2892,7 +2890,11 @@ export class ChikyuSpace extends HTMLElement {
    * ```
    */
   setPaths(list: readonly PathRequest[]): void {
-    this.#pathControls?.setPaths(list);
+    if (this.#pathControls) this.#pathControls.setPaths(list);
+    else {
+      const kept = [...list];
+      this.#early.push((controls) => controls.setPaths(kept));
+    }
   }
   /** The paths in use, as set (the last 16). Setting it is `setPaths`. */
   get paths(): PathRequest[] {
@@ -2918,7 +2920,8 @@ export class ChikyuSpace extends HTMLElement {
    * ```
    */
   setPathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>, replace = false): void {
-    this.#pathControls?.setStyles(table, replace);
+    if (this.#pathControls) this.#pathControls.setStyles(table, replace);
+    else this.#early.push((controls) => controls.setStyles(table, replace));
   }
   /** The table of looks in use, whole: the built-in ones with the page's own over them. A copy. */
   get pathStyles(): Record<string, PathStyle> {

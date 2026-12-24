@@ -1,6 +1,7 @@
 // <chikyu-earth-realistic>: the Earth from space as a web component, drawn by kazoku-ui's shared 3D renderer (one WebGL context for the
 // page) with three.js, which is the page's own. Optional entry point: the flat `<chikyu-earth>` needs neither. It draws only when something
 // changes, at most 30 times a second, and nothing at all while it is out of view or the tab is hidden.
+import { upgradeProperties } from "../upgrade.ts";
 import { carryControls, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
@@ -274,6 +275,9 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** The name and the faint orbit while the pointer rests on a satellite. */
   #hover: SatelliteHover | undefined;
   #pathControls: PathControls | undefined;
+  #pick: string | null = null;
+  /** Paths and looks set while there is nothing to hand them to yet. */
+  #early: ((controls: PathControls) => void)[] = [];
   #reach: string | null = null;
   /** The page has set a `speed` since the element came into the page: for a reader who prefers reduced motion, that is the Play that lets meteors start. */
   #played = false;
@@ -296,18 +300,9 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #restored = (): void => this.#set("live");
 
   connectedCallback(): void {
-    this.#model.centre = readCentre(this.getAttribute("center")) ?? this.#model.centre;
-    this.#mode = readTime(this.getAttribute("time"));
-    this.#model.time = this.#mode === "now" ? Date.now() : this.#mode;
-    this.#speed = readSpeed(this.getAttribute("speed"));
+    upgradeProperties(this);
+    if (this.#mode === "now") this.#model.time = Date.now();
     this.#last = performance.now();
-    this.#model.clouds = this.getAttribute("clouds") !== "off";
-    this.#model.lights = this.getAttribute("lights") !== "off";
-    this.#model.light = readLight(this.getAttribute("light"));
-    this.#model.camera = readCamera(this.getAttribute("camera"));
-    this.#model.cloudDrift = readDrift(this.getAttribute("cloud-drift"));
-    this.#model.cloudFade = readCloudFade(this.getAttribute("cloud-fade"));
-    this.#model.airThickness = readAirThickness(this.getAttribute("air-thickness"));
     this.#applyBodyLabel();
     this.#door.book.ownOnly(this.getAttribute("data") === "own");
     this.#model.speed = this.speed;
@@ -335,6 +330,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     });
     this.#sky.setStyle(this.#skyStyle);
     this.#sky.setKeepClear(this.#keepClear);
+    if (this.#pick !== null) this.#sky.pick(this.#pick);
     this.#placeLayer = createPlaceLayer(root.getElementById("places")!);
     this.#here = this.#openHereCity();
     this.#placeList = readPlaces(this.getAttribute("places"));
@@ -503,6 +499,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
       riding: () => false,
     });
+    for (const set of this.#early.splice(0)) set(this.#pathControls);
     this.#pathControls.sync();
     this.#startTick();
     document.addEventListener("visibilitychange", this.#onVisible);
@@ -533,6 +530,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#view = undefined;
     this.#taken?.release();
     this.#taken = undefined;
+    if (this.#sky?.stats.loaded) this.#pick = this.#sky.picked;
     this.#sky?.dispose();
     this.#sky = undefined;
     this.#here?.dispose();
@@ -748,9 +746,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * Picking needs `constellation-lines`. `constellation-culture` (`iau` by default, `western`, `japanese` or `chinese`; each is fetched only when asked for, and the value is exactly what the page sets) makes the figures, the pick and the names those of that sky culture. The attribute `constellation-names` (off by default) writes the name of every figure in view at the middle of the part of it that is on the picture, quieter than the star names and clear of them, of the Earth, the Moon, the Sun, the places and satellites named, and of the places kept clear (`keepClear`).
    */
   get constellation(): string | null {
-    return this.#sky?.picked ?? null;
+    return this.#sky ? this.#sky.picked : this.#pick;
   }
   set constellation(value: string | null) {
+    this.#pick = value;
     this.#sky?.pick(value);
   }
 
@@ -1474,6 +1473,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return { ...this.#model.centre };
   }
   set centre(value: GeoPoint) {
+    if (!Number.isFinite(Number(value?.lat)) || !Number.isFinite(Number(value?.lon))) return;
     this.#model.centre = { ...value };
     this.#model.cameraSpin = null;
     this.#gate?.soon();
@@ -1506,7 +1506,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return this.#mode === "now" && this.speed === 1 ? "now" : this.#model.time;
   }
   set time(value: number | Date | "now") {
-    this.#mode = value instanceof Date ? value.getTime() : value;
+    const at = value instanceof Date ? value.getTime() : typeof value === "number" ? value : readTime(value ?? null);
+    this.#mode = at === "now" || Number.isNaN(new Date(at).getTime()) ? "now" : at;
     if (this.#mode === "now") this.#model.time = Date.now();
     else this.#model.time = this.#mode;
     this.#model.cameraSpin = null;
@@ -1529,7 +1530,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   }
 
   #setSpeed(next: number | null): void {
-    if (this.isConnected && this.speed !== 0) this.#advance(performance.now());
+    if (this.isConnected && this.#stage && this.speed !== 0) this.#advance(performance.now());
     if (this.isConnected && this.#view) this.#played = true;
     this.#speed = next;
     this.#model.speed = this.speed;
@@ -1943,7 +1944,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   setPaths(list: readonly PathRequest[]): void {
-    this.#pathControls?.setPaths(list);
+    if (this.#pathControls) this.#pathControls.setPaths(list);
+    else {
+      const kept = [...list];
+      this.#early.push((controls) => controls.setPaths(kept));
+    }
   }
   /** The paths in use, as set (the last 16). Setting it is `setPaths`. */
   get paths(): PathRequest[] {
@@ -1969,7 +1974,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   setPathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>, replace = false): void {
-    this.#pathControls?.setStyles(table, replace);
+    if (this.#pathControls) this.#pathControls.setStyles(table, replace);
+    else this.#early.push((controls) => controls.setStyles(table, replace));
   }
   /** The table of looks in use, whole: the built-in ones with the page's own over them. A copy. */
   get pathStyles(): Record<string, PathStyle> {

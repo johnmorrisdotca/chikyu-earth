@@ -1,5 +1,6 @@
 // <chikyu-track>: one satellite on chizu's flat world map. The land is chizu's. This element hands it the ground track, the point under the satellite and the night side.
 // Nothing is drawn at rest, out of view or in a hidden tab. A live clock steps every ten seconds, and only then. No WebGL. This file registers nothing: `@johnmorrisdotca/chikyu-earth/track/define` does.
+import { upgradeProperties } from "../upgrade.ts";
 import type { ChizuOverlay } from "@johnmorrisdotca/chizu";
 import { ChizuMapElement, defineMap } from "@johnmorrisdotca/chizu/element";
 import type { ElementSet } from "../satellites/types.ts";
@@ -49,6 +50,7 @@ export class ChikyuTrack extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProperties(this);
     if (!this.shadowRoot) {
       const root = this.attachShadow({ mode: "open" });
       const style = document.createElement("style");

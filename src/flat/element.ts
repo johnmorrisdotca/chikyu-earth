@@ -1,5 +1,6 @@
 // <chikyu-flat>: satellites on a flat map of the world. A canvas for the map (land, day and night) and a canvas for the dots, the places calculated in the browser by SGP4 (satellite.js, an optional peer) from the elements the page passes in.
 // Nothing runs on a timer when the clock is held, and nothing is drawn at rest, out of view or in a hidden tab. This file registers nothing: `@johnmorrisdotca/chikyu-earth/flat/define` does.
+import { upgradeProperties } from "../upgrade.ts";
 import { geoCircle, geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import { adoptStyles } from "../adopt.ts";
 import { footprintAngle, BEAM_ELEVATION } from "../beam/geometry.ts";
@@ -169,6 +170,7 @@ const readTime = (value: string | null): number | "now" => {
   const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) || !/T/.test(text) ? text : `${text}Z`);
   return Number.isFinite(ms) ? ms : "now";
 };
+const FETCHED = ["elements-src", "airports", "look"];
 const prefersLessMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
 
@@ -506,7 +508,8 @@ export class ChikyuFlat extends HTMLElement {
     return this.#time;
   }
   set time(value: number | Date | "now") {
-    this.#mode = value === "now" ? "now" : typeof value === "number" ? value : value.getTime();
+    const at = value instanceof Date ? value.getTime() : typeof value === "number" ? value : readTime(value ?? null);
+    this.#mode = at === "now" || Number.isNaN(new Date(at).getTime()) ? "now" : at;
     this.#time = this.#mode === "now" ? Date.now() : this.#mode;
     this.#last = performance.now();
     // a jump: the dots are placed again at once, from the new moment
@@ -584,8 +587,11 @@ export class ChikyuFlat extends HTMLElement {
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     adoptStyles(root, CSS, this.getAttribute("nonce") ?? "");
     if (!this.#stage) this.#build(root);
+    upgradeProperties(this);
     this.#connected = true;
-    this.#readAll();
+    // the rest were read as they were set; these fetch, so they wait until the element is in a page
+    for (const name of FETCHED) this.#read(name);
+    this.#last = performance.now();
     this.#advance(performance.now());
     this.#sizer = new ResizeObserver(() => {
       this.#measure();
@@ -624,7 +630,10 @@ export class ChikyuFlat extends HTMLElement {
   }
 
   attributeChangedCallback(name: string): void {
-    if (!this.#connected) return;
+    if (!this.#connected) {
+      if (!FETCHED.includes(name)) this.#read(name);
+      return;
+    }
     this.#read(name);
     if (name === "selected" || name === "footprint-elevation") this.#trackKey = "";
     if (name === "lang") {
@@ -655,11 +664,6 @@ export class ChikyuFlat extends HTMLElement {
     this.#jump = true;
     this.#request();
     this.#schedule();
-  }
-
-  /** Take in every attribute the element has: when it comes into the page. */
-  #readAll(): void {
-    for (const name of ChikyuFlat.observedAttributes) this.#read(name);
   }
 
   /** Take in one attribute. A change to one never undoes what the reader did with another (a chosen satellite, the pan). */

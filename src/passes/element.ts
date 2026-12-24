@@ -1,5 +1,6 @@
 // <chikyu-passes>: the next passes of the ISS (and the other bright satellites) over a place, as a list and a sky dome for the one pressed. Importing registers it once.
 // Nothing runs on a timer: it works the passes out when something it shows changes, and reads the clock once, when it first comes into a page (or never, when `from` is given).
+import { upgradeProperties } from "../upgrade.ts";
 import { adoptStyles } from "../adopt.ts";
 import { fetchElements } from "../satellites/source.ts";
 import type { ElementSet } from "../satellites/types.ts";
@@ -290,6 +291,7 @@ export class ChikyuPasses extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProperties(this);
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     adoptStyles(root, CSS, this.getAttribute("nonce") ?? "");
     this.#door.book.ownOnly(this.getAttribute("data") === "own");
