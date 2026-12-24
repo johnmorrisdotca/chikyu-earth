@@ -5,7 +5,7 @@ export const WORDS: Record<"en" | "ja", Record<string, string>> = {
     pitch: "A line-drawn globe of the world's countries that turns at the Earth's own rate, with an optional realistic Earth from space and markers for any place.",
     name: "Chikyu (地球, ちきゅう) is Japanese for the Earth.",
     nameLink: "The name",
-    foot: "A globe for the web, Code under the MIT licence. Sources: country outlines from Natural Earth, Earth pictures from NASA, satellite orbits from CelesTrak and Space-Track.org.",
+    foot: "A globe for the web. Code under the MIT licence. Sources: country outlines from Natural Earth, Earth pictures from NASA, satellite orbits from CelesTrak and Space-Track.org.",
     creditsAll: "Every credit (NOTICE.md)",
     pageMap: "Map",
     pageFlat: "Flat map",
