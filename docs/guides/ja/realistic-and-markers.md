@@ -9,7 +9,7 @@ description: 宇宙から見た地球を表示し、どちらの地球儀にも�
 
 ## 宇宙から見た地球
 
-`<chikyu-earth-realistic>` は、選んだ日時の本物の太陽で、昼と夜の面を描きます。街の明かり、海の太陽の反射、雲、縁の大気も入ります。[three.js](https://threejs.org) を、kazoku-ui の共有レンダラー経由で使います。このレンダラーはページ全体で WebGL のコンテキストを1つだけ持つので、任意の依存パッケージを入れてください。
+`<chikyu-earth-realistic>` は、選んだ日時の本物の太陽で、昼と夜の面を描きます。街の明かり、海の太陽の反射、雲、縁の大気も入ります。[three.js](https://threejs.org) を、kazoku-ui の共有レンダラー経由で使います。このレンダラーはページ全体で WebGL のコンテキストを1つだけ持つので、任意の依存パッケージ `three` を入れてください (kazoku-ui は chikyu-earth と一緒にインストールされます)。
 
 ```sh
 npm install three @johnmorrisdotca/kazoku-ui

@@ -24,7 +24,7 @@ description: "リアルな地球と宇宙の見た目の上に、kuni の都市�
 - **ページの言語。** 英語のページでは英語、日本語のページ (要素の `lang`、なければページの言語) では、kuni に日本語名があればそれを出します。日本語名がない都市は英語で出します。kuni の日本語名は行政上の名前です (東京なら東京都)。kuni が短い形 (`name.jaShort`) を持つ都市では、短い形を出します。
 - **見た目。** プロパティ `cityNamesStyle` で、`font`、`size` (ピクセル)、`weight`、`colour`、`halo` (文字の縁取り)、`haloWidth`、`dot` (点の色)、`dotSize` (点の半径、ピクセル) のどれでも指定できます。これらは CSS カスタムプロパティ (`--chikyu-city-font`、`--chikyu-city-size` など) としても、要素に CSS で指定できます。
 - **止まっているときは何もしません。** 名前は、絵を描くとき (視点が動いたとき、大きさが変わったとき、設定や言語が変わったとき、段が読み込まれたとき) だけ計算します。描き直すのはこのレイヤーだけで、絵は描き直しません。`stats.cityNames` に `on`、`max`、`radius` (画面での地球の半径)、`tiers` (読み込んだ段)、`cities`、`names`、`renders` があります。
-- **インストールされていないとき。** kuni (バージョン1.6.1以降) がなければ、理由を添えた `chikyu-city-names-unavailable` イベントが送られ、名前は描かれません。
+- **インストールされていないとき。** kuni (バージョン1.8.0以降) がなければ、理由を添えた `chikyu-city-names-unavailable` イベントが送られ、名前は描かれません。
 
 純粋な計算の部分は、ブラウザーがなくても使えます。`@johnmorrisdotca/chikyu-earth/realistic` の `layoutCities`、`cityTiersFor`、`cityRank`、`cityNameText`、`readCityNames` を使うと、場所が画面のどこに来るかを答えられる視点であれば、どんなものにも名前を配置できます。
 

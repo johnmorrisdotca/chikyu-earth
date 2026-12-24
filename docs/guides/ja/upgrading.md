@@ -103,4 +103,4 @@ button.addEventListener("click", () => {
 
 ## 0.4 へ: chizu の輪郭
 
-輪郭、名前、コードは `@johnmorrisdotca/chizu/world-geo` から来ます。177 か国で、コードのない3か所は `alpha2` が null です。`COUNTRIES` を使っているコードは、新しい数を想定してください。
+輪郭、名前、コードは `@johnmorrisdotca/chizu/world-geo` から来ます。177 か国で、コードのない2か所は `alpha2` が null です。`COUNTRIES` を使っているコードは、新しい数を想定してください。

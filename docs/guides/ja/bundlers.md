@@ -76,4 +76,4 @@ export default {
 
 ## ほかのツール
 
-`package.json` の `exports` を読めるツールなら、同じように使えます。Rollup、esbuild、Parcel、Bun、Deno (`npm:@johnmorrisdotca/chikyu-earth/element`) などです。パッケージは普通の ES2022 で、副作用があるのは `./element` のエントリーだけです。それは `package.json` の `sideEffects` に書いてあるので、ツリーシェイキングで残りは取り除かれます。
+`package.json` の `exports` を読めるツールなら、同じように使えます。Rollup、esbuild、Parcel、Bun、Deno (`npm:@johnmorrisdotca/chikyu-earth/element`) などです。パッケージは普通の ES2022 で、副作用があるのは要素を登録するエントリーだけです。それは `package.json` の `sideEffects` に書いてあるので、ツリーシェイキングで残りは取り除かれます。

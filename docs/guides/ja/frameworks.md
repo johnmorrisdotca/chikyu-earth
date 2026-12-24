@@ -7,7 +7,7 @@ description: React、Vue、Svelte、Angular で地球儀を使います。サー
 
 `<chikyu-earth>` は Web コンポーネントなので、どのフレームワークでも使えます。どれにも共通する注意が3つあります。
 
-1. **要素は、ブラウザーでだけ import します。** 要素はブラウザーの `HTMLElement` を継承しているため、サーバーで import すると失敗します。下の例は、どれも「ページがブラウザーにある」ときのフック (`useEffect`、`onMounted`、`onMount`、`ngOnInit`) の中で import しています。サーバーの描画では、このフックは動きません。ブラウザーだけで動くアプリなら、ファイルの先頭の `import "@johnmorrisdotca/chikyu-earth/element"` でも構いません。
+1. **要素は、ブラウザーでだけ import します。** 要素はブラウザーの `HTMLElement` を継承しているため、サーバーで import すると失敗します。下の例は、どれもブラウザーでだけ実行される場所で import しています。その場所は `useEffect`、`onMounted`、`onMount` で、Angular では `typeof window` を確認したうえで `ngOnInit` の中です。ブラウザーだけで動くアプリなら、ファイルの先頭の `import "@johnmorrisdotca/chikyu-earth/element"` でも構いません。
 2. **`style` ではなく `look` を使います。** `look="thick"` で輪郭の太さを選びます。古い `style` 属性は、フレームワークから CSS として読まれて壊れます。React は `style` に文字列を渡すとエラーにします。
 3. **Vue では、コンポーネントに `ChikyuEarth` という名前を付けません。** 単一ファイルコンポーネントは、ファイル名で自分自身を指せます。`ChikyuEarth.vue` の中の `<chikyu-earth>` は、要素ではなくコンポーネント自身になり、無限に繰り返します。例のファイル名は `EarthGlobe.vue` です。
 

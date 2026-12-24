@@ -46,7 +46,7 @@ console.log(file.count, file.norad[1], file.recordAt(1).owner, legend("kind", "e
 `packCatalogue(records, meta)` は、各レコードを数値ごとの列と名前の表にして書き出します。1件あたりおよそ95バイト、gzip で約37バイトなので、3万2千件は展開して3 MB、ダウンロードはおよそ1.2 MB です。軌道要素の元期はマイクロ秒まで、平均運動はそのまま保ち、角度は32ビット浮動小数点の精度（約0.00003度）です。これは軌道要素の精度に比べて十分に細かい値です。カタログ番号は 4,294,967,295 まで入るので、99,999 のあとに増えた6桁の番号もそのまま入ります。6桁の番号を運べるのは OMM だけで、`readCatalogueRecords` は、Space-Track の GP クラスの項目（`OBJECT_TYPE`、`COUNTRY_CODE`、`LAUNCH_DATE`、`RCS_SIZE`）が軌道要素に添えられた OMM を、JSON でも CSV でも読めます。
 
 - 1つのファイルに入るレコードは最大20万件で、データの入口が受け取れる上限と同じです。これを超える件数を名乗るヘッダーは受け付けません。展開すると 64 MB を超える gzip も受け付けません。
-- `gzipBytes` と `unpackAny` はウェブ標準の `CompressionStream` を使うので、同じコードがブラウザーと Node 18 以降で動きます。`unpackAny` は先頭の2バイトから gzip かどうかを見分けます。
+- `gzipBytes` と `unpackAny` はウェブ標準の `CompressionStream` を使うので、同じコードがブラウザーと Node 24 以降で動きます。`unpackAny` は先頭の2バイトから gzip かどうかを見分けます。
 - 読み込みは列ごとです。`file.norad` や `file.meanMotion` などは型付き配列で、`setAt(i)` や `recordAt(i)` は求められたレコードの分だけオブジェクトを作ります。
 
 ## データの入口でパックファイルを読む
@@ -78,4 +78,4 @@ console.log(debris.info.id);
 - **Space-Track が応答しないとき**は、前回のファイルをそのまま使い、ログにその古さを書きます。
 - **総数は正直に**、「公開された軌道要素をもつ登録済みの物体」と書きます。宇宙にあるすべてではありません。どの物体にも、軌道要素が何日前のものかが付いています。
 
-定期実行する workflow が1日に1回このスクリプトを動かし、サイトがそのファイルを公開します。ページは `packedElementsFrom` で読み込みますが、読むのはスイッチを入れた群だけなので、最初の読み込みは小さいままです。
+定期実行する workflow で、このスクリプトを1日に1回動かし、サイトと一緒にファイルを公開できます。この workflow は、リポジトリの変数 `CATALOGUE_PUBLISH` を `yes` にするまで動きません。ページは `packedElementsFrom` で読み込みますが、読むのはスイッチを入れた群だけなので、最初の読み込みは小さいままです。

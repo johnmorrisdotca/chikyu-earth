@@ -15,7 +15,7 @@ description: ページが用意した軌道要素から、ISS、宇宙ステー�
 npm install @johnmorrisdotca/chikyu-earth three @johnmorrisdotca/kazoku-ui astronomy-engine satellite.js
 ```
 
-`three`、`@johnmorrisdotca/kazoku-ui`、`astronomy-engine`、`satellite.js` ([MIT](https://github.com/shashwatak/satellite-js)。バージョン6を使ってください。素の JavaScript で、gzip で 10 KB です) は任意の依存パッケージです。使うのは宇宙の表示と `/satellites` だけです。
+`three`、`astronomy-engine`、`satellite.js` ([MIT](https://github.com/shashwatak/satellite-js)。バージョン6を使ってください。素の JavaScript で、gzip で 10 KB です) は任意の依存パッケージです。使うのは宇宙の表示と `/satellites` だけです。`@johnmorrisdotca/kazoku-ui` は、このパッケージと一緒にインストールされます。
 
 ## 軌道要素を入手する
 
@@ -27,7 +27,7 @@ npm install @johnmorrisdotca/chikyu-earth three @johnmorrisdotca/kazoku-ui astro
 - [Space-Track](https://www.space-track.org) も同じ要素を、承認されたアカウントに配信しています。ログインが必要で、ページには持たせられません。利用規約では、基本のデータ (TLE と OMM) は出典を書けば他の人に渡せます。デモサイトの定期ビルドは、CelesTrak の要素が古いままのグループがあるとき、Space-Track を第二の取得元として使い、出典 (`Data from Space-Track.org (USSPACECOM)`) を書いています。[SatNOGS DB](https://db.satnogs.org) は公開のライセンス (CC BY-SA 4.0) ですが、別のサイトからの読み込みを許す設定がないので、ブラウザーからは直接頼めません。
 - [docs/satellite-sources.md](https://github.com/johnmorrisdotca/chikyu-earth/blob/main/docs/satellite-sources.md) に、各サイトの規約の引用と、使ってよい場所 (訪問者のブラウザー、自分のサイトの写し、パッケージ) があります。
 
-軌道要素は古くなります。SGP4 の誤差は、1日に数キロメートルずつ増えます。表示している日時から14日より離れた要素の衛星は、位置は出しますが、`group.dimmed` に印がつき、うすく描きます (`dimAfterDays`)。30日より離れると表示から外します (`maxAgeDays`)。要素の古さは `info(index, ms).ageDays` でわかります。デモのサイトは、CelesTrak の14のリスト (Starlink は5機に1機、ほかはすべて) を、スケジュールされたビルドで6時間おきに取得し直します。ページに出典を書き、取得してからの時間、衛星ごとの要素の古さ、うすく表示する理由を表示します。見る人が来たときに動くものはなく、ファイルを読むだけです。
+軌道要素は古くなります。SGP4 の誤差は、1日に数キロメートルずつ増えます。表示している日時から14日より離れた要素の衛星は、位置は出しますが、`group.dimmed` に印がつき、うすく描きます (`dimAfterDays`)。30日より離れると表示から外します (`maxAgeDays`)。要素の古さは `info(index, ms).ageDays` でわかります。デモのサイトは、CelesTrak の13のリストと、個別に指定した5機の衛星を、スケジュールされたビルドで6時間おきに取得し直します (Starlink は5機に1機だけです)。ページに出典を書き、取得してからの時間、衛星ごとの要素の古さ、うすく表示する理由を表示します。見る人が来たときに動くものはなく、ファイルを読むだけです。
 
 ## 表示する
 
