@@ -211,6 +211,8 @@ export class ChikyuPasses extends HTMLElement {
     return this.#sets;
   }
   set elements(sets: readonly ElementSet[]) {
+    // what the page gives is not replaced by an answer still on its way
+    this.#fetch += 1;
     this.#sets = [...sets];
     this.#waiting = false;
     this.#problem = "";
@@ -354,7 +356,7 @@ export class ChikyuPasses extends HTMLElement {
     const hour = { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" } as const;
     const utc = new Intl.DateTimeFormat(lang, { ...hour, timeZone: "UTC" });
     const sign = (hours: number): string => `${hours < 0 ? "-" : "+"}${Math.abs(hours)}`;
-    if (offset !== null && offset.trim() !== "" && Number.isFinite(Number(offset))) {
+    if (offset !== null && offset.trim() !== "" && Math.abs(Number(offset)) < 1e6) {
       const hours = Number(offset);
       const shifted = (ms: number): number => ms + hours * 3_600_000;
       const clock = new Intl.DateTimeFormat(lang, { ...hour, timeZone: "UTC" });

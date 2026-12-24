@@ -614,6 +614,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#model.meteors.onShower = (shower, zhr) => this.dispatchEvent(new CustomEvent("chikyu-meteors", { detail: { shower, zhr } }));
     setMeteorNote(this.#note, this, this.#model.meteors.on);
     this.#pool.clear();
+    this.#chosenLabel = undefined;
 
     const nav = navigator as Navigator & { deviceMemory?: number };
     this.#gate = createGate(1000 / frameCap(30, { deviceMemory: nav.deviceMemory, hardwareConcurrency: nav.hardwareConcurrency }), () => this.#view?.invalidate());
@@ -3087,7 +3088,8 @@ export class ChikyuSpace extends HTMLElement {
     }
     for (const [key, was] of this.#markSeen) {
       if (!now.has(key) && was) {
-        const [group, index] = key.split(":");
+        const at = key.lastIndexOf(":");
+        const [group, index] = [key.slice(0, at), key.slice(at + 1)];
         this.dispatchEvent(new CustomEvent("chikyu-satellite-visibility", { detail: { ref: { group: group!, index: Number(index) }, visible: false, ...this.#estimateOf({ group: group!, index: Number(index) }) }, bubbles: true, composed: true }));
       }
     }

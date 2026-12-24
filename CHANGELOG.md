@@ -13,6 +13,9 @@
 - A pointer frame still waiting when a view is removed does nothing. / 表示を取り外したとき、待っていたポインターの処理は何もしません。
 - A `size` that is not a width gives the usual globe. / `size` に幅ではない値を渡すと、標準の大きさの地球になります。
 - Giving an element a new list of data sources reads each one once. / 要素に新しいデータ提供元の一覧を渡すと、それぞれを1回だけ読み込みます。
+- Element sets given by property are no longer replaced by an `elements-src` answer that arrives later. / プロパティで渡した軌道データは、後から届く `elements-src` の応答に置き換えられません。
+- A very large `utc-offset` no longer leaves the pass list empty. / 極端に大きい `utc-offset` でも、通過の一覧が表示されます。
+- A satellite group whose id has a colon is named in full, and the chosen satellite is still named after the space view is put back. / IDにコロンがある衛星のグループ名が正しく通知されます。宇宙の表示を戻した後も、選んだ衛星の名前が表示されます。
 
 ## 0.79.2 - 2026-12-24
 

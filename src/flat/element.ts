@@ -442,6 +442,9 @@ export class ChikyuFlat extends HTMLElement {
     return this.#groups.get(this.#defaultId())?.sats.sets ?? [];
   }
   set elements(sets: readonly ElementSet[]) {
+    // what the page gives is not replaced by an answer still on its way
+    this.#fetch += 1;
+    this.#waiting = false;
     this.setGroup(this.#defaultId(), sets);
   }
 
