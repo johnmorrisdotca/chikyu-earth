@@ -45,7 +45,7 @@ function frame(html: string, title: string, description: string, ja?: { title: s
   // An embed already names its sources with the corner link. The page-frame line is that same short credit and has no second link, so it does not sit on the picture or count as another control.
   const credits = embed && creditLine !== undefined
     ? pageCreditsHtml(creditLine, { embed: true })
-    : pageCreditsHtml({ en: said.en.credits!, ja: said.ja.credits! }, { href: NOTICE, embed });
+    : pageCreditsHtml({ en: said.en.credits!, ja: said.ja.credits! }, { href: embed ? undefined : NOTICE, embed });
   const header = embed ? "" : pageHeaderHtml(texts, { meta: true, sheets: "kids.html" });
   return html.replace("<!--frame:header-->", header).replace("<!--frame:credits-->", credits);
 }
@@ -53,7 +53,7 @@ function frame(html: string, title: string, description: string, ja?: { title: s
 /** The page's text with the family's blocks put in where its comments say. */
 export function renderIndex(): string {
   const html = readFileSync(new URL("../demo/index.html", import.meta.url), "utf8");
-  return frame(html, TITLE, DESCRIPTION)
+  return frame(html, TITLE, DESCRIPTION, { title: "地球 Chikyu Earth: 線画の地球儀", description: WORDS.ja.pitch! })
     .replace("<!--family:head-->", familyHead({ id, title: TITLE, description: DESCRIPTION }))
     .replace("<!--family:header-->", header("index.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))

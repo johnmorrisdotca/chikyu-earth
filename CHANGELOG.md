@@ -14,6 +14,8 @@
 - **Statements in the docs that did not match the code** are corrected, among them when a failed tile is tried again, how satellites are drawn above 60 times real time, how far the realistic Earth zooms, and how often a running clock can draw when it is faster than real time (more than `smooth-fps`, up to 30 a second).
 - **The CDN examples** name this version.
 - **The demo's Japanese link to the README's name section** no longer says that the section is in English only.
+- **The demo pages show their credits once,** with a link to every credit. The home, passes, flat map, ground track and code builder pages showed them twice, and the passes frame linked them twice.
+- **The Japanese home page's header line is in Japanese.**
 
 ## 0.79.1 - 2026-12-23
 

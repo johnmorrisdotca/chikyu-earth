@@ -387,7 +387,7 @@ export const WORDS: Record<"en" | "ja", Record<string, string>> = {
     kd_pdfs: "Ready-made PDFs:",
     kd_pdflink: "PDF list",
     kd_when: "Date and time",
-    credits: "Outlines and names: chizu (Natural Earth, public domain; names from kuni). Projection: d3-geo. Realistic look: NASA Blue Marble, Black Marble and cloud maps (public domain). Satellites: orbital elements from CelesTrak (celestrak.org) and, when it does not answer, Space-Track.org (USSPACECOM), positions by SGP4 (satellite.js, MIT). Details in",
+    credits: "Outlines and names: chizu (Natural Earth, public domain; names from kuni). Projection: d3-geo. Realistic look: NASA Blue Marble, Black Marble and cloud maps (public domain). Satellites: orbital elements from CelesTrak (celestrak.org) and, when it does not answer, Space-Track.org (USSPACECOM), positions by SGP4 (satellite.js, MIT).",
   },
   ja: {
     pitch: "世界の国の輪郭を線で描いた地球儀です。地球と同じ速さで回ります。宇宙から見たような地球と、好きな場所の目印も使えます。",
@@ -775,6 +775,6 @@ export const WORDS: Record<"en" | "ja", Record<string, string>> = {
     kd_pdfs: "できあがりの PDF:",
     kd_pdflink: "PDFの いちらん",
     kd_when: "ひにちと じこく",
-    credits: "輪郭と名前: chizu (Natural Earth、パブリックドメイン。名前は kuni)。投影: d3-geo。リアルな見た目: NASA の Blue Marble、Black Marble、雲の地図 (パブリックドメイン)。人工衛星: 軌道要素は CelesTrak (celestrak.org) と、CelesTrak が答えないときは Space-Track.org (USSPACECOM)、位置の計算は SGP4 (satellite.js、MIT)。くわしくは",
+    credits: "輪郭と名前: chizu (Natural Earth、パブリックドメイン。名前は kuni)。投影: d3-geo。リアルな見た目: NASA の Blue Marble、Black Marble、雲の地図 (パブリックドメイン)。人工衛星: 軌道要素は CelesTrak (celestrak.org) と、CelesTrak が答えないときは Space-Track.org (USSPACECOM)、位置の計算は SGP4 (satellite.js、MIT)。",
   },
 };

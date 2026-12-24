@@ -21,6 +21,10 @@ test("the embed credits its data and has no page header", () => {
   assert.doesNotMatch(html, /<kazoku-page-header/);
 });
 
+test("the home page's header line is in Japanese too", () => {
+  assert.match(renderIndex(), /what-ja="線画の地球儀"/);
+});
+
 test("the full screen page and the code builder say what they are", () => {
   assert.match(renderFullscreen(), /<kazoku-page-header/);
   assert.match(renderBuilder(), /<kazoku-page-header/);

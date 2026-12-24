@@ -70,19 +70,28 @@ for (const lang of ["en", "ja"] as const) {
       await expect(credit).toHaveAttribute("href", NOTICE);
       if (path.startsWith("embed")) await expect(credit).toContainText(lang === "ja" ? "輪郭：Natural Earth" : "Outlines: Natural Earth");
       else await expect(credit).toContainText(lang === "ja" ? "出典" : "Every credit");
+      if (path.startsWith("passes")) {
+        await expect(page.locator("p").filter({ hasText: "d3-geo", visible: true })).toHaveCount(1);
+        await expect(page.locator(`a[href="${NOTICE}"]`).filter({ visible: true })).toHaveCount(1);
+      }
       await fits(page, '[data-testid="frame-credit"]');
       await coversNothing(page, path);
     });
   }
 }
 
-test("the code builder shows its sources and a link to every credit", async ({ page }) => {
-  await page.goto("/chikyu-earth/builder.html");
-  const all = page.locator(`footer a[href="${NOTICE}"]`);
-  await expect(all).toBeVisible();
-  await expect(page.locator("footer")).toContainText("Natural Earth");
-  await fits(page, `footer a[href="${NOTICE}"]`);
-});
+for (const lang of ["en", "ja"] as const) {
+  for (const path of ["", "kids.html", "passes.html", "flat.html", "track.html", "builder.html", "fullscreen.html"]) {
+    test(`${path || "the home page"} in ${lang} writes its credits once, with a link to every credit`, async ({ page }) => {
+      await page.goto(`/chikyu-earth/${path}?lang=${lang}`);
+      // the builder and the full screen keep the built HTML; the other pages' credits element draws its own
+      await expect(page.locator("p, footer").filter({ hasText: "d3-geo", visible: true })).toHaveCount(1);
+      const link = page.locator("kazoku-page-credits a").filter({ visible: true });
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", NOTICE);
+    });
+  }
+}
 
 // MODULES-1827: a quick double tap on a button zooms an iPhone's page unless the page asks for presses only; the page frame (kazoku-ui 0.54.5) sets `touch-action: manipulation` on the document.
 for (const path of PAGES) {
