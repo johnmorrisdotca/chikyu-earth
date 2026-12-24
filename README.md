@@ -271,7 +271,7 @@ Each guide has a Japanese version in [docs/guides/ja](docs/guides/ja/getting-sta
 
 ## How to cite / 引用方法
 
-> Morris, J. (2026). *Chikyu Earth* (version 0.79.1) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
+> Morris, J. (2026). *Chikyu Earth* (version 0.79.2) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
 
 GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gives BibTeX and APA. Cite the version you used (`npm ls @johnmorrisdotca/chikyu-earth`), and credit the sources of the numbers and pictures. [NOTICE.md](NOTICE.md) lists who made each one and under what terms.
 

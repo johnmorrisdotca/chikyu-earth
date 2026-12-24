@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.79.2 - 2026-12-24
+
+### Changed
+
+- **Plainer English** in the README, the guides, the other docs, the demo, the doc comments, the error messages and the package description. Japanese pages changed where the English meaning changed. Some error messages are worded differently, so update any code that matches on their text.
+- The package needs kazoku-ui 1.15.0 or later.
+
+### Fixed
+
+- **Statements in the docs that did not match the code** are corrected, among them when a failed tile is tried again, how satellites are drawn above 60 times real time, how far the realistic Earth zooms, and how often a running clock can draw when it is faster than real time (more than `smooth-fps`, up to 30 a second).
+- **The CDN examples** name this version.
+- **The demo's Japanese link to the README's name section** no longer says that the section is in English only.
+
 ## 0.79.1 - 2026-12-23
 
 ### Fixed
