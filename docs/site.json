@@ -21,7 +21,7 @@
       "platform": "browser"
     },
     "./realistic": {
-      "en": "The realistic Earth's pure parts",
+      "en": "The realistic Earth's calculations",
       "ja": "リアルな地球の計算部分",
       "platform": "node"
     },
@@ -41,7 +41,7 @@
       "platform": "neutral"
     },
     "./space": {
-      "en": "The Sun, Moon and planets: pure parts",
+      "en": "The Sun, Moon and planets: calculations",
       "ja": "太陽、月、惑星: 計算部分",
       "platform": "node"
     },
@@ -56,7 +56,7 @@
       "platform": "browser"
     },
     "./door": {
-      "en": "The data door: hand the package your own maps of the Earth or orbit data as a source with its own licence and credit, and see whose data is on the screen",
+      "en": "The data door: add your own Earth maps or orbit data as sources with their licence and credit, and see whose data is on screen",
       "ja": "データの入口（自分で用意した地球の地図や軌道データを、ライセンスと出典つきのソースとして渡し、いま画面にあるのは誰のデータかを示します）",
       "platform": "neutral"
     },
@@ -81,7 +81,7 @@
       "platform": "browser"
     },
     "./flat": {
-      "en": "The flat map's pure parts: the facts and orbital planes of a group of satellites, the map's geometry, colours and words",
+      "en": "The flat map's calculations: the facts and orbital planes of a group of satellites, the map's geometry, colours and words",
       "ja": "平面地図の計算部分: 衛星グループの情報と軌道面、地図の座標計算、色、表示用の文言",
       "platform": "node"
     },

@@ -6,13 +6,12 @@ a polite, capped, credited use only), **red-confirm** (read to confirm, never st
 
 Two different things are wanted, and they are different problems:
 
-- **Where a satellite is now:** a few numbers per satellite (orbital elements, "GP" data in JSON as CCSDS OMM, or a TLE). SGP4 in the browser turns them into a position for any moment, so the
-  positions are computed, never fetched. The elements go stale: after a few days a low satellite is some kilometres out, so the age is always shown.
-- **What a satellite is:** its name, number, group, orbit and a line on what it does. Facts, written here in our own words.
+- **Where a satellite is now** is a few numbers per satellite (orbital elements: "GP" data in JSON as CCSDS OMM, or a TLE). SGP4 in the browser turns them into a position at any time, so positions are calculated, never fetched. Elements go out of date: after a few days a low satellite is some kilometres out, so their age is always shown.
+- **What a satellite is** covers its name, number, group, orbit and a line about what it does. These are facts, written here in our own words.
 
 ## Where each kind of data may go
 
-Three places a source's data can end up, and three different answers:
+A source's data can end up in three places, and the answer differs for each:
 
 - **(a) Fetched by the visitor's own browser.** The page the visitor opened asks the source directly. Nothing of ours stores it.
 - **(b) Snapshotted on the demo site.** A scheduled build downloads the lists and publishes them next to the demo, credited, with their age.
@@ -20,7 +19,7 @@ Three places a source's data can end up, and three different answers:
 
 | Source | Terms found (read 2026-11-03) | Tier | (a) own browser | (b) demo snapshot | (c) in the npm package |
 |---|---|---|---|---|---|
-| **CelesTrak** GP data (celestrak.org, T.S. Kelso; the U.S. Space Force's 18th Space Defense Squadron's elements and, for Starlink and some others, operator-supplied "SupGP") | The usage policy (written 2026-05-15, updated 05-22) states no licence, redistribution or credit rule. It states how to fetch: "For GP data, updates are once every 2 hours." "Only download the data you need, when you are going to use it, and only download data once per update." "M2M (machine-to-machine) software should immediately stop querying when it receives any non-HTTP 200 responses" and "Repeatedly ignoring them will end up sending your IP address to the firewall." Directory queries: "Please don't query these more than once per hour." It is "starting to enforce some of those limits for larger data sets, like the Active list for GP data and the Starlink list for GP & SupGP data." The GP page adds: "CelesTrak only checks for new GP data once every 2 hours." | **Green for credited use** (decided 2026-11-08 under the project's rule for sources with no stated reuse terms) | **Yes.** The answer carries `access-control-allow-origin: *` (checked 2026-11-03), so a page may ask it. A page that does must follow the rules above (one ask per list per 2 hours, stop on any answer that is not 200). The package never does it for the page. | **Yes, with credit, removal on request and a cap.** One scheduled build, one download of each list every 6 hours at most, a pause between lists, stop at the first answer that is not 200, the retrieval time shown with the data. This is what the demo has done since 0.9. | **None.** The package ships no orbital elements. |
+| **CelesTrak** GP data (celestrak.org, T.S. Kelso; the U.S. Space Force's 18th Space Defense Squadron's elements and, for Starlink and some others, operator-supplied "SupGP") | The usage policy (written 2026-05-15, updated 05-22) states no licence, redistribution or credit rule. It states how to fetch: "For GP data, updates are once every 2 hours." "Only download the data you need, when you are going to use it, and only download data once per update." "M2M (machine-to-machine) software should immediately stop querying when it receives any non-HTTP 200 responses" and "Repeatedly ignoring them will end up sending your IP address to the firewall." Directory queries: "Please don't query these more than once per hour." It is "starting to enforce some of those limits for larger data sets, like the Active list for GP data and the Starlink list for GP & SupGP data." The GP page adds: "CelesTrak only checks for new GP data once every 2 hours." | **Green for credited use** (decided 2026-11-08 under the project's rule for sources with no stated reuse terms) | **Yes.** The answer carries `access-control-allow-origin: *` (checked 2026-11-03), so a page may ask it. A page that does must follow the rules above (one request per list per 2 hours, stop on any answer that is not 200). The package never does it for the page. | **Yes, with credit, removal on request and a cap.** One scheduled build, one download of each list every 6 hours at most, a pause between lists, stop at the first answer that is not 200, the retrieval time shown with the data. This is what the demo has done since 0.9. | **None.** The package ships no orbital elements. |
 | **Space-Track** (space-track.org, U.S. Space Command) | User Agreement: the user "agrees not to transfer any data or technical information received from this website" without prior approval, **but** "USSPACECOM has provided express blanket approval for transfer/redistribution of basic SSA data", which is Two-Line Elements, Orbital Mean-element Messages, the SATCAT and decay data, "conditioned on appropriate citation". API rules: "Limit API queries to less than 30 requests per 1 minute(s) and 300 requests per 1 hour(s)". An account is needed. | **Green with citation** (the build's account was created on 2026-11-08 and the blanket approval for basic data is the "prior express approval" the User Agreement asks for). | **No.** It needs the account's login; a page cannot hold it. | **Yes, built (0.16)**: the scheduled build uses the account's login as a repository secret, as the second source (see "Space-Track in the build"), citing "Data from Space-Track.org (USSPACECOM)". | **Possible in principle** (the approval covers basic data) **but not recommended**: a snapshot in a package is stale the day it ships. Only with the owner's yes. |
 | **SatNOGS DB** (db.satnogs.org, Libre Space Foundation) | "All data are public and freely distributed under the Creative Commons Atribution-Share Alike v4.0 license." API at `/api/tle/` and `/api/satellites/`; no rate limit stated on the pages read. No `access-control-allow-origin` header on the TLE answer (checked 2026-11-03). Its TLEs come from a named source per row (for the ISS, "CalPoly"). | **Red for this project** (the project excludes share-alike licences, decided 2026-11-08). | No. | No. | No. |
 | **N2YO** (n2yo.com) | API: "the caller must be identified and authorized by a license key (API key)"; limits per hour (tle 1000, positions 1000, passes 100); users are asked "not to abuse the system" or "use multiple license keys". Site terms: "n2yo.com is an authorized redistributor and the license is renewed annually"; "All Content is copyrighted as a collective work"; its elements come from Space-Track ("AFSPC does not make any warranties as to the accuracy or completeness of the data"). No API clause on storing or redistributing the data was found. | **Red for us**: a key per user and no stated right to store or show the data. Unnecessary: SGP4 on the same government elements does the same. | No (key). | No. | No. |
@@ -30,13 +29,13 @@ Three places a source's data can end up, and three different answers:
 
 ## Lists the demo needs, and the CelesTrak list behind each
 
-All from CelesTrak's `gp.php?GROUP=...&FORMAT=json`, which is the OMM JSON the package already reads. GEO satellites sit still over one point of the equator (one turn a day, the
-same as the Earth), so the demo says so on the group; JWST is not in Earth orbit (it circles the Sun at L2, 1.5 million km out) and is not in any list.
+All from CelesTrak's `gp.php?GROUP=...&FORMAT=json`, which is the OMM JSON the package already reads. GEO satellites stay over one point of the equator (one orbit a day, matching
+the Earth's rotation), and the demo says so on the group. JWST is not in Earth orbit (it circles the Sun at L2, 1.5 million km out) and is not in any list.
 
 | Demo group | CelesTrak list | Size on 2026-11-03 | Notes |
 |---|---|---|---|
 | Stations | `stations` | 20 | The ISS, Tiangong and the craft docked to them |
-| Famous | single `CATNR` asks: Vanguard 1 (5), LAGEOS 1 (8820), Hubble (20580), Chandra (25867), Envisat (27386) | 5 | Five asks, a pause between each |
+| Famous | single `CATNR` requests: Vanguard 1 (5), LAGEOS 1 (8820), Hubble (20580), Chandra (25867), Envisat (27386) | 5 | Five requests, a pause between each |
 | Science | `science` | 46 | Hubble, Swift, Fermi, XMM-Newton, MMS; Chandra is on a 64-hour orbit |
 | Earth observation | `resource` | 167 | Landsat 8 and 9, Sentinel-1 to -6, Terra, Aqua |
 | Weather | `weather` | 74 | NOAA-20 and -21, Metop, Suomi NPP, Fengyun; the GOES, Himawari, Meteosat and Fengyun 2/4 ones are geostationary |
@@ -47,8 +46,8 @@ same as the Earth), so the demo says so on the group; JWST is not in Earth orbit
 | Iridium | `iridium-NEXT` | 80 | 780 km, near polar |
 | Starlink | `starlink` | 11,156 on 2026-11-02 | The demo keeps every fifth |
 
-Read in a single download of each on 2026-11-03: most lists had every element set under three days old. The oldest were GLONASS (up to 19 days), Galileo (8) and BeiDou (7), which is why the demo
-shows each satellite's age and dims one that is past 14 days.
+In one download of each list on 2026-11-03, most lists had no element set more than three days old. The oldest were GLONASS (up to 19 days), Galileo (8) and BeiDou (7), which is why the demo
+shows each satellite's age and dims any that is more than 14 days old.
 
 ## Space-Track in the build (MODULES-614, read 2026-11-08)
 
@@ -60,7 +59,7 @@ The page gives no wording for the citation, so this package's is **"Data from Sp
 
 What the build does with it (`scripts/spacetrack.ts`, `scripts/elements.ts`):
 
-- **Only a second source.** After CelesTrak's round, a group whose file is more than 12 hours old (CelesTrak stopped, or did not have it) is asked of Space-Track's GP class (`/basicspacedata/query/class/gp/NORAD_CAT_ID/<numbers>/...`, JSON), for the catalogue numbers the group's last file holds (a group with no file asks for its own `catnr`). Space-Track has no CelesTrak-style lists, so the members are the ones already in the file. Each group is asked of it at most once in 22 hours; the whole build is about 20 asks (up to 400 numbers each, only the fields the files keep), six seconds apart, in one login that is always logged out.
+- **Only a second source.** After CelesTrak's round, a group whose file is more than 12 hours old (CelesTrak stopped, or did not have it) is asked of Space-Track's GP class (`/basicspacedata/query/class/gp/NORAD_CAT_ID/<numbers>/...`, JSON), for the catalogue numbers the group's last file holds (a group with no file asks for its own `catnr`). Space-Track has no CelesTrak-style lists, so the members are the ones already in the file. Each group is asked of it at most once in 22 hours; the whole build is about 20 requests (up to 400 numbers each, only the fields the files keep), six seconds apart, in one login that is always logged out.
 - **Stops at the first answer that is not 200** (429 and 500 included), keeping every other group's last file.
 - **The login** is the Actions secrets `SPACETRACK_USER` and `SPACETRACK_PASSWORD`, set only in the environment of the fetch step; locally the same two variables, or else `~/.config/spacetrack/spacetrack.env`, which is read only when the variables are not set. It goes in the request body of the login, never in an address, and is never printed or written to a file.
 - **Without the login** the build asks CelesTrak only and says so ("Space-Track: no login set ..., CelesTrak only").
@@ -70,7 +69,7 @@ Tests use a recorded answer (`test/recorded/spacetrack-gp-2026-11-08.json`, thre
 
 ## Historic missions (MODULES-623, read 2026-11-08)
 
-The Space Shuttle flights' facts are NASA's mission pages (public domain, each URL and the read date in NOTICE.md). Their element sets are Space-Track's `gp_history` class, which is basic SSA data under the same blanket approval and citation as above ("Data from Space-Track.org (USSPACECOM)"). The documentation page lists `gp_history` at "1 / lifetime" and says not to use it for current elements, to ask for many objects in one comma-separated list instead of hundreds of single queries, and to keep what was downloaded. So `scripts/missions.ts elements` asks once: one SATCAT query, then three `gp_history` asks of 40 numbers each and six for the Hubble Space Telescope's days, four seconds apart, in one login; the answers are kept in `demo/missions/` and never asked for again.
+The Space Shuttle flights' facts are NASA's mission pages (public domain, each URL and the read date in NOTICE.md). Their element sets are Space-Track's `gp_history` class, which is basic SSA data under the same blanket approval and citation as above ("Data from Space-Track.org (USSPACECOM)"). The documentation page lists `gp_history` at "1 / lifetime" and says not to use it for current elements, to ask for many objects in one comma-separated list instead of hundreds of single queries, and to keep what was downloaded. So `scripts/missions.ts elements` sends one request: one SATCAT query, then three `gp_history` asks of 40 numbers each and six for the Hubble Space Telescope's days, four seconds apart, in one login; the answers are kept in `demo/missions/` and never asked for again.
 
 **Where they live: site files, not the package.** Redistribution of basic SSA data is allowed with the citation, so the package could carry them, but the files are about 410 kB (180 kB compressed) and the package ships no elements (above); a visitor's page reads `missions/<id>.json` from the demo site and passes the sets to `missionPosition`. Any future release of the elements in the package would use a separate entry point (`./missions-data`) with the same files and citation.
 
@@ -97,7 +96,7 @@ The public [Space-Track documentation](https://www.space-track.org/documentation
 | **Launch Library 2** (ll.thespacedevs.com) | "up to 15 non-authenticated requests per hour"; no reuse clause found. | **Grey** (a stored copy refreshed by a job, never from a visitor) |
 | **Wikipedia and Wikidata** | CC BY-SA 4.0 and CC0. | **Green** |
 
-This page is a research note, not a decision: no data from these sources is in the package.
+No launch data from these sources is in the package or has been approved.
 
 ## The whole catalogue (MODULES-932, read 2026-11-11)
 
