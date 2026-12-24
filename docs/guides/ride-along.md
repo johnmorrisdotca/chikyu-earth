@@ -237,7 +237,7 @@ console.log(`The horizon is ${pose.earthRadiusDegrees.toFixed(0)} degrees from s
 
 A ride animates continuously, so each of these rules is tested (`e2e/ride.gl.ts`):
 
-- Frames follow the motion. Up to 60 times real time, a frame is drawn each time the ridden spacecraft, the camera or the fastest thing in view has moved half a pixel, at least once a second and at most `smooth-fps` (15 by default, 1 to 30), so a ride at real time does not move in one-second steps. At higher speeds, a frame is drawn as often as the picture moves a pixel, 1 to 30 times a second. At rest (paused, or after a glide), nothing is drawn and no frame is requested.
+- Frames follow the motion. Up to 60 times real time, a frame is drawn each time the ridden spacecraft, the camera or the fastest thing in view has moved half a pixel, at least once a second and at most `smooth-fps` (15 by default, 1 to 30), so a ride at real time does not move in one-second steps. Faster than real time, it also draws at least once for each pixel moved, up to 30 times a second, so it can go over `smooth-fps`. At higher speeds, a frame is drawn as often as the picture moves a pixel, 1 to 30 times a second. At rest (paused, or after a glide), nothing is drawn and no frame is requested.
 - With reduced motion, the picture updates once a second and jumps instead of gliding.
 - Nothing is drawn when the view is off screen or the tab is hidden, however fast the clock runs.
 - A glide lasts about 1.2 seconds by default (or follows the distance with `glide: { minMs, maxMs }`), and its frames are limited to the same rate.

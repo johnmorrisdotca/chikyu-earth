@@ -71,7 +71,7 @@ Attributes (each with a property of the same name in camel case where noted):
 
 | Attribute | Meaning |
 | --- | --- |
-| `smooth-fps` | property `smoothFps`: the most draws a second from real time up to 60 times real time, 1 to 30, default 15 |
+| `smooth-fps` | property `smoothFps`: the most draws a second at real time, 1 to 30, default 15; faster than that, up to 60 times real time, a picture that moves more pixels a second than this is drawn once a pixel, up to 30 a second |
 | `camera` | `space` (default: fixed against the stars, so the Earth turns beneath it), `ground` or `sun` |
 | `earth-size`, `earth-x`, `earth-y`, `cloud-drift` | the size and position of the Earth in the view, and the clouds' drift in degrees an hour |
 | `cloud-fade` | the clouds fade out as their texels grow wider than a device pixel, and disappear at this many pixels (default 32), calculated for each point of the clouds from its distance to the camera, so the horizon keeps its clouds; `off` keeps them at any zoom ([tiles guide](guides/earth-tiles.md)) |
