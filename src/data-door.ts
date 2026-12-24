@@ -1,19 +1,19 @@
-// data-door.ts: the family's data door, as one file of types and four small functions. The same file in every package that takes outside data (src/data-door.ts), copied unchanged from
-// kazoku-ui's templates/; a repository never edits it, and scripts/check-standard.mjs fails when a copy differs. A copy, not an import, so that a package with no runtime dependencies keeps none.
-// No DOM, no three.js, no clock, no network of its own: a source does its own fetching, and this file only checks, counts, budgets and words what a source says.
+// data-door.ts: types and four small functions for data that a caller supplies. Every package that accepts outside data has the same file (src/data-door.ts), copied unchanged from
+// kazoku-ui's templates/; do not edit the copy, because scripts/check-standard.mjs fails if it differs. It is a copy and not an import, so that a package needs no runtime dependency for it.
+// It does not use the DOM, three.js, the clock or the network: a source fetches its own data, and this file validates sources, limits memory use and builds the credit line.
 //
-// The idea: a package draws, and the caller supplies the data. Outside data comes in through a source, either records (a list that fits in memory) or tiles (data cut by place and by detail,
-// fetched only for what the view shows). Every source carries its licence and credit in code, so a view can always say whose data is on screen. With no source a package draws what it drew before.
+// The package draws, and the caller supplies the data through a source: either records (a list that fits in memory) or tiles (data divided by place and by detail, loaded only for what the
+// view shows). Every source includes its licence and credit, so a view can always show whose data is on screen. Without a source, a package draws its own data only.
 //
 //   validateSource(source, taken)       throws a TypeError for an empty credit, no licence name or link, a bad id, a clashing id, a missing function
-//   creditLine(credits, language)       "Yale Bright Star Catalogue (Public domain); UCAC4 (CC0 1.0)."  with "non-commercial" or "share-alike" whenever the source says so
-//   loadRecords(source, signal)         reads a record list once, freezes it, refuses more than MAX_RECORDS, skips and counts records with a non-finite number
-//   createTileStore(options)            loads tiles by key under a byte budget: at most 6 in flight, least recently used out first, never a tile the view needs, failures counted
+//   creditLine(credits, language)       "Yale Bright Star Catalogue (Public domain); UCAC4 (CC0 1.0)."  with "non-commercial" or "share-alike" if the licence has that term
+//   loadRecords(source, signal)         reads a record list once, freezes it, rejects more than MAX_RECORDS, skips and counts records with a non-finite number
+//   createTileStore(options)            loads tiles by key within a byte budget: at most 6 loads at once; evicts the least recently used tiles, but none that the view needs; counts failures
 //
-// The shapes are in DESIGN-831 (MODULES-831). The licence terms of a caller's source may be non-commercial or share-alike; a package's own (bundled) sources never are.
+// The licence of a caller's source may be non-commercial or share-alike; the licence of a package's own (bundled) data never is.
 
 /**
- * A licence: its name and a link are always shown beside the credit. *
+ * A licence: its name and a link are always shown beside the credit.
  * @example
  * ```ts no-check
  * import type { Licence } from "./data-door.ts";
@@ -23,7 +23,7 @@
  */
 export interface Licence {
   name: string;
-  /** The name in Japanese, for a Japanese credit line: a source's own terms (`"UCAC4の利用条件"`). Left out, a plain phrase the door knows ("Public domain") is translated and an identifier ("CC BY 4.0") stays. */
+  /** The name in Japanese, for a Japanese credit line, such as a source's own terms (`"UCAC4の利用条件"`). If omitted, the phrases "Public domain" and "Published for use with credit" are translated, and any other name ("CC BY 4.0") is shown as it is. */
   nameJa?: string;
   url: string;
   /** An SPDX identifier, when there is one. */
@@ -33,7 +33,7 @@ export interface Licence {
 }
 
 /**
- * What a source says about itself. *
+ * The description of a source: its name, credit, licence and page.
  * @example
  * ```ts no-check
  * import type { SourceInfo } from "./data-door.ts";
@@ -52,7 +52,7 @@ export interface SourceInfo {
   /** Unique in a view: lower-case letters, digits and hyphens ("ucac4", "my-catalogue"). */
   id: string;
   name: { en: string; ja: string };
-  /** The line shown on screen. Never empty, in both languages. */
+  /** The line shown on screen. Required in both languages. */
   credit: { en: string; ja: string };
   /** The licence: its name and link are always shown with the credit. */
   licence: Licence;
@@ -63,7 +63,7 @@ export interface SourceInfo {
 }
 
 /**
- * The most records a record source may hold. Bigger data must be tiles. *
+ * The most records that a record source may have. Larger data must be tiles.
  * @example
  * ```ts no-check
  * import { MAX_RECORDS } from "./data-door.ts";
@@ -74,7 +74,7 @@ export interface SourceInfo {
 export const MAX_RECORDS = 200_000;
 
 /**
- * The default budget for decoded tiles in a view, all sources together: 48 MB (a picture counts with its mipmaps, 4/3 of its bytes). *
+ * The default budget for decoded tiles in a view, for all sources together: 48 MB (a picture is counted with its mipmaps, as 4/3 of its bytes).
  * @example
  * ```ts no-check
  * import { TILE_BUDGET_BYTES } from "./data-door.ts";
@@ -85,7 +85,7 @@ export const MAX_RECORDS = 200_000;
 export const TILE_BUDGET_BYTES = 48 * 1024 * 1024;
 
 /**
- * The most loads in flight at once for one source. *
+ * The most loads that run at once for one source.
  * @example
  * ```ts no-check
  * import { MAX_IN_FLIGHT } from "./data-door.ts";
@@ -96,7 +96,7 @@ export const TILE_BUDGET_BYTES = 48 * 1024 * 1024;
 export const MAX_IN_FLIGHT = 6;
 
 /**
- * A list that fits in memory (at most `MAX_RECORDS` records; bigger data must be tiles). It is read once, when the source is added. *
+ * A list that fits in memory (at most `MAX_RECORDS` records; larger data must be tiles). It is read once, when the source is added.
  * @example
  * ```ts no-check
  * import type { RecordSource } from "./data-door.ts";
@@ -112,7 +112,7 @@ export interface RecordSource<R> {
 }
 
 /**
- * Data cut by place and by detail. `Place` and `Detail` are the package's own types. *
+ * Data divided by place and by detail. `Place` and `Detail` are the package's own types.
  * @example
  * ```ts no-check
  * import type { TileSource } from "./data-door.ts";
@@ -132,14 +132,14 @@ export interface TileSource<Place, Detail, Tile> {
   info: SourceInfo;
   /** The keys of the tiles a place needs at a detail. Pure: no fetching. */
   need(place: Place, detail: Detail): readonly string[];
-  /** Loads one tile. The source may use the network or not; it must stop when the signal aborts. */
+  /** Loads one tile, from the network or elsewhere. It must stop when the signal aborts. */
   load(key: string, signal: AbortSignal): Promise<Tile>;
   /** The tile's size in memory, in bytes, for the budget. */
   bytes(tile: Tile): number;
 }
 
 /**
- * Either kind of source. *
+ * Either kind of source.
  * @example
  * ```ts no-check
  * import type { DataSource } from "./data-door.ts";
@@ -150,7 +150,7 @@ export interface TileSource<Place, Detail, Tile> {
 export type DataSource = RecordSource<unknown> | TileSource<unknown, unknown, unknown>;
 
 /**
- * A piece of a map, in degrees: longitude and latitude (right ascension and declination for the sky). One shape in every package. *
+ * An area of a map, in degrees: longitude and latitude (right ascension and declination for the sky). The type is the same in every package.
  * @example
  * ```ts no-check
  * import type { MapPlace } from "./data-door.ts";
@@ -166,7 +166,7 @@ export interface MapPlace {
 }
 
 /**
- * What a picture needs of its bitmap: an `ImageBitmap` fits. *
+ * The bitmap of a picture, such as an `ImageBitmap`.
  * @example
  * ```ts no-check
  * import type { BitmapLike } from "./data-door.ts";
@@ -181,8 +181,8 @@ export interface BitmapLike {
 }
 
 /**
- * A map tile: its size in pixels and its picture. A map source's detail is the pixels across the whole circumference (not a level number, because the packages number their pyramids differently),
- * and each source maps a width to its own nearest level.
+ * A map tile: its size in pixels and its picture. The detail of a map source is the number of pixels around the whole circumference (not a level number, because the
+ * packages number their levels differently), and each source chooses its own nearest level for a width.
  *
  * @example
  * ```ts no-check
@@ -198,7 +198,7 @@ export interface ImageTile {
 }
 
 /**
- * One source's part in the last drawn frame. *
+ * How much of the last drawn frame came from one source.
  * @example
  * ```ts no-check
  * import type { Credit } from "./data-door.ts";
@@ -211,7 +211,7 @@ export interface Credit {
   source: SourceInfo;
   /** True for the package's own (bundled) data. */
   own: boolean;
-  /** The marks or tiles drawn from it. */
+  /** The number of marks or tiles drawn from it. */
   used: number;
 }
 
@@ -231,10 +231,10 @@ function isDay(value: unknown): boolean {
 }
 
 /**
- * Refuses a source that cannot be shown honestly: it throws a `TypeError` at once, when a source is added, not at the first draw. An empty credit (either language), a licence with no name or no
- * link, a bad or already used id, a missing name, page or day, or a missing function is refused.
- * @param source What the caller handed in.
- * @param taken The ids already in the view, so that a clash is refused.
+ * Validates a source when it is added, and throws a `TypeError` if the credit is empty in either language, the licence has no name or no link, the id is invalid or already used, the name, page
+ * or day is missing, or a function is missing.
+ * @param source The source from the caller.
+ * @param taken The ids already used in the view.
  * @example
  * ```ts no-check
  * import { validateSource } from "./data-door.ts";
@@ -279,14 +279,14 @@ const TERMS = {
   ja: { nonCommercial: "非営利のみ", shareAlike: "同一条件で共有" },
 } as const;
 
-/** Licence names that are plain phrases, not identifiers, and so are translated. An identifier such as "CC BY-NC 3.0 IGO" is a name and stays. */
+/** Licence names that are phrases and are translated. An identifier such as "CC BY-NC 3.0 IGO" is not. */
 const JA_NAMES: Readonly<Record<string, string>> = { "public domain": "パブリックドメイン", "published for use with credit": "出典を示せば利用可" };
 
 /**
- * The credit line for what a view drew: each source's credit with its licence name, and "non-commercial" or "share-alike" whenever the source says so, so a page cannot hide the terms of the data it
- * uses. The package's own sources come first, then the rest, each group in the order given; a source listed twice is written once. English: joined with semicolons, ending in a full stop. Japanese: the
- * licence in full-width parentheses, joined with ／, no full stop. An empty list is an empty string.
- * @param credits What the view drew, from its `credits()`.
+ * The credit line for what a view drew: each source's credit with its licence name, and "non-commercial" or "share-alike" if the licence has that term. The package's own sources come first, then
+ * the others, each group in the order given; a source listed twice is written once. In English, the credits are joined with semicolons and end with a full stop. In Japanese, the licence is in
+ * full-width parentheses and the credits are joined with ／, without a full stop.
+ * @param credits The credits of the view, from its `credits()`.
  * @param language `"en"` or `"ja"`.
  * @returns The line, or an empty string for no credits.
  * @example
@@ -315,7 +315,7 @@ export function creditLine(credits: readonly Credit[], language: "en" | "ja"): s
 }
 
 /**
- * What `loadRecords` found. `skipped` counts the records dropped for a non-finite number; a failed read has no records and says why.
+ * The result of `loadRecords`. `skipped` counts the records skipped because of a non-finite number. A failed read has no records, and `reason` is set.
  *
  * @example
  * ```ts no-check
@@ -334,12 +334,12 @@ export interface RecordsRead<R> {
 }
 
 /**
- * Reads a record source once, when it is added: the list is frozen, a record with a non-finite number (a `NaN` or an infinity in any number `finite` names) is skipped and counted, and a list over
- * `MAX_RECORDS` is refused whole (bigger data must be tiles). It never throws: a source that throws or rejects is a failed read, and a read the signal aborted is `aborted`.
+ * Reads a record source once, when it is added, and freezes the list. A record is skipped and counted if any number that `finite` returns is `NaN` or infinite. A list with more than `MAX_RECORDS`
+ * records is a failed read (larger data must be tiles). It never throws: if the source throws or rejects, the status is `failed`, and if the signal aborts the read, it is `aborted`.
  * @param source The record source.
  * @param signal Aborts the read (the source is removed or switched off).
  * @param finite The numbers of one record that must be finite, if any: `(star) => [star.ra, star.dec, star.mag]`.
- * @returns What was found: the status, the frozen records, how many were skipped and, for a failed read, why.
+ * @returns The status, the frozen records, the number skipped and, for a failed read, the reason.
  * @example
  * ```ts no-check
  * import { loadRecords } from "./data-door.ts";
@@ -399,18 +399,18 @@ export type TileLoader<Tile> = Pick<TileSource<unknown, unknown, Tile>, "info" |
  * ```
  */
 export interface TileStoreOptions {
-  /** The bytes of decoded tiles held, all sources together. Default `TILE_BUDGET_BYTES`. */
+  /** The most bytes of decoded tiles to store, for all sources together. Default `TILE_BUDGET_BYTES`. */
   budgetBytes?: number;
-  /** The most loads in flight for one source. Default `MAX_IN_FLIGHT`. */
+  /** The most loads that run at once for one source. Default `MAX_IN_FLIGHT`. */
   maxInFlight?: number;
-  /** The most tiles held, all sources together, as well as the byte budget. Default: no limit. */
+  /** The most tiles to store, for all sources together, in addition to the byte budget. Default: no limit. */
   maxTiles?: number;
-  /** Called when a tile has arrived, failed or been refused, so the view can redraw. */
+  /** Called when a tile has loaded, failed or did not fit, so that the view can redraw. */
   onChange?: () => void;
 }
 
 /**
- * What a tile store has done.
+ * The counts of a tile store.
  *
  * @example
  * ```ts no-check
@@ -420,24 +420,24 @@ export interface TileStoreOptions {
  * ```
  */
 export interface TileStats {
-  /** Tiles held, and their bytes: `heldBytes` is never over the budget. */
+  /** Tiles in memory, and their bytes. `heldBytes` is never over the budget. */
   held: number;
   heldBytes: number;
-  /** Loads running now, and loads waiting for a free place. */
+  /** Loads running now, and loads waiting to start. */
   inFlight: number;
   queued: number;
-  /** Loads started since the store was made: the number a test reads to prove nothing is sent at rest. */
+  /** Loads started since the store was created. A test can read it to check that nothing loads while the view does not change. */
   requested: number;
-  /** Tiles that failed to load, came back empty, or reported a size that is not a number. They are never held or drawn. */
+  /** Tiles that failed to load, were empty, or had a size that is not a finite number. They are not stored or drawn. */
   failed: number;
-  /** Tiles that arrived and did not fit, because every tile held was needed by the view. They are not held; the view draws what it holds. */
+  /** Tiles that loaded but did not fit, because the view needed every tile in memory. They are not stored. */
   refused: number;
-  /** Tiles let go to make room. */
+  /** Tiles removed to make room. */
   evicted: number;
 }
 
 /**
- * A tile store: tiles by source and key, under one byte budget.
+ * A tile store: tiles by source and key, within one byte budget.
  *
  * @example
  * ```ts no-check
@@ -448,14 +448,14 @@ export interface TileStats {
  */
 export interface TileStore<Tile> {
   /**
-   * Tells the store which tiles `source` needs now, and returns the ones it holds. When the keys are the same as the last call it does nothing, so a view that asks again at rest sends nothing;
-   * when they changed, the missing ones load (a tile that failed is tried again only now), the loads of tiles no longer needed are aborted, and the held ones are marked used.
-   * `again: true` is for a caller that means "try what is missing once more" with the same keys: it starts the missing tiles that are not already loading or waiting, and nothing else changes.
+   * Tells the store which tiles `source` needs now, and returns those already in memory. If the keys changed since the last call, the missing tiles start to load (including tiles that failed
+   * before) and the loads of tiles no longer needed are aborted. If the keys are the same, nothing loads. With `again: true` and the same keys, the missing tiles that are not already loading or
+   * waiting are loaded again.
    */
   want(source: TileLoader<Tile>, keys: readonly string[], again?: boolean): ReadonlyMap<string, Tile>;
-  /** One held tile, or `undefined`. */
+  /** One tile from memory, or `undefined`. */
   get(sourceId: string, key: string): Tile | undefined;
-  /** Forgets a source: aborts its loads, frees its tiles. The source is switched off. */
+  /** Removes a source: aborts its loads and frees its tiles. */
   drop(sourceId: string): void;
   stats(): TileStats;
   /** Resolves when no load is running or waiting. */
@@ -478,19 +478,20 @@ interface Account<Tile> {
 const joinKey = (id: string, key: string): string => `${id}\u0000${key}`;
 
 /**
- * A tile store for a view: loads the tiles of every source by key and keeps them under one budget of bytes (default 48 MB, all sources together).
- * - At most `maxInFlight` loads (6) run at once for a source, and a load starts only because the keys changed: at rest the store sends nothing, and a tile that failed waits for the next change.
- * - The least recently used tile goes first when room is needed, and never a tile the view needs now. If a new tile does not fit even so, it is refused and counted: the held bytes never pass the budget (nor the count, if `maxTiles` is set).
- * - A tile that throws, comes back empty or reports a size that is not a finite number is counted in `failed` and never held, so it is never drawn.
+ * Creates a tile store for a view. It loads the tiles of every source by key and stores them within one byte budget (default 48 MB, for all sources together).
+ * - At most `maxInFlight` loads (6) run at once for each source. Loads start only when the keys change; a tile that failed is tried again at the next change.
+ * - When room is needed, the least recently used tiles are removed first, but never a tile that the view needs now. If a new tile still does not fit, it is not stored, and `refused` counts it. The
+ *   stored bytes never exceed the budget (nor the number of tiles `maxTiles`, if set).
+ * - If loading a tile fails, or the tile is empty or has a size that is not a finite number, `failed` counts it, and it is not stored or drawn.
  * - `drop(sourceId)` aborts the source's loads and frees its tiles.
- * @param options Budget, loads in flight, and a callback for a redraw.
+ * @param options The budget, the number of loads at once, and a callback for a redraw.
  * @returns The store.
  * @example
  * ```ts no-check
  * import { createTileStore } from "./data-door.ts";
  *
  * const store = createTileStore<Tile>({ onChange: draw });
- * const held = store.want(source, source.need(place, detail)); // draws what is held now; the rest arrives through onChange
+ * const held = store.want(source, source.need(place, detail)); // draw what is in memory now; onChange is called for the rest
  * store.drop(source.info.id); // the layer is switched off
  * ```
  */
@@ -521,7 +522,7 @@ export function createTileStore<Tile>(options: TileStoreOptions = {}): TileStore
     counts.heldBytes -= one.bytes;
   };
 
-  /** Keeps `tile` if it fits (in bytes and in count), letting go of the least recently used tiles nobody needs. */
+  /** Stores `tile` if it fits (in bytes and in number), and removes the least recently used tiles that no view needs. */
   function keep(full: string, tile: Tile, bytes: number): boolean {
     const victims: string[] = [];
     let freed = 0;
@@ -617,7 +618,7 @@ export function createTileStore<Tile>(options: TileStoreOptions = {}): TileStore
         const one = held.get(full);
         if (one === undefined) continue;
         held.delete(full);
-        held.set(full, one); // used now: last to go
+        held.set(full, one); // just used: removed last
         found.set(key, one.tile);
       }
       return found;
