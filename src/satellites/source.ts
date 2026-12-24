@@ -150,7 +150,12 @@ function fromTle(text: string): ParsedElements {
     const yy = Number(one.slice(18, 20));
     const year = yy < 57 ? 2000 + yy : 1900 + yy;
     const day = Number(one.slice(20, 32));
-    const epoch = new Date(Date.UTC(year, 0, 1) + (day - 1) * 86_400_000).toISOString().replace("Z", "");
+    const at = new Date(Date.UTC(year, 0, 1) + (day - 1) * 86_400_000);
+    if (Number.isNaN(at.getTime())) {
+      skipped.push({ name: label, reason: "the epoch is not a date" });
+      continue;
+    }
+    const epoch = at.toISOString().replace("Z", "");
     const designator = one.slice(9, 17).trim();
     const dy = Number(designator.slice(0, 2));
     const record: Record<string, unknown> = {
@@ -300,6 +305,7 @@ interface Kept {
 }
 const memory = new Map<string, Kept>();
 const blocked = new Map<string, number>();
+const waiting = new Map<string, Promise<ElementSource>>();
 const KEY = "chikyu-earth.elements.";
 const MAX_STORED = 2_000_000;
 
@@ -326,6 +332,7 @@ const defaultStore = (): FetchElementsOptions["store"] => {
 export function forgetElements(): void {
   memory.clear();
   blocked.clear();
+  waiting.clear();
 }
 
 /**
@@ -351,6 +358,17 @@ export function forgetElements(): void {
  * ```
  */
 export async function fetchElements(url: string, options: FetchElementsOptions = {}): Promise<ElementSource> {
+  // calls with options of their own are not joined: each may answer them differently
+  if (Object.keys(options).length > 0) return readElements(url, options);
+  let answer = waiting.get(url);
+  if (!answer) {
+    answer = readElements(url, options).finally(() => waiting.delete(url));
+    waiting.set(url, answer);
+  }
+  return answer;
+}
+
+async function readElements(url: string, options: FetchElementsOptions): Promise<ElementSource> {
   const now = options.now ?? Date.now;
   const minInterval = options.minIntervalMs ?? 2 * 3_600_000;
   const blockedMs = options.blockedMs ?? 3_600_000;
@@ -423,7 +441,14 @@ export async function fetchElements(url: string, options: FetchElementsOptions =
   }
   const declared = Number(response.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) throw new ElementSourceError(`the answer is ${declared} bytes, over the ${maxBytes} allowed`, { status: 200 });
-  const text = await response.text();
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    if (have) return useKept(have);
+    throw stop(`the source could not be reached: ${error instanceof Error ? error.message : "no answer"}`);
+  }
   if (text.length > maxBytes) throw new ElementSourceError(`the answer is over the ${maxBytes} bytes allowed`, { status: 200 });
   let parsed: ParsedElements;
   try {

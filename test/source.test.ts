@@ -174,3 +174,46 @@ test("the answer is kept between page loads in the store, and a refusal too", as
   await assert.rejects(fetchElements(other, { fetch: refusing.fetchFn, now: () => clock + 60_000, store }), /left alone/);
   assert.equal(refusing.asked.length, 1);
 });
+
+test("a TLE with an unreadable epoch loses that record, not the file", () => {
+  // made-up lines; the unreadable one has the same digits, so its checksum still agrees
+  const two = "2 25544  51.6000 000.0000 0001000 000.0000 000.0000 15.50000000    17";
+  const good = ["MADE-UP", "1 25544U 98067A   26354.50000000  .00010000  00000-0  18000-3 0  9998", two].join("\n");
+  const bad = ["MADE-UP", "1 25544U 98067A   26354x50000000  .00010000  00000-0  18000-3 0  9998", two].join("\n");
+  const read = parseElements(`${bad}\n${good}`);
+  assert.equal(read.sets.length, 1);
+  assert.equal(read.skipped[0]?.reason, "the epoch is not a date");
+});
+
+test("two calls for one address at the same time ask the source once", async () => {
+  forgetElements();
+  let asked = 0;
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => {
+    asked += 1;
+    return new Response(JSON.stringify(madeUp("gps", 2, "2026-11-03T12:00:00")));
+  };
+  try {
+    const [a, b] = await Promise.all([fetchElements(URL1), fetchElements(URL1)]);
+    assert.equal(asked, 1);
+    assert.deepEqual(a.sets, b.sets);
+    await fetchElements(URL1);
+    assert.equal(asked, 1);
+  } finally {
+    globalThis.fetch = real;
+    forgetElements();
+  }
+});
+
+test("an answer whose body cannot be read is treated as a source that was not reached", async () => {
+  forgetElements();
+  let asked = 0;
+  const cut = (async () => {
+    asked += 1;
+    return { status: 200, headers: new Headers(), text: () => Promise.reject(new Error("cut off")) };
+  }) as unknown as typeof fetch;
+  await assert.rejects(fetchElements(URL1, { fetch: cut, store: null }), ElementSourceError);
+  await assert.rejects(fetchElements(URL1, { fetch: cut, store: null }), ElementSourceError);
+  assert.equal(asked, 1);
+  forgetElements();
+});

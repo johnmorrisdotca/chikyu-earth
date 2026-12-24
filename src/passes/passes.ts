@@ -404,6 +404,7 @@ export function findPasses(sets: ElementSet | readonly ElementSet[], observer: O
   const maxAgeMs = (options.maxAgeDays ?? DEFAULT_MAX_AGE_DAYS) * DAY_MS;
   const standards = { ...STANDARD_MAGNITUDES, ...options.magnitudes };
   const found: SatellitePass[] = [];
+  if (!Number.isFinite(window.from) || !Number.isFinite(window.to)) return found;
 
   for (const set of list) {
     // a satellite that goes round more slowly than once in about 7 hours (up past the GPS ring) does not rise and set in a way a pass table can use
@@ -668,7 +669,8 @@ export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepS
   const rec = json2satrec(set as never);
   const epoch = epochOf(set.EPOCH);
   const out: GroundPoint[] = [];
-  const step = Math.max(1, stepSeconds) * 1000;
+  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return out;
+  const step = Math.max(1, Number.isNaN(stepSeconds) ? 10 : stepSeconds) * 1000;
   for (let ms = fromMs; ; ms += step) {
     const t = Math.min(ms, toMs);
     const sample = sgp4(rec, (t - epoch) / 60_000) as Sample;

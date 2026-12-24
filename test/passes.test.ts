@@ -279,3 +279,13 @@ test("the demo's bright.json (the three satellites as OMM JSON, from the schedul
   const from = Date.parse(`${parsed.sets[0]!.EPOCH}Z`);
   assert.ok(findPasses(parsed.sets, { latitude: 35.69, longitude: 139.69 }, { from, to: from + 3 * 86_400_000 }, { all: true }).length > 10);
 });
+
+test("a span with no number at an end gives nothing, and a step that is not a number is the usual one", () => {
+  const set = SETS[0]!;
+  const observer = { latitude: 51.5, longitude: -0.13 };
+  for (const [from, to] of [[NaN, TO], [FROM, NaN], [FROM, Infinity], [-Infinity, TO]] as const) {
+    assert.deepEqual(groundTrack(set, from, to), []);
+    assert.deepEqual(findPasses(set, observer, { from, to }), []);
+  }
+  assert.deepEqual(groundTrack(set, FROM, FROM + 60_000, NaN), groundTrack(set, FROM, FROM + 60_000));
+});
