@@ -117,7 +117,7 @@ test("a satellite whose elements are more than 14 days from the time shown is dr
   await page.locator("#sat-search").fill("made-up gps old");
   await page.locator("#sat-results button").first().dispatchEvent("click");
   await expect(page.locator("#sat-info")).toContainText("25 days old");
-  await expect(page.locator("#sat-info")).toContainText("less exact and it is drawn dimmer");
+  await expect(page.locator("#sat-info")).toContainText("less accurate and it is drawn dimmer");
   await page.locator("#sat-search").fill("made-up gps 2");
   await page.locator("#sat-results button").first().dispatchEvent("click");
   await expect(page.locator("#sat-info")).toContainText("MADE-UP GPS 2");
@@ -138,7 +138,7 @@ test("your own source: an address of OMM JSON or TLE is read in the browser, bec
   expect(asked, "nothing is asked until the visitor asks").toEqual([]);
   await load(page, `https://${SOURCE}/ok.json`);
   await expect(page.locator("#sat-source-note")).toContainText(`5 satellites from ${SOURCE}`);
-  await expect(page.locator("#sat-source-note")).toContainText("it will not be asked again for two hours");
+  await expect(page.locator("#sat-source-note")).toContainText("It will not be requested again for two hours");
   await expect(page.locator('#sat-groups [data-sat-group="yours"]')).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => placed(page), { timeout: 20_000 }).toBe(5);
   await page.locator("#sat-search").fill("made-up yours 3");

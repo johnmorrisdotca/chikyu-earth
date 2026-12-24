@@ -93,7 +93,7 @@ test("the satellite, the days, all passes and the darker sky change the list", a
   await page.getByTestId("shows").getByRole("button", { name: "Visible passes" }).click();
   await expect.poll(async () => (await listed(page)) === (await rows(page).count()), { timeout: MADE }).toBe(true);
   const sky = await listed(page);
-  await page.getByTestId("skies").getByRole("button", { name: "Darker only" }).click();
+  await page.getByTestId("skies").getByRole("button", { name: "Nautical twilight or darker" }).click();
   expect(await rows(page).count()).toBeLessThanOrEqual(sky);
   await expect.poll(() => { const q = new URL(page.url()).searchParams; return [q.get("days"), q.get("sat"), q.get("sky")]; }).toEqual(["10", "hst", "nautical"]);
   // the address brings the same page back
@@ -131,7 +131,7 @@ test("a refused location says so and keeps the place", async ({ page }) => {
   });
   await page.goto(PAGE);
   await page.getByTestId("locate").click();
-  await expect(page.locator("#place-note")).toContainText("did not give a place");
+  await expect(page.locator("#place-note")).toContainText("did not share a location");
   await expect(page.locator("chikyu-passes")).toHaveAttribute("latitude", "35.69");
 });
 
