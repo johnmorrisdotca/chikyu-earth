@@ -349,3 +349,20 @@ test("in a build without cultures a culture a page asks for is the IAU's, with o
     });
   }
 });
+
+test("a host that is let go takes its listeners off the element", async () => {
+  const live = new Map<string, number>();
+  const element = {
+    addEventListener(name: string, _fn: unknown, options?: { signal?: AbortSignal }) {
+      live.set(name, (live.get(name) ?? 0) + 1);
+      options?.signal?.addEventListener("abort", () => live.set(name, live.get(name)! - 1));
+    },
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+  };
+  const host = createSkyHost({ root: { ownerDocument: doc, append() {}, host: element } as unknown as ShadowRoot, attribute: (name) => (name === "star-names" ? "12" : null), language: () => "en", onError: (error) => assert.fail(String(error)), loadFont: async () => undefined });
+  host.frame(frame);
+  await until(host);
+  assert.equal(live.get("keydown"), 1);
+  host.dispose();
+  assert.deepEqual([...live.values()].filter((count) => count !== 0), []);
+});

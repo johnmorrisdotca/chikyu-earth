@@ -7,6 +7,7 @@
 - A TLE with an unreadable epoch loses that record only. / TLEの時刻が読めないときは、その1件だけを読み飛ばします。
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer. / 同じアドレスへの同時の呼び出しは、提供元への問い合わせを1回にします。途中で切れた応答は、応答がないときと同じに扱います。
 - Passes and ground tracks give nothing for a time that is not a number, and no longer run without end. / 時刻が数値でないとき、通過予報と地上の軌跡は空になり、処理が終わらないこともなくなりました。
+- The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once. / 星の名前を表示する地球と宇宙の表示を取り外すたびに残っていた処理がなくなり、選んだ星の通知は1回になります。
 
 ## 0.79.2 - 2026-12-24
 

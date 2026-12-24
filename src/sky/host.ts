@@ -151,6 +151,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
   let live: HTMLElement | undefined;
   let queuedFrame = false;
   let attached = false;
+  const gone = new AbortController();
   let covered: CoverMask | undefined;
   /** The places the page asked to keep clear, and as boxes from the picture's top left: measured when something has changed (a resize, a new list), never at each frame. */
   let keepList: readonly SkyKeepClear[] = [];
@@ -298,15 +299,15 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       };
       if (typeof globalThis.requestAnimationFrame === "function") globalThis.requestAnimationFrame(run);
       else setTimeout(run, 16);
-    });
+    }, { signal: gone.signal });
     host.addEventListener("pointerleave", (event) => {
       if (event.pointerType === "touch") return;
       setHover(null);
-    });
+    }, { signal: gone.signal });
     host.addEventListener("pointerdown", (event) => {
       const here = place(event);
       down = { id: event.pointerId, x: here.x, y: here.y, at: event.timeStamp };
-    });
+    }, { signal: gone.signal });
     host.addEventListener("pointerup", (event) => {
       const start = down;
       down = undefined;
@@ -324,12 +325,12 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       const figure = figureAt(here.x, here.y);
       setPick(figure, true);
       if (figure) emitFigure(figure, event.pointerType || "mouse");
-    });
+    }, { signal: gone.signal });
     host.addEventListener("keydown", (event) => {
       if (!lines || !drawStrokes || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "Escape" && pickAbbr !== null) setPick(null, true);
       else if (event.key === "c" || event.key === "C") cycle(event.shiftKey ? -1 : 1);
-    });
+    }, { signal: gone.signal });
   };
 
   const sizeCanvas = (frame: SkyFrame): CanvasRenderingContext2D | null => {
@@ -1092,6 +1093,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       return { on: wanted(), loaded: module !== undefined, names: names ? drawnNames : 0, figures: lines?.count ?? 0, picked: hoverAbbr ?? pickAbbr, pick: pickAbbr, hover: hoverAbbr, constellations: shownFigures, culture, renders, lang: usedLang ?? "", stars: starPoints() };
     },
     dispose() {
+      gone.abort();
       clearTimeout(fadeTimer);
       otherWatch?.disconnect();
       otherWatch = undefined;
