@@ -1,17 +1,17 @@
 ---
-title: Outside data, the data door
+title: "Your own data: the data door"
 section: how-to
 order: 15
-description: How to hand the package your own map of the Earth or your own orbit data as a source with its own licence and credit, how to switch one off, and how a page shows whose data is on the screen. Non-commercial and share-alike sources are allowed from a caller, with the licence printed beside the credit.
+description: How to give the package your own map of the Earth or orbit data as a source with its own licence and credit, how to turn one off, and how a page shows whose data is on screen. Your sources may be non-commercial or share-alike, and the credit line then says so.
 ---
 
-The package draws, and you bring the data. `@johnmorrisdotca/chikyu-earth/door` is the one way to hand it a finer map of the Earth or a list of satellites' orbit data, and the same door shows whose data is on the screen. With no source the package draws what it always drew, from its own data: the whole-Earth pictures and the finer map tiles cut from NASA's maps (`OWN_SOURCES`, written from `NOTICE.md`). The package bundles only data that is clear to pass on; a source of yours may be non-commercial or share-alike, and the credit line prints that beside the licence.
+The package draws, and you can bring the data. `@johnmorrisdotca/chikyu-earth/door` is the way to give it a finer map of the Earth or a list of satellite orbit data, and the same door reports whose data is on screen. With no source, the package draws from its own data as before: the whole-Earth pictures and the finer map tiles cut from NASA's maps (`OWN_SOURCES`, written from `NOTICE.md`). The package includes only data that is clearly free to redistribute. A source of yours may be non-commercial or share-alike, and the credit line shows that beside the licence.
 
-The shapes (`SourceInfo`, `Licence`, `RecordSource`, `TileSource`, `Credit`, `MapPlace`, `ImageTile`) and four small functions (`validateSource`, `creditLine`, `loadRecords`, `createTileStore`) are the family's data door, one file copied unchanged into each package (`src/data-door.ts`, from kazoku-ui's `templates/data-door.ts`). The door re-exports them, so one import is enough.
+The types (`SourceInfo`, `Licence`, `RecordSource`, `TileSource`, `Credit`, `MapPlace`, `ImageTile`) and four small functions (`validateSource`, `creditLine`, `loadRecords`, `createTileStore`) form the family's data door, a single file copied unchanged into each package (`src/data-door.ts`, from kazoku-ui's `templates/data-door.ts`). The door re-exports them, so one import is enough.
 
-## A source says who it is
+## Describing a source
 
-`info` says who the source is: an `id` (lower-case letters, digits and hyphens, unique in the view, and never one of the package's own: `chikyu-pictures`, `chikyu-tiles`), a `name` and a `credit` in English and Japanese (never empty), the `licence` (a name and a link, with `nonCommercial` or `shareAlike` where it is so), the source's page and the day it was retrieved.
+`info` identifies the source: an `id` (lower-case letters, digits and hyphens, unique in the view, and not one of the package's own, `chikyu-pictures` or `chikyu-tiles`), a `name` and a `credit` in English and Japanese (neither empty), the `licence` (a name and a link, with `nonCommercial` or `shareAlike` where they apply), the source's page and the date it was retrieved.
 
 ```js
 import { createSourceBook, creditLine, mapKeys, mergeElementSets, ownCredit } from "@johnmorrisdotca/chikyu-earth/door";
@@ -58,21 +58,33 @@ book.enableSource("my-map", false);
 console.log(`${book.mapSources("day").length} day maps with the source off`);
 ```
 
-`createSourceBook` is the part of an element that keeps the sources; the element's `addSource` is the book's. A source is checked with `validateSource` when it is added, so an empty credit, no licence, a clashing id, a layer the Earth does not know or a missing function is a `TypeError` at once, not at the first draw.
+`createSourceBook` is the part of an element that stores sources, and the element's `addSource` is the book's. `validateSource` checks a source when it is added, so an empty credit, a missing licence, a duplicate id, an unknown layer or a missing function throws a `TypeError` at once, not at the first draw.
 
 ## A map of the Earth
 
-A map source is a source of tiles: `need(place, detail)` names the keys of the tiles a place needs, `load(key, signal)` fetches one as an `ImageTile` (a width, a height and a picture), and `bytes(tile)` says what it holds, for the budget. It also says which `layer` it is for: `day` and `night` are the pictures `<chikyu-earth-realistic>` lays tiles over, and `clouds` and `water` are accepted for the whole-Earth layers they are but not tiled or drawn yet (a source for them is kept and never credited, because nothing of it is drawn). The place is the family's `MapPlace` (longitude and latitude in degrees), and the detail is the pixels across the whole circumference, not a level number. The pyramid is the package's own: level L is `1024 * 2^L` pixels round in 512 pixel tiles, `2^(L+1)` columns and `2^L` rows, column 0 at longitude -180 and row 0 at latitude 90, and a tile's key ends in `level/column/row`. `mapKeys(place, detail, levels)` gives those keys, so a source of your own can build its `need` on it; the levels a source has are told by an optional `levels(layer, signal)` (levels 3 and 4, 8192 and 16384 pixels across, where it is left out). The Earth asks a source about each tile it wants, one tile's place at a time, and takes the key that ends in that tile's level, column and row.
+A map source is a source of tiles:
 
-A map source for a layer takes the place of the package's folder of tiles for that layer, and the window of tiles in view is laid over the package's own 4096 pixel picture as before, which stays under it as the far view. Night tiles go with day tiles: a night source with no day source draws nothing. With two sources for one layer the last one added is the one drawn.
+| Member | What it does |
+| --- | --- |
+| `need(place, detail)` | returns the keys of the tiles that a place needs |
+| `load(key, signal)` | fetches one tile as an `ImageTile` (width, height and picture) |
+| `bytes(tile)` | returns the tile's size, for the memory budget |
+| `layer` | which layer the source is for |
+| `levels(layer, signal)` | optional: which levels the source has (3 and 4, that is 8192 and 16384 pixels across, if omitted) |
 
-`earthTiles(base)` is the package's own folder as a source: a `manifest.json` and a tile for each layer, level and place at `<layer>/<level>/<column>/<row>.webp`. It is what the `tiles` attribute means, and the attribute stays as the short way to say it: `tiles="/my-tiles/"` and `addSource(earthTiles("/my-tiles/"))` are the same.
+`day` and `night` are the pictures that `<chikyu-earth-realistic>` lays tiles over. `clouds` and `water` are accepted as whole-Earth layers, but they are not tiled or drawn yet: such a source is kept and never credited, because nothing from it is drawn.
+
+`place` is the family's `MapPlace` (longitude and latitude in degrees), and `detail` is the number of pixels around the whole circumference, not a level number. The pyramid layout is the package's own: level L is `1024 * 2^L` pixels around in 512 pixel tiles, `2^(L+1)` columns by `2^L` rows, with column 0 at longitude -180 and row 0 at latitude 90, and a tile's key ends in `level/column/row`. `mapKeys(place, detail, levels)` returns those keys, so your `need` can use it. The Earth asks a source about each tile it wants, one tile position at a time, and takes the key that ends in that tile's level, column and row.
+
+A map source replaces the package's tile folder for its layer. Its tiles in view are laid over the package's 4096 pixel picture as before, which stays underneath as the distant view. Night tiles go with day tiles, so a night source without a day source draws nothing. When two sources have the same layer, the one added last is drawn.
+
+`earthTiles(base)` is a tile folder as a source: a `manifest.json` and tiles at `<layer>/<level>/<column>/<row>.webp`. It is what the `tiles` attribute means, and the attribute remains the short form: `tiles="/my-tiles/"` and `addSource(earthTiles("/my-tiles/"))` are the same.
 
 ## Orbit data
 
-A source of orbital elements is a list that fits in memory, at most 200,000 element sets (`MAX_RECORDS`), read once when the source is added. Each record is an `ElementSet` (the OMM "GP" shape CelesTrak and Space-Track serve). `elementsFrom(url, info)` makes a source of an address you chose, through `fetchElements` and its politeness rules (nothing is asked until the source is read, then once in two hours at most). `<chikyu-passes>` works the passes out from the sources' sets together with its own `elements` and `elements-src`; where two lists have the same satellite the newer epoch wins. A set that cannot be used (a number that is not finite, a name that is not text, an orbit that is not an ellipse) is left out and counted.
+A source of orbital elements is a list that fits in memory, at most 200,000 element sets (`MAX_RECORDS`), read once when the source is added. Each record is an `ElementSet` (the OMM "GP" format that CelesTrak and Space-Track serve). `elementsFrom(url, info)` makes a source from a URL you choose, using `fetchElements` and its politeness rules (nothing is requested until the source is read, then at most once every two hours). `<chikyu-passes>` computes passes from the sources' element sets together with its own `elements` and `elements-src`. Where two lists have the same satellite, the newer epoch wins. An unusable set (a number that is not finite, a name that is not text, an orbit that is not an ellipse) is left out and counted.
 
-## On an element
+## Using sources on an element
 
 `<chikyu-earth-realistic>` takes map sources and `<chikyu-passes>` takes orbit data. Both have the same calls:
 
@@ -86,23 +98,26 @@ earth.addEventListener("chikyu-creditschange", () => (credit.textContent = credi
 earth.enableSource("my-map", false); // a layers panel's switch
 ```
 
-`sources` is a property (never an attribute: data is not text): assign a list to replace the sources, and if one is refused nothing changes. `removeSource(id)` and the `remove()` that `addSource` returns take a source away; `enableSource(id, false)` switches it off and keeps it in the view; the attribute `data="own"` ignores every source that is not the package's own, at once.
+- `sources` is a property (never an attribute, because data is not text). Assigning a list replaces the sources, and if any is rejected nothing changes.
+- `removeSource(id)`, or the function that `addSource` returns, removes a source.
+- `enableSource(id, false)` turns a source off but keeps it in the view.
+- The attribute `data="own"` immediately ignores every source that is not the package's own.
 
-## Whose data is on the screen
+## Credits
 
-`credits()` lists the sources that gave at least one tile or satellite to the last drawn frame, the package's own first: the whole-Earth pictures, the finer map tiles when a window of them is in view, and each source of yours that gave tiles (the passes: satellites listed). `creditLine(credits, "en" | "ja")` writes them as a line with the licence beside each: "Earth pictures: NASA Earth Observatory (...) (Public domain); My map, A. Person (2026) (CC BY-NC 4.0; non-commercial)." The element sends `chikyu-creditschange` with `detail: { credits }` when the set changes, not at each frame. `<chikyu-passes>` shows the line under its list after the text of its `credit` attribute, which stays. The demo's Earth page puts the line under the view, in the page's language, and reads `?data=own` from the address.
+`credits()` lists the sources that supplied at least one tile or satellite to the last frame drawn, the package's own first: the whole-Earth pictures, the finer map tiles when any are in view, and each of your sources that supplied tiles (for passes, satellites in the list). `creditLine(credits, "en" | "ja")` formats them as a line with each licence: "Earth pictures: NASA Earth Observatory (...) (Public domain); My map, A. Person (2026) (CC BY-NC 4.0; non-commercial)." The element fires `chikyu-creditschange` with `detail: { credits }` when the set changes, not on every frame. `<chikyu-passes>` shows the line under its list, after the text of its `credit` attribute. The demo's Earth page puts the line under the view, in the page's language, and reads `?data=own` from the address.
 
-## Off
+## Turning a source off
 
-`remove()`, `removeSource(id)`, `enableSource(id, false)` and `data="own"` do the same: they abort that source's loads (their `AbortSignal`), free its tiles and records, take its window off the picture, draw again, and drop its credit. The picture is the first one again, and a source that is switched on again is read again.
+`remove()`, `removeSource(id)`, `enableSource(id, false)` and `data="own"` all abort the source's loads (through their `AbortSignal`), free its tiles and records, remove its tiles from the picture, redraw and drop its credit. The picture is then as it was at first. A source that is turned on again is read again.
 
-## The limits
+## Limits
 
-- **Memory.** One budget for all the tiles of a view, `TILE_BUDGET`: 72 MB of decoded tiles (a 512 pixel tile counts with its mipmaps, 1.4 MB: the 48 tiles the view has always held), the least recently used out first, and never a tile the window in view needs. A tile that arrives when everything held is needed does not fit and is refused and counted (`stats.tiles.refused`): the Earth keeps the picture it has. The template's own default is 48 MB; the Earth's is larger so that no existing picture loses a tile.
-- **Requests.** At most six loads in flight for a layer, and a load starts only because the view changed: at rest the door sends nothing. A tile that failed is asked for again only after the view has moved away from it and back, not on a timer and not while it stays in view.
-- **Bad data.** A tile that throws, comes back empty, is not a picture or has a size that is not a number is counted in `stats.tiles.failed` and never drawn. An element set with a number that is not finite is left out and counted.
-- **Terms.** The package's own sources are never non-commercial or share-alike, and a test holds that. A caller's may be either, and the credit line says so.
+- **Memory.** All the tiles of a view share one budget, `TILE_BUDGET`: 72 MB of decoded tiles (a 512 pixel tile is 1.4 MB with mipmaps, so this is the 48 tiles the view has always held). The least recently used are evicted first, and never a tile that the view needs. A tile that arrives when everything held is needed does not fit: it is rejected and counted (`stats.tiles.refused`), and the Earth keeps the picture it has. The shared template's default is 48 MB. The Earth's budget is larger so that no existing picture loses a tile.
+- **Requests.** At most six loads are in progress per layer, and a load starts only because the view changed: at rest the door sends nothing. A failed tile is requested again only after the view has moved away from it and back, not on a timer and not while it stays in view.
+- **Bad data.** A tile that throws, is empty, is not a picture or has a non-numeric size is counted in `stats.tiles.failed` and never drawn. An element set with a non-finite number is left out and counted.
+- **Terms.** The package's own sources are never non-commercial or share-alike, and a test enforces this. Yours may be either, and the credit line says so.
 
-## What stays as it was
+## Compatibility
 
-Every attribute and function is as it was. With no source the picture is the same one, drawn from the same tiles, and `credits()` names the package's own sources only. `tiles`, `texture-base`, `elements`, `elements-src` and `credit` mean what they meant. One thing is different: a tile that could not be fetched is no longer tried again after 30 seconds; it is tried again after the view has moved away from it and back. Three small additions to `stats.tiles`: `heldBytes`, `refused` and `used` (the tiles in view from each source).
+All attributes and functions work as before. With no source, the picture is the same, drawn from the same tiles, and `credits()` names only the package's sources. `tiles`, `texture-base`, `elements`, `elements-src` and `credit` mean what they did. There is one difference: a tile that could not be fetched is no longer retried after 30 seconds, only after the view has moved away from it and back. `stats.tiles` has three new fields: `heldBytes`, `refused` and `used` (the tiles in view from each source).

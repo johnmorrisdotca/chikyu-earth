@@ -2,27 +2,27 @@
 title: How it stays light
 section: explanation
 order: 10
-description: What the globe draws, when, and the limits it keeps so a page with it never works the processor for nothing.
+description: What the globe draws and when, and the limits that stop a page with it from wasting processor time.
 ---
 
-A globe on a page is easy to make expensive: a frame loop that never stops, a canvas the size of a monitor, a WebGL context per globe. Chikyu keeps rules instead.
+A globe can easily make a page expensive, with a frame loop that never stops, a canvas the size of a monitor or a WebGL context for every globe. Chikyu follows these rules instead.
 
-## Draws on demand
+## Drawing on demand
 
-Nothing runs while nothing changes. The flat globe redraws its SVG when the view settles; during a gesture it moves one transform. Auto-turn is slow (one turn a sidereal day) so it redraws about once a second, which is smooth and exact at that speed. The realistic Earth draws when something changes, at most 30 times a second (20 on a small device, fewer on a low battery), and not at all while it is out of sight or the tab is hidden: the frame loop is stopped, not skipped.
+Nothing runs while nothing changes. The line globe redraws its SVG when the view stops moving, and while the reader turns the globe, it applies a transform and redraws the projection at most 30 times a second. Auto-turn is slow (one turn per sidereal day), so it redraws about once a second, which is smooth and exact at that speed. The realistic Earth draws when something changes, at most 30 times a second (20 on a small device, fewer on a low battery). While it is out of view or the tab is hidden, the frame loop is stopped entirely.
 
-## Capped
+## Size limits
 
-The realistic canvas is held to 4096 pixels a side and 6 million pixels in all, however large the screen or the pixel ratio. Textures come in sizes (1024, 2048 and 4096 across) and the one held is the smallest that gives a texel a little larger than a screen pixel at the current zoom; it grows when you zoom and is freed a few seconds after you stop. Low-memory phones stop at 2048.
+The realistic canvas is limited to 4096 pixels a side and 6 million pixels in all, however large the screen or pixel ratio. Textures come in three widths (1024, 2048 and 4096), and the one kept in memory is the smallest that makes a texel a little larger than a screen pixel at the current zoom. It grows as you zoom in and is freed a few seconds after you stop. Low-memory phones stop at 2048.
 
 ## One WebGL context
 
-The shared renderer in kazoku-ui keeps one context for the page. Several realistic globes on one page share it, one drawn at a time: another takes it when pressed or focused, and the rest show their last picture. Taking an element out of the page frees every GPU object it held.
+The shared renderer in kazoku-ui keeps one context for the page. Several realistic globes on a page share it, and one is drawn at a time. Another takes over when pressed or focused, and the rest are blank until then. Removing an element from the page frees every GPU object it held.
 
 ## Pure and small
 
-`globe()` is pure: no clock, no DOM, the same markup for the same options. The outlines come from chizu's `world-geo` (Natural Earth 1:110m, public domain), shaped once at load; nothing is fetched at run time. The runtime dependencies are d3-geo and chizu.
+`globe()` is pure: it uses no clock or DOM and returns the same markup for the same options. The outlines come from chizu's `world-geo` (Natural Earth 1:110m, public domain) and are shaped once at load, and nothing is fetched at run time. The runtime dependencies are d3-geo, chizu and kazoku-ui.
 
 ## Why `look` and not `style`
 
-The first versions read the look from a `style` attribute, which is a real HTML attribute (inline CSS). Browsers ignore a CSS they cannot parse, so it worked by accident in plain HTML, but React throws on a string `style`, and Vue and Angular try to parse it. `look` is the same choice under a name no framework reads. `style` still works.
+The first versions read the look from a `style` attribute, which is a real HTML attribute for inline CSS. Browsers ignore CSS they cannot parse, so it happened to work in plain HTML, but React throws on a string `style`, and Vue and Angular try to parse it. `look` does the same job under a name that no framework reads. `style` still works.

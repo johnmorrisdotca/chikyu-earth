@@ -2,12 +2,12 @@
 title: The catalogue of objects in Earth orbit
 section: how-to
 order: 16
-description: The orbit class of any object from its elements, what kind of object it is, a colour and a legend for each, the fleets, and the packed file a site hosts so a page can read up to 200,000 objects at once. The package ships no data.
+description: The orbit class of any object from its elements, what kind of object it is, a colour and legend for each, the fleets, and the packed file that your site hosts so that a page can read up to 200,000 objects at once. The package includes no data.
 ---
 
-About 32,000 catalogued objects with public elements go round the Earth, and fewer than half of them are working satellites: the rest are satellites that have stopped, spent rocket stages and debris. `@johnmorrisdotca/chikyu-earth/catalogue` is the part of that picture that needs no data: the class of an orbit, the kind of an object, the colours and legend, the fleets, and a compact file format that holds the whole catalogue. The elements themselves come from a source you choose, through the data door; the package ships none (they are stale in days).
+About 32,000 catalogued objects with public elements orbit the Earth, and fewer than half of them are working satellites. The rest are dead satellites, spent rocket stages and debris. `@johnmorrisdotca/chikyu-earth/catalogue` is the part that needs no data: the class of an orbit, the kind of an object, the colours and legend, the fleets and a compact file format that holds the whole catalogue. The elements come from a source you choose, through the data door. The package includes none, because they are out of date within days.
 
-## What is in the entry point
+## The entry point
 
 ```js
 import { classOfElements, gzipBytes, legend, packCatalogue, readCatalogueRecords, unpackAny } from "@johnmorrisdotca/chikyu-earth/catalogue";
@@ -28,30 +28,30 @@ const file = await unpackAny(await gzipBytes(packCatalogue(records, { group: "ex
 console.log(file.count, file.norad[1], file.recordAt(1).owner, legend("kind", "en").map((line) => line.label).join(", "));
 ```
 
-- **The class of an orbit** comes from two numbers every element set has, its mean motion and its eccentricity: `classOfElements(meanMotion, eccentricity)`, or `orbitShape` then `orbitClass` when you want the heights too. The thresholds are the ones the Space Program X site puts its orbit levels at, and `CLASS_LIMITS` and `CLASS_LABELS` state them. There is no rule on the eccentricity: a low orbit is low however oval it is. Heights are above the mean Earth radius of 6,371 km.
-  - **Low** (`leo`): the highest point is under 2,000 km.
-  - **Low orbit, outer edge** (`outer`): the lowest point is 2,000 km or more and the highest is under 8,000 km.
-  - **Medium** (`meo`): the lowest point is 2,000 km or more and the highest is 8,000 km or more and under 32,000 km, which takes in the navigation satellites.
-  - **Geostationary** (`geo`): both the lowest and the highest point are within 2,500 km of 35,786 km.
-  - **Far orbits** (`far`): every orbit those leave, the stretched ones that swing far out and any beyond the geostationary belt (35,786 km, within 2,500 km).
-- **The kind of an object**, from the catalogue's own object type: `readKind` takes Space-Track's `PAYLOAD`, `ROCKET BODY`, `DEBRIS` and `TBA`, or the short codes `PAY`, `R/B`, `DEB` and `UNK`. Anything else is unknown.
-- **A colour and a legend** for each class and kind, in English or Japanese: `legend("class", lang)` and `legend("kind", lang)` give the labels and colours in the order a legend lists them, and `CLASS_COLOURS` and `KIND_COLOURS` are the colours themselves, chosen for a dark background.
-- **Fleets**: `FLEETS` lists Starlink, OneWeb, GPS, Galileo, GLONASS, BeiDou, Iridium and the space stations by the pattern their names follow. `fleetOf(name, kind)` says which one an object belongs to (only payloads belong to a fleet) and `countFleets` counts them, which is the "N of M" a filter shows. A satellite whose name does not say its fleet is not matched.
-- **An owner's country**: a record's `owner` is the catalogue's own code (`PRC`, `PAKI`, `ESA`, `CIS`). `ownerCountry(code)` gives the country's ISO 3166-1 alpha-2 code (`CN`, `PK`) when the owner is one country, and `undefined` for an organisation, several countries, an unknown owner or `CIS`, the former Soviet registration. `OWNER_COUNTRIES` is the whole table, the 132 codes of the catalogue's owner list. Both are also in `/satellites`, where a satellite's `info.ownerCountry` is the same answer, including for a satellite read from a packed file. The package draws no flag.
+- **Orbit class** comes from two numbers that every element set has, mean motion and eccentricity: `classOfElements(meanMotion, eccentricity)`, or `orbitShape` then `orbitClass` if you also want the heights. The thresholds are those of the orbit levels on the Space Program X site, and `CLASS_LIMITS` and `CLASS_LABELS` list them. Eccentricity alone decides nothing: a low orbit is low however elliptical it is. Heights are above the mean Earth radius of 6,371 km.
+  - **Low** (`leo`): the apogee is under 2,000 km.
+  - **Low orbit, outer edge** (`outer`): the perigee is 2,000 km or more and the apogee under 8,000 km.
+  - **Medium** (`meo`): the perigee is 2,000 km or more and the apogee from 8,000 km to under 32,000 km. This includes the navigation satellites.
+  - **Geostationary** (`geo`): perigee and apogee are both within 2,500 km of 35,786 km.
+  - **Far orbits** (`far`): everything else, such as very elongated orbits that swing far out, and orbits beyond the geostationary belt (more than 2,500 km above its 35,786 km altitude).
+- **Object kind** comes from the catalogue's object type. `readKind` accepts Space-Track's `PAYLOAD`, `ROCKET BODY`, `DEBRIS` and `TBA`, or the short codes `PAY`, `R/B`, `DEB` and `UNK`. Anything else is unknown.
+- **Colours and legend** for each class and kind, in English or Japanese: `legend("class", lang)` and `legend("kind", lang)` return the labels and colours in legend order, and `CLASS_COLOURS` and `KIND_COLOURS` are the colours themselves, chosen for a dark background.
+- **Fleets.** `FLEETS` lists Starlink, OneWeb, GPS, Galileo, GLONASS, BeiDou, Iridium and the space stations by their naming patterns. `fleetOf(name, kind)` returns an object's fleet (only payloads belong to one), and `countFleets` counts them, for a filter that shows "N of M". A satellite whose name does not indicate its fleet is not matched.
+- **Owner's country.** A record's `owner` is the catalogue's own code (`PRC`, `PAKI`, `ESA`, `CIS`). `ownerCountry(code)` returns the ISO 3166-1 alpha-2 country code (`CN`, `PK`) when the owner is one country, and `undefined` for an organisation, several countries, an unknown owner or `CIS` (the former Soviet registration). `OWNER_COUNTRIES` is the whole table, covering the 132 codes in the catalogue's owner list. Both are also in `/satellites`, where a satellite's `info.ownerCountry` gives the same result, including for satellites read from a packed file. The package draws no flags.
 
 ## The packed file
 
-`readCatalogueRecords` and `file.recordAt(i)` give each record sorted `tags` from its object type and orbit class. A page can look up those IDs with `TAGS` or `findCatalogueTags`. The packed file already has the fields needed to work out the tags on request.
+`readCatalogueRecords` and `file.recordAt(i)` give each record a sorted list of `tags` from its object type and orbit class. A page can look up those IDs with `TAGS` or `findCatalogueTags`. The packed file already has the fields needed to derive the tags on request.
 
-`packCatalogue(records, meta)` writes the records as a column for each number and a table of names, about 95 bytes an object and about 37 gzipped, so 32,000 objects are 3 MB unpacked and a download of about 1.2 MB. It keeps each element set's epoch to the microsecond and its mean motion in full, and the angles to 32-bit precision (about 0.00003 degrees), well inside what the elements are good to. A catalogue number may be anything up to 4,294,967,295, so the six-digit numbers that came after 99,999 are held as they are: only OMM carries them, and `readCatalogueRecords` reads OMM as JSON or CSV with the fields of Space-Track's GP class (`OBJECT_TYPE`, `COUNTRY_CODE`, `LAUNCH_DATE`, `RCS_SIZE`) beside the elements.
+`packCatalogue(records, meta)` writes the records as one column per number plus a table of names, about 95 bytes per object and about 37 gzipped, so 32,000 objects are 3 MB unpacked and about 1.2 MB to download. It keeps each element set's epoch to the microsecond, the mean motion in full and the angles as 32-bit floats (about 0.00003 degrees), well within the accuracy of the elements. A catalogue number can be up to 4,294,967,295, so the six-digit numbers that follow 99,999 are stored as they are. Only OMM can represent them, and `readCatalogueRecords` reads OMM as JSON or CSV with the fields of Space-Track's GP class (`OBJECT_TYPE`, `COUNTRY_CODE`, `LAUNCH_DATE`, `RCS_SIZE`) alongside the elements.
 
-- A file holds at most 200,000 records, the most the data door holds. A bigger header is refused, and so is a file that gzips to more than 64 MB when unpacked.
-- `gzipBytes` and `unpackAny` use the web's own `CompressionStream`, so the same code runs in a browser and in Node 18 or later; `unpackAny` finds gzip from the first two bytes.
-- Reading is by column: `file.norad`, `file.meanMotion` and the rest are typed arrays, and `setAt(i)` or `recordAt(i)` makes an object only for the record you ask for.
+- A file holds at most 200,000 records, the data door's maximum. A header claiming more is rejected, as is a file that unpacks to more than 64 MB.
+- `gzipBytes` and `unpackAny` use the standard `CompressionStream`, so the same code runs in a browser and in Node 24 or later. `unpackAny` detects gzip from the first two bytes.
+- The data is read by column: `file.norad`, `file.meanMotion` and the rest are typed arrays, and `setAt(i)` or `recordAt(i)` creates an object only for the record you ask for.
 
 ## Reading a packed file through the data door
 
-`packedElementsFrom(url, info)` in `@johnmorrisdotca/chikyu-earth/door` is a record source for a packed file at an address you chose: up to 200,000 element sets, asked once, with no cookies and no referrer, over `https` only (or `http` on `localhost`), and an answer that is not 200 or is too big is a failed read, never a retry. `info` says whose data it is, so the credit shows on screen with the rest.
+`packedElementsFrom(url, info)` in `@johnmorrisdotca/chikyu-earth/door` is a record source for a packed file at a URL you choose. It reads up to 200,000 element sets with a single request, with no cookies or referrer, over `https` only (or `http` on `localhost`). A response other than 200, or one that is too large, is a failed read and is not retried. `info` says whose data it is, so its credit appears on screen with the others.
 
 ```ts no-run
 import { packedElementsFrom } from "@johnmorrisdotca/chikyu-earth/door";
@@ -67,15 +67,15 @@ const debris = packedElementsFrom("https://example.org/catalogue/debris.pack.gz"
 console.log(debris.info.id);
 ```
 
-`readPackedFrom(url)` does the same ask and gives the whole file, so a page can show an object's kind, owner and launch date as well as place it.
+`readPackedFrom(url)` makes the same request and returns the whole file, so a page can show an object's kind, owner and launch date as well as its position.
 
 ## Making the files
 
-The repository's own `scripts/catalogue.ts` makes three files for a site to host, `payloads`, `rocket-bodies` and `debris` (each `.pack.gz`; `debris` also holds the unidentified objects), and a `manifest.json` that names the source and the citation "Data from Space-Track.org (USSPACECOM)", says how many objects each holds and when the elements were retrieved. It is a script for the demo's site and is not part of the package. Its rules:
+The repository's `scripts/catalogue.ts` makes three files for a site to host, `payloads`, `rocket-bodies` and `debris` (each `.pack.gz`; `debris` also has the unidentified objects), and a `manifest.json` with the source, the citation "Data from Space-Track.org (USSPACECOM)", the number of objects in each file and when the elements were retrieved. It is a script for the demo site, not part of the package. Its rules:
 
-- **One login, two asks.** One request for every object on orbit (Space-Track's own filter for objects that can be propagated), a pause, then one request for the SATCAT, only after 17:00 UTC. The first non-200 answer stops the asking.
-- **Working and inactive payloads** can be told apart, but only on request: Space-Track has no field that says whether a payload still works. With `CATALOGUE_WORKING_LIST=celestrak` the script takes the catalogue numbers of CelesTrak's list of active satellites, one request, keeps nothing else from it, and writes `working` and `inactive` in place of `payloads`. Without it, CelesTrak is never asked.
-- **If Space-Track fails** the last files are kept and the log says how old they are.
-- **The total is stated honestly** as catalogued objects with public elements, not everything in orbit, and every object carries the age of its elements.
+- **One login, two requests.** One for every object on orbit (with Space-Track's own filter for objects that can be propagated), a pause, then one for the SATCAT, only after 17:00 UTC. The first response other than 200 stops the requests.
+- **Working and inactive payloads** can be separated only on request, because Space-Track has no field that says whether a payload still works. With `CATALOGUE_WORKING_LIST=celestrak` the script makes one request for CelesTrak's list of active satellites, takes only the catalogue numbers from it, and writes `working` and `inactive` instead of `payloads`. Without this, CelesTrak is never contacted.
+- **If Space-Track fails**, the previous files are kept and the log says how old they are.
+- **The total is described accurately** as catalogued objects with public elements, not everything in orbit, and every object has the age of its elements.
 
-A scheduled workflow runs the script once a day and the site publishes the files. A page reads them with `packedElementsFrom`, only the groups that are switched on, so a first load stays small.
+A scheduled workflow can run the script once a day and publish the files with the site. It is off until the repository variable `CATALOGUE_PUBLISH` is `yes`. A page reads them with `packedElementsFrom`, only for the groups that are switched on, so the first load stays small.

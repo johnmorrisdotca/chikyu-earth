@@ -2,18 +2,18 @@
 title: The date follows the clock, and Play
 section: how-to
 order: 11
-description: "Show the date the clock of the space view or the realistic Earth has reached, and run it from a date with Play, Pause and Back: the speed, the event, how often it is sent, and what the demo keeps in its address."
+description: "Show the date that the clock of the space view or the realistic Earth has reached, and run it from a date with Play, Pause and Back: the speed, the event and how often it fires, and what the demo keeps in its URL."
 ---
 
-`<chikyu-space>` has a clock: `time` is the moment shown and `speed` is how many seconds pass for each real second (`0` holds it still, `3600` is an hour a second, `86400` a day a second, a negative number runs backwards). A page with a date box wants to show the date the clock has reached, and a reader wants to start it from the date in the box and stop it again. This guide is the event that carries the date and the controls the demo puts round it.
+`<chikyu-space>` has a clock: `time` is the moment shown and `speed` is the number of seconds that pass per real second (`0` stops it, `3600` is an hour a second, `86400` a day a second, and a negative number runs backwards). A page with a date field will want to show the date the clock has reached, and readers will want to start the clock from the date in the field and stop it again. This guide covers the event that reports the date and the controls that the demo provides around it.
 
-## Showing the date while time runs
+## Showing the date as time runs
 
-`<chikyu-space>` sends `chikyu-timechange` with `detail: { time, running }`, `time` being the moment shown in milliseconds since 1970:
+`<chikyu-space>` fires `chikyu-timechange` with `detail: { time, running }`, where `time` is the moment shown in milliseconds since 1970:
 
-- While the clock runs (`speed` not 0) it is sent four times a second at most, however fast the picture is drawn, and only while the tab is shown. At real time the clock steps once a minute when nothing quicker than the Earth's turn is in the picture, and with satellites on show or a ride along each time the quickest thing has moved half a pixel (once a second at least, 15 a second at most, as under Frames below); the event goes with a step, four a second at most, as above.
-- When the clock holds (`speed` set to 0) it is sent once with `running: false`, so a page writes the date it stopped on into its address.
-- It is not sent for a `time` the page sets itself, and `time` reads the moment shown at any moment.
+- While the clock runs (`speed` not 0), it fires at most four times a second, however often the picture is drawn, and only while the tab is visible. At real time the clock steps once a minute when nothing in the picture moves faster than the Earth's rotation. With satellites shown or during a ride, it steps each time the fastest object has moved half a pixel (between once and 15 times a second, as described under Frames below). The event fires with a step, at most four times a second.
+- When the clock stops (`speed` set to 0), it fires once with `running: false`, so a page can write the date it stopped on into its URL.
+- It does not fire for a `time` that the page sets itself, and you can read `time` at any moment for the time shown.
 
 ```ts no-run
 import "@johnmorrisdotca/chikyu-earth/space/element";
@@ -30,11 +30,11 @@ space.addEventListener("chikyu-timechange", (event) => {
 });
 ```
 
-`chikyu-time` is the older event of every step the clock takes, up to thirty a second. It is kept for pages that already listen for it and is not thinned out; a page that shows a date wants `chikyu-timechange`.
+`chikyu-time` is an older event that fires on every step of the clock, up to thirty times a second. It is kept for pages that already listen to it and is not throttled. A page that shows a date should use `chikyu-timechange`.
 
 ## The realistic Earth
 
-`<chikyu-earth-realistic>` has the same clock, with the same names: `speed` is how many seconds pass for each real second (`0` holds, `3600` is an hour a second, `86400` a day a second, a negative number runs backwards), and the clock runs on from the date shown. The Sun's light, the night side and the clouds follow it, and a page's date box follows through the same event, `chikyu-timechange`, under the same rules: four a second at most while the clock runs, only while the tab is shown, and once with `running: false` when it holds.
+`<chikyu-earth-realistic>` has the same clock with the same names: `speed` is the number of seconds that pass per real second (`0` stops it, `3600` is an hour a second, `86400` a day a second, a negative number runs backwards), and the clock runs on from the date shown. The sunlight, night side and clouds follow it, and a date field follows through the same `chikyu-timechange` event, with the same rules: at most four times a second while running, only while the tab is visible, and once with `running: false` when it stops.
 
 ```ts no-run
 import "@johnmorrisdotca/chikyu-earth/realistic/element";
@@ -48,25 +48,29 @@ earth.addEventListener("chikyu-timechange", (event) => {
 });
 ```
 
-- **Links from before keep working.** With no `speed`, the clock follows `time` as it always did: `time="now"` (or no `time`) follows the real clock, and the Sun and the clouds are put right every `live-seconds` (a minute by default, a second at the least); a date holds still. Giving a `speed` runs the clock from the moment shown (from now, when `time` is `now`), `speed="0"` holds it, and taking the attribute off goes back to following `time`. Setting the `speed` property is setting the attribute.
-- **Frames.** At real time and up to 60 times it, the picture is drawn each time the quickest thing in it has moved half a pixel on the screen. That is the Earth's turn at the current zoom, a satellite dot (the quickest satellite of the groups on show, read from the places already worked out for the interpolation, so it costs nothing at a frame), and, in `<chikyu-space>`, the ridden craft and the camera in a ride along. It is never more than `smooth-fps` a second (15 by default, from 1 to 30; set the attribute or the property `smoothFps`; half as many on a small device or a low battery) and, while satellites or a ride are on show, never fewer than once a second. So a whole Earth at real time stays near one or two frames a second, and a zoomed-in or ridden one rises towards the cap. With only the Earth turning, real time is put right every `live-seconds` (a minute by default) or sooner, when the turn has moved half a pixel. Faster than 60 times real time, it is drawn as often as the Sun's turn moves a pixel: once a second at least and 30 a second at most. A reader who prefers reduced motion gets one step a second. While it holds, is out of sight or is in a hidden tab, nothing is drawn and no frame is asked for. SGP4 still runs about once a second, with the places between interpolated; `element.stats.pace` says what was worked out (`pixelsPerSecond`, `perSecond`, `cap`, `waitMs`).
-- **`time` reads the moment reached** while the clock runs, or `"now"` while it follows the real clock.
+- **Old links keep working.** Without `speed`, the clock follows `time` as it always did: `time="now"` (or no `time`) follows the real clock, updating the Sun and clouds every `live-seconds` (a minute by default, at least a second), and a date stays fixed. Setting `speed` runs the clock from the moment shown (from now, when `time` is `now`), `speed="0"` stops it, and removing the attribute goes back to following `time`. Setting the `speed` property sets the attribute.
+- **Frames.** At real time and up to 60 times real time, the picture is drawn each time the fastest thing in it has moved half a pixel on screen. That may be the Earth's rotation at the current zoom, a satellite dot (the fastest one in the groups shown, taken from the positions already calculated for interpolation, so it costs nothing per frame) or, in `<chikyu-space>`, the ridden spacecraft and camera during a ride.
+  - The rate is at most `smooth-fps` a second (15 by default, 1 to 30; set the attribute or the `smoothFps` property; halved on a small device or a low battery) and, while satellites or a ride are shown, at least once a second.
+  - So a whole Earth at real time stays near one or two frames a second, and a zoomed-in or ridden view approaches the limit. With only the Earth turning at real time, it is redrawn every `live-seconds` (a minute by default), or sooner once the rotation has moved half a pixel.
+  - Faster than 60 times real time, it is drawn each time the Sun's movement reaches a pixel: at least once and at most 30 times a second.
+  - With reduced motion it updates once a second. While the clock runs, SGP4 runs about once a second and positions are interpolated in between. While it is stopped, off screen or in a hidden tab, nothing is drawn and no frame is requested. `element.stats.pace` shows the calculation (`pixelsPerSecond`, `perSecond`, `cap`, `waitMs`).
+- While the clock runs, **`time` returns the moment reached**, or `"now"` while it follows the real clock.
 
 ## Play, Pause and Back
 
-Above 60 times real time the satellites stay on the picture as short streaks along their orbits (see [Satellites on the globe](satellites.md)); they are not hidden. The demo's Time row is the family's replay bar (kazoku-ui's `<kazoku-replay-bar>`) next to the date field, with the speeds `1 3600 86400 -3600`, read as multiples of real time:
+Above 60 times real time, satellites stay in the picture as short streaks along their orbits instead of disappearing (see [Satellites on the globe](satellites.md)). The demo's Time row is the family's replay bar (kazoku-ui's `<kazoku-replay-bar>`) next to the date field, with the speeds `1 3600 86400 -3600`, as multiples of real time:
 
-- **Play** runs the clock from the date shown, and the date box follows it. A date that was "now" becomes that moment, so the clock does not jump to a later now.
-- **Pause** holds the clock there and writes the date reached into the address (`time`). A held view draws nothing.
-- **Back to the date** returns to the date the reader chose (the address, the box or Now) and holds it.
-- Riding along a body or a satellite starts the clock, so the date moves with the ride.
+- **Play** runs the clock from the date shown, and the date field follows. A date of "now" becomes the current moment, so the clock does not jump to a later "now".
+- **Pause** stops the clock and writes the date reached into the URL (`time`). A stopped view draws nothing.
+- **Back to the date** returns to the date the reader chose (in the URL, the date field or Now) and holds it.
+- Riding along with a body or satellite starts the clock, so the date moves with the ride.
 
-The address keeps `play=on` (or `play=off`, see below) and `speed` (an hour a second is the default and is left out), and `time` when the clock stops and when the reader leaves the page. A reader who prefers reduced motion gets Play left off, even from an address that asks for it.
+The URL keeps `play=on` (or `play=off`, see below) and `speed` (an hour a second is the default and is omitted), and `time` when the clock stops or the reader leaves the page. With reduced motion, Play stays off even if the URL asks for it.
 
-The Time row runs on both the space view and the realistic Earth.
+The Time row is on both the space view and the realistic Earth.
 
-- **A link that says nothing about the clock opens moving**, in the space view and the realistic Earth alike: the clock runs from now at an hour a second (`speed` 3600), and the date box runs with it. Real time would look frozen, so the demo starts at the first step of the Time row where motion shows. A reader who prefers reduced motion still gets a still view with Play off, until that is decided otherwise (`OPEN_MOVING_WITH_REDUCED_MOTION` in `demo/demo.ts`). Nothing is drawn while it is held, out of sight or in a hidden tab, and never more than 30 frames a second.
-- **A link that says something works as it says.** `speed=0` and `play=off` open held. A date (`time=...`) is shown as it says and held, until Play. A speed other than 0 with no `play` runs at that speed, as links from before the bar did, and `play=on` runs at the speed in the address (an hour a second without one).
-- **A Pause stays held.** It writes the date reached into `time`, so a link made then opens held on that date. Back to a date that was "now" on the realistic Earth, and Now pressed while held, have no date to write, so the address says `play=off`.
-- **The line and thick globes turn on their own** when the page opens (the view controls' Auto-turn, at the Earth's own rate, a sidereal day a turn), except for a reader who prefers reduced motion.
-- Play from `now` starts from the moment shown and writes it into `time`, and Back returns to following the real clock when the date was `now`.
+- **A link with no clock settings opens moving**, on both the space view and the realistic Earth: the clock runs from now at an hour a second (`speed` 3600), and the date field follows. Real time would look frozen, so the demo starts at the first speed in the Time row where motion is visible. A reader who prefers reduced motion still gets a still view with Play off, until a different choice is made (`OPEN_MOVING_WITH_REDUCED_MOTION` in `demo/demo.ts`). Nothing is drawn while stopped, off screen or in a hidden tab, and never more than 30 frames a second.
+- **A link with clock settings is followed.** `speed=0` and `play=off` open stopped. A date (`time=...`) is shown as given and held until Play. A non-zero speed without `play` runs at that speed, as links made before the replay bar did, and `play=on` runs at the speed in the URL (an hour a second if there is none).
+- **A pause stays paused.** It writes the date reached into `time`, so a link made then opens stopped on that date. Going back to a date of "now" on the realistic Earth, or pressing Now while stopped, leaves no date to write, so the URL says `play=off`.
+- **The line and thick globes turn by themselves** when the page opens (the view controls' Auto-turn, at the Earth's own rate of one turn per sidereal day), except for a reader who prefers reduced motion.
+- Play from `now` starts at the current moment and writes it into `time`, and Back returns to following the real clock if the date was `now`.

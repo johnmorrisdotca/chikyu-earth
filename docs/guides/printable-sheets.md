@@ -2,18 +2,18 @@
 title: Printable sheets
 section: how-to
 order: 10
-description: The globe and a world map to colour, a "my country" sheet, day and night for a date and time, and the seasons, on A4, US Letter, A3 or Tabloid, in English and Japanese, with thick lines and big type for children, and ready-made PDFs.
+description: The globe and a world map to colour, a "my country" sheet, day and night for a date and time, and the seasons, on A4, US Letter, A3 or Tabloid, in English and Japanese, with thick lines and large type for children, and ready-made PDFs.
 ---
 
-`/sheets` draws five printable things from the package's own outlines and its own sun, each as one SVG string measured in millimetres (a millimetre of the picture is a millimetre of the paper), so it needs no browser and no dependency:
+`/sheets` draws five printable sheets from the package's own outlines and Sun position. Each is one SVG string measured in millimetres (a millimetre in the drawing is a millimetre on paper), so it needs no browser and no dependencies:
 
-- **The globe** (`globeSheetSvg`): one side of the Earth as a big disc, with the continents in thick outlines and the names of the continents and oceans written where they are. Three sides: `americas`, `europe-africa` and `asia-oceania`. The lines are the coasts of the continents only: there is no border between two countries of one continent, so a child colours a whole continent. Russia is cut at the Urals (the meridian 60 degrees east), so Siberia is in Asia.
-- **A world map** (`worldMapSvg`): all the land on one flat map (Natural Earth projection), the seven continents and five oceans named.
-- **My country** (`countrySheetSvg`): the country's outline as big as the room allows, its capital as a star with its name when you give it, a box to draw the flag in (the sheet carries no flag) and three facts: its continent, the countries it touches (counted on the land that is drawn, so French Guiana's neighbours are not France's here), and the capital.
-- **Day and night** (`dayNightSvg`): the Earth with the Sun's light coming from the right, the lit half white and the dark half hatched, for the date and time you give. The place where the Sun is straight overhead is the package's own (`subsolarPoint`, the same one the realistic Earth lights itself by), and the line between day and night is the great circle 90 degrees from it (`terminator`).
-- **The seasons** (`seasonsSvg`): the Earth at four points round the Sun (the March and September equinoxes, the June and December solstices), the axis tilted by 23.4 degrees and leaning the same way at all four, so in June the north leans toward the Sun and in December away from it. The dark half of each Earth is hatched. One fact gives the noon Sun's height and the length of the longest day at 45 degrees north. `dayLengthHours` and `noonAltitude` answer the same for any latitude.
+- **The globe** (`globeSheetSvg`): one side of the Earth as a large disc, with the continents in thick outlines and the continents and oceans named where they are. There are three sides: `americas`, `europe-africa` and `asia-oceania`. Only the continents' coasts are drawn, with no borders between countries, so a child colours a whole continent at once. Russia is split at the Urals (the meridian 60 degrees east), so Siberia is in Asia.
+- **A world map** (`worldMapSvg`): all the land on one flat map (Natural Earth projection), with the seven continents and five oceans named.
+- **My country** (`countrySheetSvg`): the country's outline as large as will fit, its capital as a star with its name if you give one, a box to draw the flag in (the sheet includes no flag) and three facts: its continent, the countries it borders (counted on the land that is drawn, so French Guiana's neighbours do not count as France's) and the capital.
+- **Day and night** (`dayNightSvg`): the Earth with sunlight coming from the right, the day side white and the night side hatched, for the date and time you give. The point where the Sun is directly overhead comes from the package's own `subsolarPoint`, the one that lights the realistic Earth, and the line between day and night is the great circle 90 degrees from it (`terminator`).
+- **The seasons** (`seasonsSvg`): the Earth at four points in its orbit (the March and September equinoxes and the June and December solstices), with the axis tilted 23.4 degrees the same way at all four, so the north leans towards the Sun in June and away in December. The night half of each Earth is hatched. One fact gives the noon Sun's height and the length of the longest day at 45 degrees north. `dayLengthHours` and `noonAltitude` give the same for any latitude.
 
-Choose a country in the [seasons demo](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=seasons) to compare the Sun at its capital. The curves show its height over a day at the June and December solstices and at the March and September equinoxes. Noon is local solar noon. The model treats the Sun as a point and ignores the atmosphere. The table gives daylight hours and noon height. Compare a capital north of the equator with one to the south to see which solstice has the longer day.
+Choose a country in the [seasons demo](https://johnmorrisdotca.github.io/chikyu-earth/kids.html?kind=seasons) to compare the Sun at its capital. The curves show its height over a day at the June and December solstices and at the March and September equinoxes. Noon means local solar noon. The model treats the Sun as a point and ignores the atmosphere. The table gives the hours of daylight and the noon height. Compare a capital north of the equator with one south of it to see which solstice has the longer day.
 
 ```js
 import { countrySheetSvg, dayNightSvg, globeSheetSvg, seasonsSvg, terminator, worldMapSvg } from "@johnmorrisdotca/chikyu-earth/sheets";
@@ -35,23 +35,23 @@ console.log(terminator(Date.UTC(2026, 5, 21, 12), 6).map(([lon, lat]) => `${lon.
 
 ## The functions
 
-| Function | Gives |
+| Function | Returns |
 |---|---|
-| `globeSheetSvg(view, options)`, `GLOBE_VIEWS` | the globe sheet and the three sides it is made for |
+| `globeSheetSvg(view, options)`, `GLOBE_VIEWS` | the globe sheet, and the three sides it can show |
 | `worldMapSvg(options)` | the world map |
-| `countrySheetSvg(code, options)`, `countryShape(code)`, `countryCodes()` | the "my country" sheet (`undefined` for a code with no outline), the shape behind it (land, continent, neighbours) and the codes that have one |
-| `dayNightSvg(ms, options)`, `terminator(ms)`, `dayNightView(ms)` | the day and night sheet, the line between day and night as longitude and latitude, and the turn of the globe on the sheet |
+| `countrySheetSvg(code, options)`, `countryShape(code)`, `countryCodes()` | the "my country" sheet (`undefined` for a code with no outline), the shape behind it (land, continent, neighbours) and the codes that have a shape |
+| `dayNightSvg(ms, options)`, `terminator(ms)`, `dayNightView(ms)` | the day and night sheet, the day and night line as longitudes and latitudes, and the globe's rotation on the sheet |
 | `seasonsSvg(options)`, `TILT_DEGREES` | the seasons sheet and the tilt it draws |
-| `dayLengthHours(latitude, declination)`, `noonAltitude(latitude, declination)` | hours of daylight, and how high the Sun stands at noon, for a latitude |
-| `continentLines()`, `landShares()` | the coasts of the continents as lines, and how much of the Earth is land and of the land each continent has (Asia 30%, Africa 20%, Europe 7%, from the outlines) |
-| `earthFacts`, `dayNightFacts`, `seasonsFacts`, `countryFacts`, `TITLES`, `SAY`, `PLACES` | the words: each sheet's three facts and title, the brand and credits, and the continents and oceans with their Japanese names |
-| `thickPath`, `hatchPath` | the two helpers behind the lines: a path made simpler for a thick line, and hatching cut to a shape |
+| `dayLengthHours(latitude, declination)`, `noonAltitude(latitude, declination)` | hours of daylight and the Sun's height at noon, for a latitude |
+| `continentLines()`, `landShares()` | the continents' coasts as lines, and the share of the Earth that is land and of the land that each continent has (Asia 30%, Africa 20%, Europe 7%, from the outlines) |
+| `earthFacts`, `dayNightFacts`, `seasonsFacts`, `countryFacts`, `TITLES`, `SAY`, `PLACES` | the text: each sheet's three facts and title, the brand and credits, and the continents and oceans with their Japanese names |
+| `thickPath`, `hatchPath` | the two line helpers: a path simplified for a thick line, and hatching clipped to a shape |
 
-`options` is `{ widthMm, heightMm, lang, type }`: the room, `en` or `ja`, and `kid` (1.2 mm outline, 1 mm lines inside, names 24 pt, facts 18 pt) or `normal` (thin lines, small type). A name is not written where it would not fit.
+`options` is `{ widthMm, heightMm, lang, type }`: the space available, `en` or `ja`, and `kid` (1.2 mm outline, 1 mm inner lines, 24 pt names, 18 pt facts) or `normal` (thin lines, small type). A name that would not fit is left out.
 
-## The page around a picture
+## The page around the picture
 
-The pictures are the sheet's body. The header (the brand, the package and the title, and a "Name:" box) and the footer (credits, version, date and a QR code back to the demo) are [kazoku-ui's print part](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md), which this package does not depend on: the demo builds them. Lay the sheet out once out of sight to read the room the page's body really has, and give it to the function:
+Each picture is the body of a sheet. The header (brand, package, title and a "Name:" box) and footer (credits, version, date and a QR code back to the demo) come from [kazoku-ui's print component](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md), which this package does not depend on: the demo builds them. Lay out the sheet once off screen to measure the space the page body really has, and pass it to the function:
 
 ```ts no-run
 import { buildSheet, printCss, printSheet } from "@johnmorrisdotca/kazoku-ui/print";
@@ -77,16 +77,26 @@ printSheet(sheet);
 
 ## Black and white
 
-Every line is black on white, and the night half of the Earth is hatched with lines, not grey, so a home printer in black and white prints the sheets as they are. The hatching is plain geometry, not a pattern fill, so it prints the same in every browser.
+Every line is black on white, and night is shown with hatching rather than grey, so a black and white home printer prints the sheets as they are. The hatching is plain geometry rather than a pattern fill, so it prints the same from every browser.
 
-## The place
+## The capital and flag
 
-The demo's picker takes each country's capital from `kuni` and a flag to check a drawing against from `hata`, in the demo only: this package depends on neither. The capital is passed in (`capital: { name, ja, lon, lat }`); without it the sheet asks the child to find the capital and draw a star on it. The flag is never on the sheet.
+The demo's picker takes each country's capital from `kuni`, and a flag to check a drawing against from `hata`. Only the demo uses them; this package depends on neither. You pass the capital in (`capital: { name, ja, lon, lat }`). Without it, the sheet asks the child to find the capital and draw a star on it. The sheet never includes the flag.
 
 ## Ready-made PDFs
 
-The Pages build prints PDFs from the demo: the three sides of the globe, the world map, the seasons, day and night for the two equinoxes and the two solstices, and the "my country" sheet for twelve countries, on A4 and US Letter in English and Japanese. [The English list](https://johnmorrisdotca.github.io/chikyu-earth/pdf/) and [the Japanese list](https://johnmorrisdotca.github.io/chikyu-earth/pdf/ja.html).
+The Pages build prints PDFs from the demo: the three sides of the globe, the world map, the seasons, day and night for both equinoxes and both solstices, and the "my country" sheet for twelve countries, on A4 and US Letter in English and Japanese. See [the English list](https://johnmorrisdotca.github.io/chikyu-earth/pdf/) and [the Japanese list](https://johnmorrisdotca.github.io/chikyu-earth/pdf/ja.html).
 
 ## How it is checked
 
-Without a browser: every sheet on all four papers (A4, US Letter, A3, Tabloid), in both languages and both types, with no bad number; every line at least 1 mm thick and the outline 1.2 mm, kazoku-ui's kid line; the land's shares against known values (29% land, Asia 30%, Europe 7%, Africa 20%); no line along a border between two countries of one continent; every line of text inside the room it is drawn for; every country with an outline has a sheet that fits; the day and night line against the package's own sun position, and that against astronomy-engine, for two dates (the hatching is read back from the sheet and every end is on the night side); and the seasons' axis against the Earth's tilt, leaning toward the Sun in June and away in December. In Chromium and WebKit the demo is played, and in Chromium each kind of sheet is printed to a PDF on all four papers and the PDF is read for its paper size and its page count (one page).
+Without a browser, tests check:
+
+- every sheet on all four paper sizes (A4, US Letter, A3, Tabloid), in both languages and both types, with no invalid numbers
+- every line is at least 1 mm thick, and the outline 1.2 mm (kazoku-ui's line for children)
+- the land shares against known values (29% land; Asia 30%, Europe 7%, Africa 20%)
+- there is no line along a border between two countries of one continent
+- every line of text is inside the space it is drawn for, and every country with an outline has a sheet that fits
+- the day and night line against the package's own Sun position, and that position against astronomy-engine, for two dates (the hatching is read back from the sheet, and every end is on the night side)
+- the seasons' axis against the Earth's tilt, leaning towards the Sun in June and away in December
+
+In Chromium and WebKit the demo is exercised, and in Chromium each kind of sheet is printed to PDF on all four paper sizes and the PDF is checked for its paper size and page count (one page).

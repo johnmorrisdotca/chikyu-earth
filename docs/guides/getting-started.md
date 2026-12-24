@@ -2,14 +2,14 @@
 title: Getting started
 section: tutorial
 order: 1
-description: Put a globe on a page, centre it, and let the reader turn it, in about five minutes.
+description: Put a globe on a page, centre it and let the reader turn it, in about five minutes.
 ---
 
-This guide puts a globe on a page, centres it on Tokyo, and lets the reader turn, tip and zoom it. You need a text editor and a browser. Nothing is installed: the page loads the package from a CDN.
+This guide puts a globe on a page, centres it on Tokyo and lets the reader turn, tilt and zoom it. You need a text editor and a browser. There is nothing to install: the page loads the package from a CDN.
 
 ## 1. A page with a globe
 
-Save this as `globe.html` and open it. The `<chikyu-earth>` tag is the globe; the script above it is what makes the tag work.
+Save this as `globe.html` and open it. The `<chikyu-earth>` tag is the globe, and the script above it makes the tag work.
 
 ```html
 <!doctype html>
@@ -26,15 +26,15 @@ Save this as `globe.html` and open it. The `<chikyu-earth>` tag is the globe; th
 </html>
 ```
 
-The globe is an SVG drawn from Natural Earth country outlines. It is centred where you tell it: the `center` attribute is `"longitude,latitude"`. Leave `center` out and it opens on 0,0, the Greenwich meridian on the equator. The globe never asks the browser where the reader is: a page that wants the reader's place asks for it itself, on a press, and sets `center` (see [You are here, and places on the Earth](places.md)); the iframe embed's `center=me` asks once.
+The globe is an SVG drawn from Natural Earth country outlines. The `center` attribute, `"longitude,latitude"`, sets what it is centred on. Without it, the globe opens on 0,0, where the Greenwich meridian crosses the equator. The globe never asks the browser for the reader's location. A page that wants it asks when a button is pressed and then sets `center` (see [You are here, and places on the Earth](places.md)). The iframe embed's `center=me` asks once.
 
-`look` is `line` (thin outlines, the default) or `thick`. `graticule` adds the lines of longitude and latitude. `size` is the width and height in pixels.
+`look` is `line` (thin outlines, the default) or `thick`. `graticule` adds lines of longitude and latitude. `size` is the width and height in pixels.
 
 ## 2. Let the reader turn it
 
-The globe already turns by itself: the element carries kazoku-ui's controls, so a drag turns it, two fingers pinch, Ctrl and the wheel zoom (the plain wheel at Fit scrolls the page) and the arrow keys, `+`, `-` and `0` work once it is focused, from a tenth of Fit to 20 times ([zoom, pan and turn](zoom-and-pan.md) has every range and why). `controls="none"` takes the hands off.
+The reader can already turn the globe, because kazoku-ui's controls are built into the element. Dragging turns it, two fingers pinch, Ctrl with the wheel zooms (the wheel alone at Fit scrolls the page), and the arrow keys, `+`, `-` and `0` work once it is focused. The zoom range is from a tenth of Fit to 20 times ([zoom, pan and turn](zoom-and-pan.md) explains every range). `controls="none"` turns the controls off.
 
-For buttons, a slider, a speed choice, Fit and the view kept in the address, add the shared [kazoku-ui](https://github.com/johnmorrisdotca/kazoku-ui) view controls bar for the element, and pass what it says to the globe with one listener:
+To add buttons, a slider, a speed choice, Fit and a view saved in the address, add the shared [kazoku-ui](https://github.com/johnmorrisdotca/kazoku-ui) view controls bar for the element, and pass its changes to the globe with one listener:
 
 ```html
 <!doctype html>
@@ -60,12 +60,12 @@ For buttons, a slider, a speed choice, Fit and the view kept in the address, add
 </html>
 ```
 
-`setView(view, final, live)` takes the controls' camera. `final` is false while a gesture is moving, which makes only a cheap transform, and true when it settles, which redraws the orthographic projection. `live` says a hand is on the view (anything but the Auto-turn): the projection is then redrawn while it turns, at most 30 times a second, so the globe follows the pointer; the Auto-turn is drawn about once a second. Auto-turn runs at the Earth's own rate, `0.004178` degrees a second: one revolution per sidereal day. The controls leave it still for a reader who prefers reduced motion.
+`setView(view, final, live)` takes the controls' camera. `final` is false during a gesture, when the element only applies a cheap transform, and true when it ends, which redraws the orthographic projection. `live` means the reader is moving the view (anything except Auto-turn): the projection is then redrawn while it turns, at most 30 times a second, so the globe follows the pointer. Auto-turn is drawn about once a second. It runs at the Earth's own rate, `0.004178` degrees a second, which is one turn per sidereal day. The controls leave it off for a reader who prefers reduced motion.
 
-## 3. Where next
+## 3. Next steps
 
-- Use it from a bundler or a framework: [bundlers](bundlers.md) and [frameworks](frameworks.md).
-- Show it in someone else's page without a script of your own: [embed in an iframe](embed-in-an-iframe.md).
-- Draw it on a server, or with types: [TypeScript and Node](typescript-and-node.md).
-- The Earth from space, and markers for your own places: [the realistic Earth and markers](realistic-and-markers.md).
-- Something does not appear: [troubleshooting](troubleshooting.md).
+- To use it with a bundler or framework, see [bundlers](bundlers.md) and [frameworks](frameworks.md).
+- To show it in someone else's page without your own script, see [embed in an iframe](embed-in-an-iframe.md).
+- To draw it on a server, or with types, see [TypeScript and Node](typescript-and-node.md).
+- For the Earth from space and markers for your own places, see [the realistic Earth and markers](realistic-and-markers.md).
+- If something does not appear, see [troubleshooting](troubleshooting.md).

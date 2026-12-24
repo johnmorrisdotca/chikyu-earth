@@ -7,7 +7,7 @@ description: Use the package's types, draw the globe as an SVG string on a serve
 
 ## Types
 
-The package ships its own declarations; nothing else to install. The browser parts need the DOM library (`"lib": ["dom"]` in `tsconfig.json`).
+The package includes its own type declarations, so there is nothing else to install. The browser parts need the DOM library (`"lib": ["dom"]` in `tsconfig.json`).
 
 ```ts
 import { COUNTRIES, countryList, globe, type CountryProps, type GlobeOptions } from "@johnmorrisdotca/chikyu-earth";
@@ -28,11 +28,11 @@ export function mark(earth: ChikyuEarth): void {
 globe({ style: "neon" });
 ```
 
-The `@ts-expect-error` line shows the types at work: a look the package does not have is an error at build time. At run time an unknown look is never an error, because a value from outside (an attribute, a query parameter) falls back to the default through `cleanStyle`.
+The `@ts-expect-error` line shows the types at work: a look that the package does not have is a build error. At run time an unknown look is never an error, because a value from outside (an attribute, a query parameter) falls back to the default through `cleanStyle`.
 
-## On a server, with no DOM
+## On a server, without a DOM
 
-`globe()` is pure: the same options always give the same markup, with no DOM and no browser globals, so a server, a build step or a test can draw the same globe the browser does. This is the example that the package's tests run in Node:
+`globe()` is pure: the same options always give the same markup, without a DOM or browser globals, so a server, build step or test can draw the same globe as the browser. The package's tests run this example in Node:
 
 ```mjs
 import { countryList, globe } from "@johnmorrisdotca/chikyu-earth";
@@ -43,7 +43,7 @@ const page = `<!doctype html><title>The Earth</title>${svg}`;
 console.log(page.length, countryList().length);
 ```
 
-Put the SVG string into any page. It is about 130 KB of markup with every country; a page that wants less draws a smaller `size` or a closer view, or uses the element in the browser and sends nothing.
+You can put the SVG string into any page. With every country it is about 130 KB of markup. For less, draw a smaller `size` or a closer view, or use the element in the browser and send no markup.
 
 ## Which entry points work on a server
 
@@ -51,12 +51,12 @@ Put the SVG string into any page. It is about 130 KB of markup with every countr
 |---|---|
 | `@johnmorrisdotca/chikyu-earth` | Yes: `globe()`, the rotation and view maths, `COUNTRIES`, `countryList()` |
 | `/realistic` | Yes: the Sun's position, the texture sizes, the frame gate |
-| `/space` | Yes. Install `astronomy-engine` for the ephemeris calculations |
+| `/space` | Yes. Install `astronomy-engine` to calculate positions |
 | `/satellites`, `/passes`, `/track` | Yes. Install `satellite.js` for orbit and pass calculations |
 | `/catalogue`, `/door`, `/flat`, `/meteors`, `/photos`, `/place`, `/sheets` | Yes. These entry points import without a DOM |
-| `/markers` | Importable; `attachMarkers` needs a browser's element. The projection, clustering and label placement are pure |
+| `/markers` | It can be imported, but `attachMarkers` needs an element in a browser. The projection, clustering and label placement are pure |
 | `/element`, `/realistic/element`, `/space/element`, `/passes/element`, `/realistic/no-cultures`, `/space/no-cultures`, `/flat/define`, `/track/define` | Import these element definitions in the browser |
 
 ## Server-rendered pages
 
-A page that a framework renders on a server and then hydrates must not import the element on the server. [Frameworks](frameworks.md) shows the import inside the client-only hook of React, Vue, Svelte and Angular.
+A page that a framework renders on a server and then hydrates must not import the element on the server. [Frameworks](frameworks.md) shows how to import it in the client-only hook of React, Vue, Svelte and Angular.

@@ -5,11 +5,11 @@ order: 2
 description: Add the globe to any page with one script tag from jsDelivr or unpkg, and the realistic Earth the same way.
 ---
 
-A page with no build step loads the package from a CDN. Both snippets below were run in a browser by the package's tests, and the live addresses were checked against the published package.
+A page with no build step loads the package from a CDN. The package's tests run both snippets below in a browser, and the live addresses have been checked against the published package.
 
 ## From jsDelivr
 
-jsDelivr bundles the package and its dependencies into one module when an address ends in `/+esm`, so one tag is enough:
+jsDelivr bundles the package and its dependencies into one module when an address ends in `/+esm`, so one script tag is enough:
 
 ```html
 <!doctype html>
@@ -26,11 +26,11 @@ jsDelivr bundles the package and its dependencies into one module when an addres
 </html>
 ```
 
-The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. With no version in the address you get the latest; pin one for a page that must not change under you, as in `@johnmorrisdotca/chikyu-earth@0.9.0/element/+esm`.
+The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. Without a version you get the latest one. For a page that must not change unexpectedly, pin a version, as in `@johnmorrisdotca/chikyu-earth@0.9.0/element/+esm`.
 
 ## From unpkg
 
-unpkg serves each file as it is; add `?module` and it rewrites the file's imports to unpkg addresses, so the browser fetches the package's few files and its dependencies, one request each:
+unpkg serves each file as it is. Add `?module` and it rewrites the file's imports to unpkg addresses, so the browser fetches the package's few files and its dependencies with one request each:
 
 ```html
 <!doctype html>
@@ -47,11 +47,11 @@ unpkg serves each file as it is; add `?module` and it rewrites the file's import
 </html>
 ```
 
-jsDelivr is one request and the better choice for a page; unpkg is useful when you want to read the files the browser gets.
+With jsDelivr there is one request, so it is the better choice for a page. unpkg is useful when you want to read the files that the browser receives.
 
 ## The realistic Earth
 
-The Earth from space is its own entry point and needs its pictures (1.6 MB, NASA's, in the package's `dist/textures/`). From a CDN, say where they are with `texture-base`:
+The Earth from space has its own entry point and needs its pictures (1.6 MB, from NASA, in the package's `dist/textures/`). With a CDN, set `texture-base` to say where they are:
 
 ```html
 <!doctype html>
@@ -73,12 +73,12 @@ The Earth from space is its own entry point and needs its pictures (1.6 MB, NASA
 </html>
 ```
 
-jsDelivr bundles three.js into the module for you. To ship less, hand over only the parts the Earth uses with `setThreeLoader` (see [the realistic Earth and markers](realistic-and-markers.md)).
+jsDelivr bundles three.js into the module for you. To ship less, pass in only the parts the Earth uses with `setThreeLoader` (see [the realistic Earth and markers](realistic-and-markers.md)).
 
 ## Choosing a CDN version
 
-A CDN address without a version follows the latest release, and this package is 0.x, where a minor version may change things ([upgrading](upgrading.md)). Write `@0.9.0` (an exact version) in anything you publish.
+A CDN address without a version follows the latest release, and this package is 0.x, where a minor version may change behaviour ([upgrading](upgrading.md)). In anything you publish, write an exact version such as `@0.9.0`.
 
 ## Content-Security-Policy
 
-A page with a strict policy needs the CDN's host in `script-src`. The globe sets no inline style or script of its own; the shared controls have their own notes in kazoku-ui's CSP guide.
+A page with a strict policy needs the CDN's host in `script-src`. The globe sets no inline style or script of its own. kazoku-ui's CSP guide covers the shared controls.

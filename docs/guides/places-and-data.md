@@ -2,16 +2,26 @@
 title: Your places and your own data
 section: how-to
 order: 34
-description: The reader's place and favourite places, and outside data through the data door.
+description: The reader's location and favourite places, and your own data through the data door.
 ---
 
 ## You are here, and places on the Earth
 
-`route` on `<chikyu-earth>`, `<chikyu-earth-realistic>` and `<chikyu-space>` draws the line between two places (`lon,lat,lon,lat`). `routeInfo` gives the accurate distance on the Earth's real shape, the great-circle distance, the bearings and a flight time at 900 km/h. The line is off until it is set, and nothing is drawn at rest: [guide](routes.md).
+`route` on `<chikyu-earth>`, `<chikyu-earth-realistic>` and `<chikyu-space>` draws a line between two places (`lon,lat,lon,lat`). `routeInfo` gives the accurate distance on the Earth's real shape, the great-circle distance, the bearings and the flight time at 900 km/h. The line is off until set, and nothing is drawn at rest. See the [routes guide](routes.md).
 
-`places` on `<chikyu-space>` and `<chikyu-earth-realistic>` marks places on the Earth, each a beam, a pin or a ring (`places-look`) standing out of the ground, turning with the Earth, hidden on its far side and dimmer at night: `kind: "here"` for the reader's own place (brighter, with a quiet pulse) and favourites, quieter, each with an optional `color`. Up to 5,000: the first 32 in sight stand up with their names, the rest are rings in one draw call, crowds are gathered with their count, and `goToPlace(id)` turns the view to one. In the space view `flyTo(lat, lon, { height, phase })` goes across at the height the camera has, then down to hover over the place (30 km over land with `tiles-finer`, else 400 km); a new `flyTo` or `goToPlace` bends the running move without stopping it, a hand ends it where it is, and reduced motion jumps there. Names never overlap; nothing is drawn at rest. Each place can have a `layer` (switched with `place-layers`), a `size` or `look` of its own and a `namePriority`, so a harbour is a short mark and its name gives way to a city's; a press on a place sends `chikyu-place-click` with its `id` and `kind`, and so does `Enter` after `P` and `Shift`+`P` have moved between the places from the keyboard (a ring shows which, a screen reader hears its name). `here-city` (off by default) names a `here` place with the nearest city within 100 km, in the page's language; kuni is loaded only then. The package never asks for the reader's place and stores or sends nothing: the page asks on a press and rounds the place with `nearby` first: [guide](places.md).
+`places` on `<chikyu-space>` and `<chikyu-earth-realistic>` marks places on the Earth, each with a beam, pin or ring (`places-look`) that stands out from the ground, turns with the Earth, is hidden on the far side and is dimmer at night.
 
-A page's own list of marks (the site's fireballs, say) is the same property: `places = [{ id, lat, lon, size, label, color }]`, where `size` is a number, the ring's radius in CSS pixels (1.5 to 14), so the page sizes each mark by its own figure. Nothing is drawn until the page sets the list; every mark in sight beyond the first 32 (those with a `label` are among them first) is a ring in one draw call, a mark behind the Earth is neither drawn nor pressed, a press sends `chikyu-place-click` with its `id`, and the names keep clear of the cities' names and of `keepOut`: [guide](page-marks.md). `<chikyu-earth>` takes `attachMarkers` instead.
+- `kind: "here"` is the reader's location (brighter, with a gentle pulse), and other places are quieter favourites. Each may have a `color`.
+- Up to 5,000 places: the first 32 in view stand up with their names, the rest are rings drawn in one call, and crowds are grouped with a count.
+- `goToPlace(id)` turns the view to a place. In the space view `flyTo(lat, lon, { height, phase })` crosses at the camera's current height and then descends to hover over the place (30 km over land with `tiles-finer`, otherwise 400 km). A new `flyTo` or `goToPlace` curves the current move without stopping it, user input stops it, and with reduced motion it jumps.
+- Names never overlap, and nothing is drawn at rest.
+- A place may have a `layer` (switched with `place-layers`), its own `size` or `look` and a `namePriority`, so a harbour can be a short mark whose name gives way to a city's.
+- Pressing a place fires `chikyu-place-click` with its `id` and `kind`. So does `Enter` after `P` and `Shift`+`P` have moved between places from the keyboard (a ring shows which, and a screen reader announces its name).
+- `here-city` (off by default) names a `here` place after the nearest city within 100 km, in the page's language. kuni is loaded only then.
+
+The package never asks for the reader's location, and stores and sends nothing: your page asks when a button is pressed and rounds the location with `nearby` first. See the [places guide](places.md).
+
+Your own list of marks (a site's fireballs, say) uses the same property: `places = [{ id, lat, lon, size, label, color }]`, where a numeric `size` is the ring's radius in CSS pixels (1.5 to 14), so you can size each mark by your own data. Nothing is drawn until you set the list. Every mark in view beyond the first 32 (labelled marks come first) is a ring in one draw call. A mark behind the Earth is neither drawn nor pressable, a press fires `chikyu-place-click` with its `id`, and names keep clear of city names and `keepOut`. See the [page marks guide](page-marks.md). `<chikyu-earth>` uses `attachMarkers` instead.
 
 ```html
 <chikyu-space places='[{"id":"me","lon":-79.4,"lat":43.7,"label":"You are here","kind":"here"}]'></chikyu-space>
@@ -19,7 +29,7 @@ A page's own list of marks (the site's fireballs, say) is the same property: `pl
 
 ## Outside data: the data door
 
-The package draws; you bring the data. `@johnmorrisdotca/chikyu-earth/door` takes a finer map of the Earth, or a list of satellites' orbit data, as a **source**: a small object that carries its own licence and credit, so the screen can always say whose data it shows. With no source nothing changes: the Earth is drawn from the package's own pictures and tiles (`OWN_SOURCES`, written from `NOTICE.md`, never non-commercial or share-alike). A source of yours may be either, and the credit line prints that beside the licence.
+The package draws, and you can bring the data. `@johnmorrisdotca/chikyu-earth/door` takes a finer map of the Earth, or a list of satellite orbit data, as a **source**: a small object with its own licence and credit, so that the screen can always say whose data it shows. With no source nothing changes: the Earth is drawn from the package's own pictures and tiles (`OWN_SOURCES`, written from `NOTICE.md`, never non-commercial or share-alike). A source of yours may be either, and the credit line shows that beside the licence.
 
 ```js
 import { createSourceBook, creditLine, mapKeys, mergeElementSets, ownCredit } from "@johnmorrisdotca/chikyu-earth/door";
@@ -66,4 +76,11 @@ book.enableSource("my-map", false);
 console.log(`${book.mapSources("day").length} day maps with the source off`);
 ```
 
-`<chikyu-earth-realistic>` takes map sources and `<chikyu-passes>` takes orbit data: `sources`, `addSource(source)` (checked at once, returns the way to take it away), `removeSource(id)`, `enableSource(id, on)`, `data="own"` to ignore every outside source, and `credits()` with `chikyu-creditschange` to say whose data was in the last drawn frame. `earthTiles(base)` is the package's own folder of tiles as a source (what `tiles="..."` means), and `elementsFrom(url, info)` makes a source of an address you chose, read politely. The tiles of a view share one 72 MB budget, six loads at a time, and nothing is sent at rest. Every old attribute and function stays: [guide](data-door.md).
+`<chikyu-earth-realistic>` takes map sources and `<chikyu-passes>` takes orbit data, with these members:
+
+- `sources` and `addSource(source)`, which checks the source at once and returns a function that removes it
+- `removeSource(id)` and `enableSource(id, on)`
+- `data="own"`, to ignore every outside source
+- `credits()` and `chikyu-creditschange`, which report whose data was in the last frame drawn
+
+`earthTiles(base)` is a tile folder as a source (what `tiles="..."` means), and `elementsFrom(url, info)` makes a source from a URL you choose, read politely. All tiles in a view share one 72 MB budget with six loads at a time, and nothing is sent at rest. All existing attributes and functions still work. See the [data door guide](data-door.md).

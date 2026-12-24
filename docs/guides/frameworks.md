@@ -5,11 +5,11 @@ order: 4
 description: Use the globe in React, Vue, Svelte and Angular, with the import that keeps a server render working.
 ---
 
-`<chikyu-earth>` is a web component, so every framework can use it. Three things apply everywhere:
+`<chikyu-earth>` is a web component, so every framework can use it. Three rules apply to all of them:
 
-1. **Import the element on the client only.** The element extends the browser's `HTMLElement`, so importing it on a server fails. Each example below imports it inside the framework's "the page is in a browser" hook (`useEffect`, `onMounted`, `onMount`, `ngOnInit`), which a server render never runs. A top-level `import "@johnmorrisdotca/chikyu-earth/element"` is fine in a client-only app.
-2. **Use `look`, not `style`.** `look="thick"` picks the outlines. The older `style` attribute is read by frameworks as CSS and breaks: React rejects a string for `style`.
-3. **Do not name your component `ChikyuEarth` in Vue.** A single-file component refers to itself by its file name, so `<chikyu-earth>` inside a file called `ChikyuEarth.vue` loads the component instead of the element, and it recurses forever. The example is called `EarthGlobe.vue`.
+1. **Import the element on the client only.** The element extends the browser's `HTMLElement`, so importing it on a server fails. Each example below imports it where only the browser runs it: `useEffect`, `onMounted`, `onMount` or, in Angular, `ngOnInit` behind a `typeof window` check. In a client-only app, a top-level `import "@johnmorrisdotca/chikyu-earth/element"` is fine.
+2. **Use `look`, not `style`.** `look="thick"` picks the outlines. Frameworks read the older `style` attribute as CSS, which breaks: React rejects a string for `style`.
+3. **Do not name your Vue component `ChikyuEarth`.** A single-file component refers to itself by its file name, so `<chikyu-earth>` inside `ChikyuEarth.vue` loads the component instead of the element and recurses forever. The example is called `EarthGlobe.vue`.
 
 ## React
 
@@ -30,7 +30,7 @@ export function ChikyuEarth({ center = "139.7,35.7", look = "thick" }: { center?
 }
 ```
 
-With TypeScript, tell React the tag exists (a file such as `chikyu-earth.d.ts`):
+With TypeScript, tell React that the tag exists (in a file such as `chikyu-earth.d.ts`):
 
 ```ts no-run
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
@@ -44,7 +44,7 @@ declare module "react" {
 }
 ```
 
-The component renders to a string on a server (`renderToString`), as the package's tests check: the tag is there, the globe is drawn in the browser.
+The component renders to a string on a server (`renderToString`), as the package's tests check: the tag is in the output, and the globe is drawn in the browser.
 
 ## Vue
 
@@ -97,7 +97,7 @@ With Vite, the same option goes in `vue({ template: { compilerOptions: { isCusto
 
 ## Angular
 
-Standalone, with `CUSTOM_ELEMENTS_SCHEMA` so the template may hold an unknown tag. Bind the attribute with `[attr.look]`, since the element reads attributes:
+Use a standalone component with `CUSTOM_ELEMENTS_SCHEMA` so that the template accepts an unknown tag. Bind the attribute with `[attr.look]`, because the element reads attributes:
 
 ```ts no-run
 import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, OnInit } from "@angular/core";
@@ -121,8 +121,8 @@ export class ChikyuEarthComponent implements OnInit {
 
 ## Next.js, Nuxt, SvelteKit
 
-They render on a server first, so everything above holds: the element is imported inside a client-only hook, never at the top of a file a server loads. In Next.js's App Router the component file starts with `"use client"`. To draw the globe on the server too, call `globe()` and put its string in the page: see [TypeScript and Node](typescript-and-node.md).
+These render on a server first, so everything above applies: import the element in a client-only hook, never at the top of a file that a server loads. In Next.js's App Router the component file starts with `"use client"`. To draw the globe on the server too, call `globe()` and put its string in the page. See [TypeScript and Node](typescript-and-node.md).
 
 ## Turning, zooming and markers
 
-The shared view controls and the markers are plain DOM: get the element with a ref (`useRef`, `ref`, `bind:this`, `@ViewChild`) and call `setView(...)` or `attachMarkers(element)` from the same hook, after the import has resolved. Remember to call a marker set's `detach()` when the component goes away.
+The shared view controls and the markers use plain DOM. Get the element with a ref (`useRef`, `ref`, `bind:this`, `@ViewChild`) and call `setView(...)` or `attachMarkers(element)` from the same hook, after the import has resolved. Call a marker set's `detach()` when the component is removed.

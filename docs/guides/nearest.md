@@ -2,10 +2,10 @@
 title: "Satellites nearest a place"
 section: how-to
 order: 21
-description: "Which satellites are nearest a place on the ground, a direction in the sky, or another satellite, and when two of them next pass close."
+description: "Find the satellites nearest a place, a direction in the sky or another satellite, and when two of them pass closest."
 ---
 
-`nearest` and `within` in `@johnmorrisdotca/chikyu-earth/satellites` answer from the positions SGP4 already gives (`exact`). One call places each satellite once. It does not run again by itself, and nothing is drawn until a page asks.
+`nearest` and `within` in `@johnmorrisdotca/chikyu-earth/satellites` use exact positions from SGP4 (`exact`). Each call calculates each satellite's position once. Nothing runs again by itself, and nothing is drawn until your page asks.
 
 ```js no-run
 import { nearest, within } from "@johnmorrisdotca/chikyu-earth/satellites";
@@ -17,17 +17,17 @@ const overhead = nearest(stations, { place: { lon: -0.13, lat: 51.51 } }, { date
 console.log(overhead[0].angle.toFixed(1));
 ```
 
-| | Default | Means |
+| | Default | Meaning |
 |---|---|---|
 | `by` | `"space"` | `"space"` returns kilometres. `"sky"` returns the angle in degrees. |
-| `count` | 5 (`NEAREST_COUNT`) | How many, nearest first. |
-| `within` | no limit | Drop anything further: kilometres, or degrees when `by` is `"sky"`. |
-| `date` | required | The moment, milliseconds since the Unix epoch. |
+| `count` | 5 (`NEAREST_COUNT`) | How many to return, nearest first. |
+| `within` | no limit | Drop anything farther than this, in kilometres, or degrees when `by` is `"sky"`. |
+| `date` | required | The time, in milliseconds since the Unix epoch. |
 
-- **A place.** `{ place: { lon, lat } }` and `by: "space"` is the slant range. A satellite straight overhead is its height away. `by: "sky"` is the angle from straight up.
-- **A direction.** `{ azimuth, elevation, observer }` and `by: "sky"` is the angle from that direction. Azimuth is degrees clockwise from north.
-- **Another satellite.** `{ satellite: index }` and `by: "space"` is the distance between them. `by: "sky"` is the angle at `observer`, or at the ground under the target when no observer is given.
-- **How sure.** `distance.uncertaintyKm` is 1 km at the elements' epoch and 1 km more for each day they have aged. It is a rough figure of this package, not a published error.
-- **How close they come.** `closeApproach(group, a, b, from, to)` samples every 60 seconds (or the step you give, at least 1 second). Two placements a sample. The uncertainty is how much further the samples on either side were.
-- **What it costs.** One placement per satellite per call. Measured for one satellite (the ISS, elements of 2026-11-09): 0.15 ms. A catalogue of a few thousand is on the order of a second. Do not call it on a timer.
-- **On the globe.** `ringSatellites` on `<chikyu-space>` rings and names the ones you pass, with the same rings as a labelled group. The list is kept. One that is outside the picture is ringed on the first later draw that shows it, and nothing is drawn at rest just to wait for it. `placeSatellite` says which edge it lies beyond (`edge`) and whether it is behind the camera (`behind`), so a page can mark the edge itself. The demo lists the five nearest when you pick a satellite and rings them.
+- **A place.** `{ place: { lon, lat } }` with `by: "space"` gives the slant range. For a satellite directly overhead, that is its height. `by: "sky"` gives the angle from straight up.
+- **A direction.** `{ azimuth, elevation, observer }` with `by: "sky"` gives the angle from that direction. Azimuth is in degrees clockwise from north.
+- **Another satellite.** `{ satellite: index }` with `by: "space"` gives the distance between them. `by: "sky"` gives the angle seen from `observer`, or from the ground under the target when there is no observer.
+- **Uncertainty.** `distance.uncertaintyKm` is 1 km at the elements' epoch, plus 1 km for each day of their age. It is the package's own rough figure, not a published error.
+- **Closest approach.** `closeApproach(group, a, b, from, to)` samples every 60 seconds (or the step you give, at least 1 second), then refines the closest sample between its two neighbours to a tenth of a second. Each sample takes two SGP4 calls, and with the default step the refinement takes about 37 more samples. The uncertainty combines the two satellites' own uncertainties, which grow with the age of their elements.
+- **Cost.** Each call takes one SGP4 position per satellite. One satellite (the ISS, with elements of 2026-11-09) took 0.15 ms, and a catalogue of a few thousand takes about a second. Do not call it on a timer.
+- **On the globe.** `ringSatellites` on `<chikyu-space>` rings and names the satellites you pass, with the same rings as a labelled group, and keeps the list. A satellite outside the picture is ringed on the next draw that shows it, and nothing is drawn at rest just to wait for it. `placeSatellite` says which edge it is beyond (`edge`) and whether it is behind the camera (`behind`), so your page can mark the edge itself. When you pick a satellite, the demo lists the five nearest and rings them.

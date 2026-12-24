@@ -2,7 +2,7 @@
 title: "With a bundler: Vite, webpack and ES modules"
 section: how-to
 order: 3
-description: Install the package and import the element in a Vite or webpack project, or in any ES module setup.
+description: Install the package and import the element with Vite, webpack or any ES module setup.
 ---
 
 Install it:
@@ -13,11 +13,11 @@ npm install @johnmorrisdotca/chikyu-earth
 # or: yarn add @johnmorrisdotca/chikyu-earth
 ```
 
-Everything is an ES module with its own entry point, so a bundler includes only what you import: `@johnmorrisdotca/chikyu-earth` (the SVG string and the helpers), `/element` (the `<chikyu-earth>` tag), `/markers`, `/realistic` and `/realistic/element`. Importing `/element` registers the tag, once.
+Each part is an ES module with its own entry point, so a bundler includes only what you import: `@johnmorrisdotca/chikyu-earth` (the SVG string and helpers), `/element` (the `<chikyu-earth>` tag), `/markers`, `/realistic` and `/realistic/element`. Importing `/element` registers the tag, once.
 
 ## Vite
 
-The page:
+The HTML page:
 
 ```html
 <!doctype html>
@@ -34,7 +34,7 @@ The page:
 </html>
 ```
 
-And its script. Importing the element registers the tag; the rest is plain DOM:
+Its script. Importing the element registers the tag, and the rest is plain DOM:
 
 ```ts no-run
 import "@johnmorrisdotca/chikyu-earth/element";
@@ -45,7 +45,7 @@ earth.setAttribute("graticule", "");
 console.log(globe({ size: 64 }).startsWith("<svg"));
 ```
 
-`npm create vite@latest` gives you the project; these two files are all the globe needs. Vite builds the entry with no configuration. The package's pictures for the realistic Earth are copied by you, see [the realistic Earth and markers](realistic-and-markers.md).
+`npm create vite@latest` creates the project, and these two files are all the globe needs. Vite builds the entry with no configuration. You must copy the pictures for the realistic Earth yourself (see [the realistic Earth and markers](realistic-and-markers.md)).
 
 ## webpack
 
@@ -60,7 +60,7 @@ earth.setAttribute("look", "thick");
 document.body.append(earth);
 ```
 
-and `webpack.config.mjs`. webpack 5 needs nothing special for a package with `exports`:
+and `webpack.config.mjs`. webpack 5 needs no special setup for a package with `exports`:
 
 ```mjs no-run
 import { fileURLToPath } from "node:url";
@@ -72,8 +72,8 @@ export default {
 };
 ```
 
-Run `npx webpack`, and load `dist/main.js` from a page.
+Run `npx webpack` and load `dist/main.js` from a page.
 
 ## Other tools
 
-Anything that reads `package.json`'s `exports` works the same: Rollup, esbuild, Parcel, Bun, Deno (`npm:@johnmorrisdotca/chikyu-earth/element`). The package is plain ES2022 with no side effects except the `./element` entries, which `sideEffects` in `package.json` names, so tree-shaking keeps the rest out.
+Any tool that reads `exports` in `package.json` works the same way: Rollup, esbuild, Parcel, Bun and Deno (`npm:@johnmorrisdotca/chikyu-earth/element`). The package is plain ES2022. Only the entries that register elements have side effects, and `sideEffects` in `package.json` lists them, so tree-shaking leaves out whatever you do not use.
