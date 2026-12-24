@@ -27,3 +27,8 @@ test("graticule is opt-in", () => {
   assert.ok(!globe().includes('stroke-opacity="0.35"'));
   assert.ok(globe({ graticule: true }).includes('stroke-opacity="0.35"'));
 });
+
+test("a size that is not a width is the usual one, and nothing but a number reaches the markup", () => {
+  for (const size of [NaN, Infinity, -5, '1"><script>' as unknown as number]) assert.equal(globe({ size }), globe({}));
+  assert.equal(globe({ size: "240" as unknown as number }), globe({ size: 240 }));
+});

@@ -25,7 +25,8 @@ const SPHERE = { type: "Sphere" } as const;
  * ```
  */
 export function globe(options: GlobeOptions = {}): string {
-  const size = options.size ?? 320;
+  const asked = Number(options.size ?? 320);
+  const size = Number.isFinite(asked) && asked >= 0 ? asked : 320;
   const style = STYLES[cleanStyle(options.style)];
   const view = options.view
     ? projectionView(options.centre ?? { lon: 0, lat: 0 }, size, options.view)

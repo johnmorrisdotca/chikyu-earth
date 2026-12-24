@@ -53,6 +53,8 @@ export function createDoorHost(target: EventTarget, frame: DoorFrame, options: S
     setSources(list) {
       const old = [...book.sources];
       const checker = createSourceBook(options);
+      // only the check is wanted: a book that keeps to the package's own sources starts no other
+      checker.ownOnly(true);
       for (const one of list) checker.addSource(one);
       checker.dispose();
       for (const one of old) book.removeSource(one.info.id);

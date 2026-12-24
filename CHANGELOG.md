@@ -10,6 +10,9 @@
 - The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once. / 星の名前を表示する地球と宇宙の表示を取り外すたびに残っていた処理がなくなり、選んだ星の通知は1回になります。
 - What a page sets on an element by property stays: set before the element is on the page or before its tag is registered, and through removal and return. / ページがプロパティで設定した値は残ります。要素をページに置く前やタグを登録する前に設定した値も、取り外して戻した後も同じです。
 - A time property that is not a time reads as "now", and a centre that is not a place is ignored. / 時刻のプロパティに時刻でない値を入れると「現在」として扱い、場所でない中心は無視します。
+- A pointer frame still waiting when a view is removed does nothing. / 表示を取り外したとき、待っていたポインターの処理は何もしません。
+- A `size` that is not a width gives the usual globe. / `size` に幅ではない値を渡すと、標準の大きさの地球になります。
+- Giving an element a new list of data sources reads each one once. / 要素に新しいデータ提供元の一覧を渡すと、それぞれを1回だけ読み込みます。
 
 ## 0.79.2 - 2026-12-24
 

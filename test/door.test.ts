@@ -1,5 +1,6 @@
 // The data door of the Earth (MODULES-902): the eight groups of tests the design asks for, in Node. The realistic Earth's tile set is driven with a handful of made-up three.js parts and made-up sources,
 // so what a source gives, what is drawn, what is freed and what is sent are read from the tile set's own counts. The browser tests (e2e/door.demo.ts, e2e/passes.demo.ts) do the same with the real elements.
+import { createDoorHost } from "../src/door/host.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -658,3 +659,20 @@ test("keys at level 5 wrap the antimeridian and reach the poles, a detail of 409
 function element(id: number, epoch: string): ElementSet {
   return { OBJECT_NAME: `SAT ${id}`, OBJECT_ID: "1998-067A", EPOCH: epoch, MEAN_MOTION: 15.49, ECCENTRICITY: 0.0007, INCLINATION: 51.6, RA_OF_ASC_NODE: 335.9, ARG_OF_PERICENTER: 339.3, MEAN_ANOMALY: 20.6, NORAD_CAT_ID: id, BSTAR: 0.0001, MEAN_MOTION_DOT: 0.0001, MEAN_MOTION_DDOT: 0 };
 }
+
+test("an element's new list of sources reads each records source once", async () => {
+  let reads = 0;
+  const host = createDoorHost(new EventTarget(), { own: () => [], used: () => new Map() }, { kinds: ["records"] }, () => undefined);
+  const source = {
+    kind: "records",
+    info: { id: "counted", name: { en: "a", ja: "a" }, credit: { en: "a", ja: "a" }, licence: { name: "x", url: "https://x.test" }, url: "https://x.test", retrieved: "2026-01-01" },
+    need: () => ["k"],
+    load: async () => ((reads += 1), []),
+    records: async () => ((reads += 1), []),
+  };
+  host.setSources([source]);
+  await host.book.ready();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(reads, 1);
+  host.book.dispose();
+});

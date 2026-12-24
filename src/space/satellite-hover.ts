@@ -193,6 +193,7 @@ export function bindSatelliteHover(host: SatelliteHoverHost): SatelliteHover {
     },
     stop() {
       clearTimer();
+      point = null;
       host.element.removeEventListener("pointermove", move);
       host.element.removeEventListener("pointerdown", down);
       host.element.removeEventListener("pointerleave", leave);

@@ -183,6 +183,7 @@ export function bindPaths(host: PathHost): PathControls {
       element.removeEventListener("pointerleave", leave);
       element.removeEventListener("pointercancel", leave);
       hovered = null;
+      point = null;
     },
   };
 }
