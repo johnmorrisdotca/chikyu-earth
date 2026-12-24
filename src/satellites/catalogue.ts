@@ -422,7 +422,7 @@ export interface CatalogueRow {
  * ```
  */
 export function catalogueRows(lang?: "en" | "ja"): CatalogueRow[] {
-  if (lang !== undefined && lang !== "en" && lang !== "ja") throw new TypeError("catalogueRows lang is en or ja");
+  if (lang !== undefined && lang !== "en" && lang !== "ja") throw new TypeError("catalogueRows lang must be en or ja");
   const groups: CatalogueRow[] = SATELLITE_GROUPS.map((group) => ({
     kind: "group",
     id: group.id,

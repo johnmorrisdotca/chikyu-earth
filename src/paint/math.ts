@@ -13,7 +13,7 @@ export interface LonLat {
   lat: number;
 }
 
-/** Earth-central angle, in radians, where a satellite `heightKm` up is at least `elevationDeg` above the horizon (10 when left out). 0 when it never is. */
+/** Earth-central angle, in radians, where a satellite `heightKm` up is at least `elevationDeg` above the horizon (default 10). 0 when it never is. */
 export function coverageAngleRad(heightKm: number, elevationDeg = 10): number {
   const r = PAINT_EARTH_KM + heightKm;
   if (!(r > PAINT_EARTH_KM)) return 0;

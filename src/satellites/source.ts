@@ -334,7 +334,7 @@ export function forgetElements(): void {
  * - only `https` (or `http` on `localhost`), with no cookies and no referrer sent;
  * - the same address is not asked again within `minIntervalMs` (2 hours): the answer already read is returned, from this page or from `localStorage`;
  * - any answer that is not 200, or no answer, stops the asking: the address is left alone for `blockedMs` (1 hour) and a `ElementSourceError` with the status says so (the answer already read, if there is one, is returned instead);
- * - an answer over `maxBytes` or `maxSets` is refused.
+ * - an answer over `maxBytes` or `maxSets` is rejected.
  * The source must send the headers a browser needs to let a page read it (CORS); one that does not cannot be read from a page, and no workaround is made here.
  *
  * @param url - The address of OMM JSON, OMM CSV or TLE text.

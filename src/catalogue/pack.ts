@@ -89,7 +89,7 @@ export function withRecordTags(record: CatalogueRecord): TaggedCatalogueRecord {
 export const MAX_PACKED = MAX_RECORDS;
 
 /**
- * The most bytes a packed file may unpack to (64 MB): a file that claims more is refused before it is read.
+ * The most bytes a packed file may unpack to (64 MB): a file that claims more is rejected before it is read.
  *
  * @example
  * ```ts
@@ -154,7 +154,7 @@ const decoder = new TextDecoder();
 /**
  * Pack catalogue records into one file: a small header (the format, how many records, and `meta`, a few words of text such as where the data is from and when it was retrieved), a column for each number and, last, the names.
  * The epoch is kept to the microsecond and the mean motion in full; the angles, the eccentricity and the drag terms are kept as 32-bit floats (an angle to about 0.00003 degrees, well inside what the elements are good to).
- * A record whose numbers are not finite, or whose catalogue number is not a whole number from 0 up to 4,294,967,295, is refused with a `PackError`.
+ * A record whose numbers are not finite, or whose catalogue number is not a whole number from 0 up to 4,294,967,295, is rejected with a `PackError`.
  *
  * @param records - The records, in the order the file keeps them (at most `MAX_PACKED`).
  * @param meta - Words to keep with the file (read back as `meta`).
@@ -175,7 +175,7 @@ const decoder = new TextDecoder();
  */
 export function packCatalogue(records: readonly CatalogueRecord[], meta: Readonly<Record<string, string>> = {}): Uint8Array {
   const count = records.length;
-  if (count > MAX_PACKED) throw new PackError(`${count} records is over the ${MAX_PACKED} one file holds`);
+  if (count > MAX_PACKED) throw new PackError(`${count} records is over the ${MAX_PACKED}-record limit for one file`);
   const metaBytes = encoder.encode(JSON.stringify(meta));
   const lines: string[] = [];
   const epoch = new Float64Array(count);
@@ -266,7 +266,7 @@ export interface PackedCatalogue {
 }
 
 /**
- * Read a packed file (not gzipped: see `unpackAny`). The header is checked against the length, so a cut or wrong file is a `PackError` and never a wrong number; a file of more than `MAX_PACKED` records is refused.
+ * Read a packed file (not gzipped: see `unpackAny`). The header is checked against the length, so a cut or wrong file is a `PackError` and never a wrong number; a file of more than `MAX_PACKED` records is rejected.
  *
  * @param bytes - What `packCatalogue` made.
  * @returns The records, by column.
@@ -286,7 +286,7 @@ export function unpackCatalogue(bytes: Uint8Array): PackedCatalogue {
   const count = head.getUint32(4, true);
   const metaLength = head.getUint32(8, true);
   const textLength = head.getUint32(12, true);
-  if (count > MAX_PACKED) throw new PackError(`${count} records is over the ${MAX_PACKED} one file holds`);
+  if (count > MAX_PACKED) throw new PackError(`${count} records is over the ${MAX_PACKED}-record limit for one file`);
   const sizes = [8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1].map((width) => pad8(width * count));
   const expected = HEADER_BYTES + pad8(metaLength) + sizes.reduce((a, b) => a + b, 0) + textLength;
   if (expected !== bytes.length) throw new PackError(`the file is ${bytes.length} bytes and its header says ${expected}`);
@@ -426,7 +426,7 @@ export function gzipBytes(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
- * Read a packed file whether or not it is gzipped (gzip is found from its first two bytes). The unpacked size is capped at `MAX_PACKED_BYTES`, so a small file that unpacks to a huge one is refused.
+ * Read a packed file whether or not it is gzipped (gzip is found from its first two bytes). The unpacked size is capped at `MAX_PACKED_BYTES`, so a small file that unpacks to a huge one is rejected.
  *
  * @param bytes - A packed file, or a gzipped one.
  * @returns The records, by column.

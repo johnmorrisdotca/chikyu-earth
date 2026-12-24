@@ -1,4 +1,4 @@
-// The Observe view's trail: the last N orbits of a satellite's path as points in the space view's axes. Pure numbers and no allocation in a frame: the points of the past are worked out once, on a grid a
+// The Observe view's trail: the last N orbits of a satellite's path as points in the space view's axes. Pure numbers and no allocation in a frame: the points of the past are calculated once, on a grid a
 // forty-eighth of an orbit apart, and kept, so a frame costs one SGP4 call for the satellite's own place and the points that have come into the window since the last frame.
 import { PATH_POINTS } from "./path-ribbons.ts";
 

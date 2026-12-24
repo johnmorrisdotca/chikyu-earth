@@ -36,9 +36,9 @@ export interface BodyLabelSettings {
   latitude: number;
   /** The name keeps facing the reader while the Earth turns under it. */
   facing: boolean;
-  /** A CSS font family the page has loaded; Microma JP, fetched once, when left out. */
+  /** A CSS font family the page has loaded; Microma JP, fetched once, by default. */
   font?: string;
-  /** The family for letters the font does not cover (such as kanji); the page's sans when left out. */
+  /** The family for letters the font does not cover (such as kanji); the page's sans by default. */
   fallbackFont?: string;
 }
 
@@ -106,7 +106,7 @@ export function readBodyLabel(get: (name: string) => string | null): BodyLabelSe
 export const bodyLabelText = (language: "en" | "ja"): string => (language === "ja" ? "地球" : "EARTH");
 
 export interface BodyLabelLayer {
-  /** Puts the label right for this draw (made, changed or taken away as the settings say) and returns nothing: it asks for a draw of its own when something changed. */
+  /** Puts the label right for this draw (made, changed or taken away as the settings say) and returns nothing: it requests a draw of its own when something changed. */
   sync(camera: THREE.Camera, radiusPx: number): void;
   dispose(): void;
 }
@@ -192,7 +192,7 @@ const copyOf = (state: BodyLabelState): Made => {
  * @param three - The page's three.js.
  * @param parent - What turns with the Earth.
  * @param state - The settings and the text, which the element changes.
- * @param deps - `invalidate` asks for a draw; `onError` hears of a label that could not be made.
+ * @param deps - `invalidate` requests a draw; `onError` hears of a label that could not be made.
  * @returns The layer.
  */
 export function createBodyLabelLayer(three: ThreeParts, parent: THREE.Object3D, state: BodyLabelState, deps: { invalidate: () => void; onError?: (error: unknown) => void }): BodyLabelLayer {
@@ -218,7 +218,7 @@ export function createBodyLabelLayer(three: ThreeParts, parent: THREE.Object3D, 
     void import("@johnmorrisdotca/kazoku-ui/body-label")
       .then(async (module) => {
         const parts = three as unknown as Partial<Record<"CanvasTexture" | "SphereGeometry" | "MeshLambertMaterial" | "SRGBColorSpace" | "NormalBlending" | "AdditiveBlending", unknown>>;
-        for (const name of ["CanvasTexture", "SphereGeometry", "MeshLambertMaterial", "SRGBColorSpace", "NormalBlending", "AdditiveBlending"] as const) if (parts[name] === undefined) throw new Error(`the three.js handed over has no ${name}, which the name on the Earth needs`);
+        for (const name of ["CanvasTexture", "SphereGeometry", "MeshLambertMaterial", "SRGBColorSpace", "NormalBlending", "AdditiveBlending"] as const) if (parts[name] === undefined) throw new Error(`the three.js passed in has no ${name}, which the name on the Earth needs`);
         if (!state.settings?.font) await module.loadBodyLabelFont(fontUrl);
         if (gone || !state.settings) {
           loading = false;

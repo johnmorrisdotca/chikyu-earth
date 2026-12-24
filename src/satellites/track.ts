@@ -70,7 +70,7 @@ const DEGREES = 180 / Math.PI;
 const wholeTurn = (radians: number): number => (((radians * DEGREES) % 360) + 360) % 360;
 
 /**
- * The mean motion an element set must state (Kozai's, radians a minute) for SGP4 to start from the mean motion `nm` (Brouwer's, which is what SGP4 itself works in and gives back).
+ * The mean motion an element set must state (Kozai's, radians a minute) for SGP4 to start from the mean motion `nm` (Brouwer's, which is what SGP4 itself works in and returns).
  * SGP4 turns the first into the second when it starts; this is that step run backwards, and it settles in a few rounds because the difference is about a thousandth.
  */
 const statedMeanMotion = (nm: number, eccentricity: number, inclination: number): number => {
@@ -189,7 +189,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
   let bMs = 0;
   let ready = false;
   let stepMs = MIN_STEP_MS;
-  // the quickest satellite between the two samples now held, in Earth radii for each second of game time, worked out once for each pair (see `at`) and not at every frame
+  // the fastest satellite between the two samples now held, in Earth radii for each second of game time, calculated once for each pair (see `at`) and not at every frame
   let fastest = 0;
   let fastestAt = Number.NaN;
   let fastestTo = Number.NaN;
@@ -265,7 +265,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
   const pinned = new Float32Array(n * 3);
   const pinOk = new Uint8Array(n);
   // the unit normal of the orbit plane at each satellite's pin, from the pinned place and SGP4's velocity there (the plane of the moment pinned, not the plane of the elements: a low orbit's plane turns about 5 degrees a day).
-  // Worked out once for each pin, in `sample`, and only read by `arc`.
+  // Calculated once for each pin, in `sample`, and only read by `arc`.
   const pinNormal = new Float32Array(n * 3);
   // when each satellite was last pinned (NaN: never), so a group can be pinned a slice at a time and `arc` turns each from its own pin
   const pinMsOf = new Float64Array(n).fill(Number.NaN);
@@ -513,7 +513,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
           ready = true;
         }
       }
-      // how far the quickest one went between the two samples: once for each pair of samples (about once a second), never at a frame, so it costs one pass over the group a second
+      // how far the fastest one went between the two samples: once for each pair of samples (about once a second), never at a frame, so it costs one pass over the group a second
       if (fastestAt !== aMs || fastestTo !== bMs) {
         fastestAt = aMs;
         fastestTo = bMs;

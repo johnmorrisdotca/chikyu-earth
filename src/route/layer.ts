@@ -67,7 +67,7 @@ export interface RouteLayer {
  */
 export function createRouteLayer(three: ThreeParts, parent: THREE.Object3D, state: RouteState): RouteLayer {
   const Lines = three.LineSegments;
-  if (!Lines) throw new Error("the three.js handed over has no LineSegments, which the route needs");
+  if (!Lines) throw new Error("the three.js passed in has no LineSegments, which the route needs");
   const geometry = new three.BufferGeometry();
   const material = new three.LineBasicMaterial({ color: ROUTE_COLOUR, transparent: true, opacity: 0.95, depthWrite: false });
   const line = new Lines(geometry, material);

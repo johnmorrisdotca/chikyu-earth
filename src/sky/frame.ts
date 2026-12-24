@@ -9,7 +9,7 @@ export interface SkyFrame {
   /** Bodies in front of the sky, each a disc on the screen: the Earth, the Moon, the Sun. Used where `covered` is not given (a view that looks straight at the Earth, where a body is a circle). */
   discs: readonly { x: number; y: number; radius: number }[];
   /**
-   * Whether a body covers the sky at a point of the screen, worked out from the ray through the point: a body covers it when the ray's angle to the body's centre is less than the body's angular radius. A camera with a wide field of view (a ride along a satellite sees the
+   * Whether a body covers the sky at a point of the screen, calculated from the ray through the point: a body covers it when the ray's angle to the body's centre is less than the body's angular radius. A camera with a wide field of view (a ride along a satellite sees the
    * Earth 70 degrees across) draws a body as an ellipse towards the edges, which a circle on the screen cannot say.
    */
   covered?: (x: number, y: number) => boolean;

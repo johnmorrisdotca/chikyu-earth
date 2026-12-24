@@ -40,11 +40,11 @@ export function satelliteEmphasis(name: string, ownVisible: boolean, focus: Sate
 }
 
 /**
- * Put the focus on one group, or clear it with `null`. A name that is not a group already set is refused.
+ * Put the focus on one group, or clear it with `null`. A name that is not a group already set is rejected.
  *
  * @param state - The view's satellite state.
  * @param name - The group's name, or `null` to clear.
- * @param options - `others` is `dim` when left out. `frame` is read by the element, not here.
+ * @param options - `others` is `dim` by default. `frame` is read by the element, not here.
  * @returns The answer. `changed` is false when the focus was already that.
  */
 export function applySatelliteFocus(state: SatelliteState, name: string | null, options: { others?: SatelliteOthers } = {}): SatelliteFocusAnswer {

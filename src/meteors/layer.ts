@@ -44,7 +44,7 @@ const MIN_STREAK_PX = 34;
 const MAX_STRETCH = 14;
 /** The longest path drawn, in kilometres (a meteor that comes in low skims a long way). */
 const MAX_PATH_KM = 260;
-/** The sky is worked out again when the moment shown has moved this far, or this much real time has passed. */
+/** The sky is recalculated when the moment shown has moved this far, or this much real time has passed. */
 const SKY_GAME_MS = 60_000;
 const SKY_WALL_MS = 1500;
 const SAMPLES = 160;
@@ -55,7 +55,7 @@ const FRAME_MS = 33;
 /** The meteors' part of the Earth's model: what the element sets, and what the layer wrote at its last step. */
 export interface MeteorState {
   on: boolean;
-  /** Whether new streaks may start now (the clock runs, the page is in view, and a reader who asked for less motion has pressed Play). */
+  /** Whether new streaks may start now (the clock runs, the page is in view, and a reader who prefers reduced motion has pressed Play). */
   running: () => boolean;
   /** Told when the strongest active shower changes, with `null` when none is active. */
   onShower?: (shower: MeteorShower | null, zhr: number) => void;
@@ -96,7 +96,7 @@ export interface MeteorLayer {
  * `strength` (0 to 1, the page's `meteors-strength`) then scales the count: half the streaks at 0.5, none at 0.
  *
  * @param meanHourlyRate - The mean over the view of each place's hourly rate times how dark it is there (`hourlyRateAt`, `darkness`).
- * @param strength - How strongly the streaks are drawn, from 0 to 1 (1 when left out); a number outside the range is brought to its nearest end.
+ * @param strength - How strongly the streaks are drawn, from 0 to 1 (default 1); a number outside the range is brought to its nearest end.
  * @returns Streaks a second.
  *
  * @example

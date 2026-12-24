@@ -18,7 +18,7 @@ import type { ElementSet } from "../satellites/types.ts";
  * ```
  */
 export interface SourceBookOptions {
-  /** The kinds of source this view can draw: `tiles` (a map of the Earth) and `records` (satellites' orbital elements). Both where left out. */
+  /** The kinds of source this view can draw: `tiles` (a map of the Earth) and `records` (satellites' orbital elements). Both by default. */
   kinds?: readonly ("tiles" | "records")[];
 }
 
@@ -51,7 +51,7 @@ export interface SourceStats {
 export interface SourceBook {
   /** The sources now in the view, in the order added (the package's own folder of tiles is not among them unless a page added it). */
   readonly sources: readonly DataSource[];
-  /** Adds a source. It throws a `TypeError` at once for a source `validateSource` refuses, an id already in the view, a kind this view cannot draw, or a map source with no layer. Returns the function that removes it. */
+  /** Adds a source. It throws a `TypeError` at once for a source `validateSource` rejects, an id already in the view, a kind this view cannot draw, or a map source with no layer. Returns the function that removes it. */
   addSource(source: unknown): () => void;
   /** Removes a source by id: aborts its reads, frees its records. Returns whether there was one. */
   removeSource(id: string): boolean;
@@ -153,7 +153,7 @@ export function createSourceBook(options: SourceBookOptions = {}): SourceBook {
   const check = (source: unknown): DataSource => {
     validateSource(source, list.map((one) => one.info.id));
     const id = source.info.id;
-    if (OWN_BY_ID.has(id) && !isOwnSource(source)) throw new TypeError(`source "${id}": that id is one of the package's own (${[...OWN_BY_ID.keys()].join(", ")}); a source of yours takes an id of its own`);
+    if (OWN_BY_ID.has(id) && !isOwnSource(source)) throw new TypeError(`source "${id}": that id is one of the package's own (${[...OWN_BY_ID.keys()].join(", ")}); give your source a different id`);
     if (!kinds.has(source.kind)) throw new TypeError(`source "${id}": this view takes ${[...kinds].join(" and ")} sources, not ${source.kind} sources`);
     if (source.kind === "tiles") {
       const map = source as Partial<EarthMapSource>;

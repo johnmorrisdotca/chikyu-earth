@@ -93,7 +93,7 @@ export function faceOffset(face: RideFace): { yaw: number; tilt: number } {
 }
 
 /**
- * The field of view, in degrees, of a riding camera at a zoom: the natural 60 divided by the zoom, held between 1.5 and 100 (a zoom of 40, the most a ride takes, is 1.5 degrees).
+ * The field of view, in degrees, of a riding camera at a zoom: the natural 60 divided by the zoom, clamped between 1.5 and 100 (a zoom of 40, the most a ride takes, is 1.5 degrees).
  *
  * @param zoom - The shared controls' zoom.
  * @returns The field of view in degrees.
@@ -189,7 +189,7 @@ export interface RideInput {
 }
 
 /**
- * The camera `ridePose` works out: where it is, which way it looks, which way is up in the picture, its field of view in degrees, and how big the Earth looks from there (its angular radius in degrees).
+ * The camera `ridePose` calculates: where it is, which way it looks, which way is up in the picture, its field of view in degrees, and how big the Earth looks from there (its angular radius in degrees).
  *
  * @example
  * ```ts
@@ -296,7 +296,7 @@ export function rideGlideMs(km: number, minMs = 800, maxMs = 4000): number {
 const OUTSIDE_LOW = 0.8;
 
 /**
- * The camera of an outside ride: the pose `ridePose` works out for a camera at the satellite, moved to `OUTSIDE_KM` back along its own line of sight so the satellite is in front of it. Looking along the way it goes (`look: "horizon"`) the satellite sits a little below the middle of the picture, so the camera is behind and above it; looking
+ * The camera of an outside ride: the pose `ridePose` calculates for a camera at the satellite, moved to `OUTSIDE_KM` back along its own line of sight so the satellite is in front of it. Looking along the way it goes (`look: "horizon"`) the satellite sits a little below the middle of the picture, so the camera is behind and above it; looking
  * down (`look: "down"`) it is at the middle, with the camera straight above it. Where the satellite sits in the picture does not change with the zoom. Which way the camera looks and which way is up are the pose's own. With no `rest`, the camera goes round the satellite as it looks about (`orbit`):
  * the satellite stays where it is in the picture and is seen from every side. With `rest`, the pose the same ride has with no drag, the camera is put where that pose puts it and only turns where it is, so a drag looks about from there like a turn of the head (`head`): the satellite is at its place in the picture
  * at rest and leaves it as the view turns away. Pure. Never nearer the ground than half the satellite's height.

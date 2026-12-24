@@ -165,11 +165,13 @@ const tenths = (value: number): string => value.toFixed(1).replace(/^-0\.0$/, "0
 const number = (value: string | null, fallback: number): number => (value === null || value.trim() === "" || !Number.isFinite(Number(value)) ? fallback : Number(value));
 
 /**
- * The `<chikyu-passes>` custom element: the passes of satellites over a place as a list, with the sky dome and the facts of the one pressed. Importing this entry point registers the tag once; it needs `satellite.js` (an optional peer).
- * Give it the place with `latitude`, `longitude` and `height` (metres), the orbit data with the `elements` property (OMM `ElementSet`s) or `elements-src` (an address, read once when the element comes into the page, through `fetchElements`' politeness rules),
- * and choose what it lists with `days` (1 to 14, 5 by default), `show` (`visible`, the default, or `all`), `sky` (`civil`, `nautical`, `astronomical` or `night`: the lightest sky a pass may be seen in), `satellite` (a NORAD number, to list one of several sets),
- * `from` (the first moment, an ISO date; the time of the page's first use by default), `min-altitude`, and `lang` (`en` or `ja`; the page's language by default). The times are in the browser's time zone unless `time-zone` names one (`Asia/Tokyo`) or
- * `utc-offset` gives hours from UTC (`9`, `-3.5`); UTC is always shown beside them. `selected` (the ISO time of a pass's highest point) is the pass pressed. It sends `chikyu-pass-select` with the pass when one is pressed, and `chikyu-passes` each time the list is made.
+ * The `<chikyu-passes>` custom element: a list of satellite passes over a place, with the sky dome and the details of the pass you press. Importing this entry point registers the tag once. It needs `satellite.js` (an optional peer).
+ *
+ * Set the place with `latitude`, `longitude` and `height` (metres), and the orbit data with the `elements` property (OMM `ElementSet`s) or `elements-src` (an address, read once when the element is added to the page, under the rules of `fetchElements`).
+ *
+ * Choose what it lists with `days` (1 to 14, default 5), `show` (`visible`, the default, or `all`), `sky` (`civil`, `nautical`, `astronomical` or `night`: the lightest sky in which a pass may be seen), `satellite` (a NORAD number, to list one of several sets), `from` (the start, an ISO date; by default, the time the list was first needed), `min-altitude` and `lang` (`en` or `ja`; by default the page's language). Times are in the browser's time zone unless `time-zone` names one (`Asia/Tokyo`) or `utc-offset` gives the hours from UTC (`9`, `-3.5`), and UTC is always shown beside them. `selected` (the ISO time of a pass's highest point) is the pass pressed.
+ *
+ * It sends `chikyu-pass-select` with the pass when one is pressed, and `chikyu-passes` each time the list is made.
  *
  * @example
  * ```ts no-run
@@ -187,7 +189,7 @@ export class ChikyuPasses extends HTMLElement {
   static observedAttributes = ["latitude", "longitude", "height", "days", "show", "sky", "satellite", "from", "min-altitude", "lang", "time-zone", "utc-offset", "selected", "elements-src", "credit", "data"];
 
   #sets: ElementSet[] = [];
-  /** The element sets the passes are worked out from: the page's own (`elements`, `elements-src`) and those of the sources of the data door, one set a satellite, the newest epoch winning. */
+  /** The element sets the passes are calculated from: the page's own (`elements`, `elements-src`) and those of the sources of the data door, one set a satellite, the newest epoch winning. */
   #all: ElementSet[] = [];
   /** Which source each satellite's set came from (`null`: the page's own sets), by NORAD number. */
   #origin = new Map<number, string | null>();
@@ -203,7 +205,7 @@ export class ChikyuPasses extends HTMLElement {
   #fetch = 0;
   #announced: number | undefined;
 
-  /** The orbit data the passes are worked out from. Setting it works the passes out again. */
+  /** The orbit data the passes are calculated from. Setting it recalculates the passes. */
   get elements(): readonly ElementSet[] {
     return this.#sets;
   }
@@ -215,8 +217,8 @@ export class ChikyuPasses extends HTMLElement {
   }
 
   /**
-   * The outside sources of orbital elements (the data door): each carries its own licence and credit (`elementsFrom` makes one of an address), is read once when it is added, and its sets are worked out with the page's own.
-   * Assign a list to replace them; a source that is refused throws a `TypeError` and nothing changes. A property, never an attribute: data is not text.
+   * The outside sources of orbital elements (the data door): each carries its own licence and credit (`elementsFrom` makes one of an address), is read once when it is added, and its sets are calculated with the page's own.
+   * Assign a list to replace them; a source that is rejected throws a `TypeError` and nothing changes. A property, never an attribute: data is not text.
    */
   get sources(): readonly DataSource[] {
     return this.#door.sources();
@@ -225,7 +227,7 @@ export class ChikyuPasses extends HTMLElement {
     this.#door.setSources(list);
   }
 
-  /** Adds a source of orbital elements: checked at once (a `TypeError` for one that is refused). Returns the function that takes it away. */
+  /** Adds a source of orbital elements: checked at once (a `TypeError` for one that is rejected). Returns the function that removes it. */
   addSource(source: unknown): () => void {
     return this.#door.book.addSource(source);
   }

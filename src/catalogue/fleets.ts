@@ -46,7 +46,7 @@ export const FLEETS: readonly Fleet[] = [
  * The fleet an object belongs to, from its name and kind, or `undefined`.
  *
  * @param name - The object's name as the catalogue writes it, in any case.
- * @param kind - Its kind; a rocket body, debris or unknown object is in no fleet. Left out, the name alone decides.
+ * @param kind - Its kind; a rocket body, debris or unknown object is in no fleet. If omitted, the name alone decides.
  * @returns The fleet's id, or `undefined` when the object belongs to none.
  *
  * @example

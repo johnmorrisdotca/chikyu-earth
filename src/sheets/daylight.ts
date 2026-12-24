@@ -2,7 +2,7 @@
 const RAD = Math.PI / 180;
 
 function degrees(name: string, value: number): number {
-  if (!Number.isFinite(value) || value < -90 || value > 90) throw new TypeError(`${name} is degrees from -90 to 90`);
+  if (!Number.isFinite(value) || value < -90 || value > 90) throw new TypeError(`${name} must be from -90 to 90 degrees`);
   return value * RAD;
 }
 

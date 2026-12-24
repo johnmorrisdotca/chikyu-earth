@@ -72,7 +72,7 @@ void main() {
  */
 export function createGridLayer(three: ThreeParts, parent: THREE.Object3D, state: GridState, sunDir: { value: THREE.Vector3 }, order: number): GridLayer {
   const Lines = three.LineSegments;
-  if (!Lines) throw new Error("the three.js handed over has no LineSegments, which the grid needs");
+  if (!Lines) throw new Error("the three.js passed in has no LineSegments, which the grid needs");
   const grid = gridLines();
   const geometry = new three.BufferGeometry();
   geometry.setAttribute("position", new three.BufferAttribute(grid.positions, 3));

@@ -1,4 +1,4 @@
-// What the sheets say, in English and Japanese: the names of the continents and oceans (the Japanese with its reading, for a child), the three facts of each sheet and the titles. Every number in a fact is worked out from the package's own
+// What the sheets say, in English and Japanese: the names of the continents and oceans (the Japanese with its reading, for a child), the three facts of each sheet and the titles. Every number in a fact is calculated from the package's own
 // outlines and sun, or is one of the few figures of the Earth written below with its source. Pure.
 import { subsolarPoint } from "../realistic/sun.ts";
 import { dayLengthHours, noonAltitude } from "./daylight.ts";

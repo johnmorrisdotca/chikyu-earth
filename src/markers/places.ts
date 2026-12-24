@@ -1,5 +1,5 @@
 // Places on the Earth, "you are here" and favourites, drawn as markers standing out of the surface: what a place is, reading the `places` attribute, how crowded places are gathered, and where each
-// marker and its name fall on the screen. Pure: `<chikyu-space>` and `<chikyu-earth-realistic>` draw what this works out, and only when their picture is drawn.
+// marker and its name fall on the screen. Pure: `<chikyu-space>` and `<chikyu-earth-realistic>` draw what this calculates, and only when their picture is drawn.
 import type { GeoPoint } from "../types.ts";
 import { placeLabels } from "./labels.ts";
 import { project, type Pose } from "./project.ts";
@@ -41,13 +41,13 @@ export interface Place {
   label?: string;
   /** `here` or `favourite` (the default). */
   kind?: PlaceKind;
-  /** A CSS colour for this place alone (`#e8475f`, `rgb(...)`, `hsl(...)` or a colour's name); left out, the kind's colour. */
+  /** A CSS colour for this place alone (`#e8475f`, `rgb(...)`, `hsl(...)` or a colour's name); if omitted, the kind's colour. */
   color?: string;
-  /** A set of places (spaceports, harbours) the page shows or hides together with `place-layers`; left out, the place is always shown. */
+  /** A set of places (spaceports, harbours) the page shows or hides together with `place-layers`; if omitted, the place is always shown. */
   layer?: string;
-  /** `small` draws a shorter, narrower mark; a number is the radius of the ring on the ground in CSS pixels ({@link MIN_PLACE_RING} to {@link MAX_PLACE_RING}), so a page can draw a mark as large as its own figure (an energy, a count) asks; left out, the kind's own size. */
+  /** `small` draws a shorter, narrower mark; a number is the radius of the ring on the ground in CSS pixels ({@link MIN_PLACE_RING} to {@link MAX_PLACE_RING}), so a page can draw a mark as large as its own figure (an energy, a count) asks; if omitted, the kind's own size. */
   size?: PlaceSize | number;
-  /** How this place is drawn, over `places-look`; left out, `places-look`. */
+  /** How this place is drawn, over `places-look`; if omitted, `places-look`. */
   look?: PlaceLook;
   /** `low` lays this place's name after the cities' names, so it is shown only where it lies over none of them; left out (`high`), it is laid before them. */
   namePriority?: PlaceNamePriority;
@@ -176,7 +176,7 @@ export interface PlaceView {
   width: number;
   height: number;
   at(lon: number, lat: number, out: SurfacePoint): boolean;
-  /** The Earth's radius in the picture, in CSS pixels: how close places may be before they are gathered into a group. Left out, none are gathered. */
+  /** The Earth's radius in the picture, in CSS pixels: how close places may be before they are gathered into a group. If omitted, none are gathered. */
   radius?: number;
 }
 
@@ -261,7 +261,7 @@ export interface PlaceLayoutOptions {
   size?: (place: Place, index: number) => { width: number; height: number } | null;
   taken?: readonly { left: number; top: number; width: number; height: number }[];
   maxLabels?: number;
-  /** Where the Sun is overhead, for each shape's `night`; left out (or null), every place is in daylight. */
+  /** Where the Sun is overhead, for each shape's `night`; if omitted (or null), every place is in daylight. */
   sun?: GeoPoint | null;
 }
 
@@ -314,7 +314,7 @@ const nightOf = (cosine: number): number => {
 };
 
 /**
- * The places of a list a page handed over, made safe to draw: each needs a longitude from -180 to 180 and a latitude from -90 to 90; one without an `id` is given its place in the list, a
+ * The places of a list a page passed in, made safe to draw: each needs a longitude from -180 to 180 and a latitude from -90 to 90; one without an `id` is given its place in the list, a
  * label is cut to 80 letters, a kind that is not `here` is `favourite`, and a colour is kept only when it is a hex colour, `rgb()` or `hsl()` with numbers, or a colour's name. A `layer` is cut to 40 letters,
  * a `size` is kept only when it is `small` or a number (the ring's radius in pixels, kept between {@link MIN_PLACE_RING} and {@link MAX_PLACE_RING}), a `look` only when it is one of {@link PLACE_LOOKS} and a `namePriority` only when it is `low`. Anything else is left out, and at most {@link MAX_PLACES} are kept.
  *

@@ -5,7 +5,7 @@ const RAD = Math.PI / 180;
 const SUN_MAGNITUDE = -26.74;
 
 /**
- * The standard magnitude of a satellite worked out from its size: the brightness, from 1000 km away with half of it lit by the Sun, of a sphere with the same average cross-section that reflects `albedo` of the light that
+ * The standard magnitude of a satellite calculated from its size: the brightness, from 1000 km away with half of it lit by the Sun, of a sphere with the same average cross-section that reflects `albedo` of the light that
  * falls on it evenly in every direction. It is the model of this package's own, from the Sun's magnitude, and not a measurement: a real satellite is not a sphere (a station is mostly solar panels, which can flash when they catch the Sun), and its
  * albedo is a guess, so the answer can be a magnitude or two off.
  *
@@ -47,7 +47,7 @@ export const ESTIMATED_CROSS_SECTIONS: Readonly<Record<number, number>> = {
 
 /**
  * The standard magnitudes this package assumes for the satellites in `ESTIMATED_CROSS_SECTIONS` (`standardMagnitude` of each, with the default albedo). They are estimates, and a satellite's real brightness changes with how it
- * is turned, so a magnitude worked out from them is good to a magnitude or two. Pass your own to `findPasses` through its `magnitudes` option.
+ * is turned, so a magnitude calculated from them is good to a magnitude or two. Pass your own to `findPasses` through its `magnitudes` option.
  *
  * @example
  * ```ts

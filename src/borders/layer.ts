@@ -1,7 +1,7 @@
 // The borders drawn on the Earth's sphere: the countries' as one batch of lines, the same countries from the finer outlines as another once the Earth is large enough on the screen for the coarse ones to be off, and the
 // regions' (provinces, states, prefectures) as a third once it is larger still. The shapes are loaded only when they are needed: the countries from chizu's `world-geo`, the finer ones from `world-geo-detail`, the regions from
 // chizu's `divisions-geo` (a country at a time) or from the page's own loader. Nothing is drawn here: the scene draws when asked,
-// and this asks for a draw only when a set of shapes has arrived.
+// and this requests a draw only when a set of shapes has arrived.
 import type * as THREE from "three";
 import type { ThreeParts } from "../realistic/textures.ts";
 import { BORDER_DETAIL_RADIUS, BORDER_REGIONS_RADIUS, codesNear, shapeBoxes, sharedEdges, type BorderShapes } from "./lines.ts";
@@ -12,8 +12,8 @@ const COUNTRY_LOOK = { color: "#ffd75e", opacity: 0.85 } as const;
 const REGION_LOOK = { color: "#ffd75e", opacity: 0.6 } as const;
 
 /**
- * Where the borders' shapes come from. `countries` gives the countries (chizu's `world-geo`, Natural Earth 1:110m, when left out); `detail` gives them finer, for an Earth drawn large (chizu's `world-geo-detail`,
- * 1:50m, when left out); `regions` gives one country's regions by its code, or `null` for a country with none (chizu's `divisions-geo`, a country at a time, when left out). Each is a set of shapes in longitude and latitude.
+ * Where the borders' shapes come from. `countries` returns the countries. `detail` returns them in finer detail, for an Earth drawn large. `regions` returns one country's regions by its code, or `null` for a country with none.
+ * The defaults are chizu's `world-geo` (Natural Earth 1:110m), `world-geo-detail` (1:50m) and `divisions-geo` (one country at a time). Each is a set of shapes in longitude and latitude.
  *
  * @example
  * ```ts no-run
@@ -86,13 +86,13 @@ const divisionsGeo = async (code: string): Promise<BorderShapes | null> => (awai
  * @param three - The page's three.js; it must have `LineSegments`.
  * @param parent - The Earth's own group.
  * @param state - The model's borders.
- * @param invalidate - Asks for a draw (when shapes arrive).
+ * @param invalidate - Requests a draw (when shapes arrive).
  * @param order - The render order: after the clouds, before the air.
  * @returns The layer.
  */
 export function createBorderLayer(three: ThreeParts, parent: THREE.Object3D, state: BorderState, invalidate: () => void, order: number): BorderLayer {
   const Lines = three.LineSegments;
-  if (!Lines) throw new Error("the three.js handed over has no LineSegments, which the borders need");
+  if (!Lines) throw new Error("the three.js passed in has no LineSegments, which the borders need");
   let disposed = false;
   let asked = false;
   let detailAsked = false;

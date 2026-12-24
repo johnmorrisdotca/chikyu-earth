@@ -255,7 +255,7 @@ export function routeLeg(from: GeoPoint, to: GeoPoint): RouteLeg | null {
 }
 
 /**
- * Points along the geodesic from `from` to `to`, including both ends. `count` is how many (2 when they are the same place, 64 when left out).
+ * Points along the geodesic from `from` to `to`, including both ends. `count` is how many points to return (default 64, or 2 when the two places are the same).
  * When the geodesic does not converge, the points are the great circle (`trackSteps`).
  *
  * @param from - The start.

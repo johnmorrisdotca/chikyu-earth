@@ -1,4 +1,4 @@
-// The names of the regions (provinces, states, prefectures) on the Earth, over the picture of an element: the countries' names' layer, with the regions of each country handed in by the borders as they arrive.
+// The names of the regions (provinces, states, prefectures) on the Earth, over the picture of an element: the countries' names' layer, with the regions of each country passed in by the borders as they arrive.
 // Nothing is loaded here and nothing is added to the shadow root until `region-names` is set and the regions are showing.
 import type { BorderFeature, BorderShapes } from "../borders/lines.ts";
 import { namesStyle, type NamesLayer } from "../country-names/host.ts";

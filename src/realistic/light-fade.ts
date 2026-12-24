@@ -1,4 +1,4 @@
-// A short cross-fade when `light` changes to or from `lit`: the Earth's night lights and (in the realistic view) the direction of its light move from one look to the other over 300 ms instead of cutting. A reader who asked for reduced motion
+// A short cross-fade when `light` changes to or from `lit`: the Earth's night lights and (in the realistic view) the direction of its light move from one look to the other over 300 ms instead of cutting. A reader who prefers reduced motion
 // gets the cut. The fade is a state the draw steps: each draw asks for the next while it moves, and when it has arrived nothing is asked for, so at rest nothing is drawn.
 
 /** How long the cross-fade takes, in milliseconds. */
@@ -25,7 +25,7 @@ const ease = (t: number): number => t * t * (3 - 2 * t);
  * @param fade - The fade to step.
  * @param lit - Whether the light is `lit` now.
  * @param now - The clock, in milliseconds.
- * @param reduced - Whether the reader asked for less motion.
+ * @param reduced - Whether the reader prefers reduced motion.
  * @returns The fade: `mix` for this frame and `fading` true while another frame is wanted.
  */
 export function stepLightFade(fade: LightFade, lit: boolean, now: number, reduced: boolean): LightFade {

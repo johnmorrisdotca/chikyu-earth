@@ -69,7 +69,7 @@ export const lookAt = (centre: GeoPoint, view: GlobeView): GeoPoint => ({
  *
  * @param centre - The home centre.
  * @param size - The width and height of the square the globe is drawn in, in pixels.
- * @param view - The turn, tip, zoom and pan; the home view when left out.
+ * @param view - The turn, tip, zoom and pan; the home view by default.
  * @returns The rotation, scale and translation for d3-geo's orthographic projection.
  *
  * @example

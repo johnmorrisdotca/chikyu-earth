@@ -9,7 +9,7 @@ const WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
 const KM_PER_DEGREE = 111.195;
 
 /**
- * The smallest side of a box, in kilometres: a `sizeKm` below it is held at it.
+ * The smallest side of a box, in kilometres: a `sizeKm` below it is clamped to it.
  *
  * @example
  * ```ts
@@ -21,7 +21,7 @@ const KM_PER_DEGREE = 111.195;
 export const PHOTO_MIN_KM = 1;
 
 /**
- * The largest side of a box, in kilometres: a `sizeKm` above it is held at it.
+ * The largest side of a box, in kilometres: a `sizeKm` above it is clamped to it.
  *
  * @example
  * ```ts
@@ -45,7 +45,7 @@ export const PHOTO_MAX_KM = 4000;
 export const PHOTO_DEFAULT_PX = 512;
 
 /**
- * The most pixels a picture may have across (and up): a larger `widthPx` is held at it.
+ * The most pixels a picture may have across (and up): a larger `widthPx` is clamped to it.
  *
  * @example
  * ```ts
@@ -86,15 +86,15 @@ const LAYERS = ["VIIRS_NOAA20_CorrectedReflectance_TrueColor", "VIIRS_SNPP_Corre
  * ```
  */
 export interface PhotoOptions {
-  /** Degrees north (-90 to 90; a value outside is held at the pole). */
+  /** Degrees north (-90 to 90; a value outside is clamped to the pole). */
   lat: number;
   /** Degrees east (any number; it is wrapped into -180 to 180). */
   lon: number;
-  /** The side of the box on the ground, in kilometres (held between `PHOTO_MIN_KM` and `PHOTO_MAX_KM`). */
+  /** The side of the box on the ground, in kilometres (clamped between `PHOTO_MIN_KM` and `PHOTO_MAX_KM`). */
   sizeKm: number;
   /** The UTC day as `yyyy-mm-dd`, or a Date or milliseconds since the epoch (its UTC day). */
   date: string | number | Date;
-  /** The picture's width and height in pixels (a square). 512 when left out, and never more than `PHOTO_MAX_PX`. */
+  /** The picture's width and height in pixels (a square). 512 by default, and never more than `PHOTO_MAX_PX`. */
   widthPx?: number;
 }
 

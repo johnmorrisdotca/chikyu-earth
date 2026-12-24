@@ -14,7 +14,7 @@ export function adoptStyles(root: ShadowRoot, css: string, nonce = ""): void {
       if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
       return;
     } catch {
-      // a browser that has the API and refuses it: the <style> below
+      // a browser that has the API and rejects it: the <style> below
     }
   }
   const style = root.ownerDocument.createElement("style");

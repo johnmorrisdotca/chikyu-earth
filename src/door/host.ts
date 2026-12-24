@@ -15,7 +15,7 @@ export interface DoorHost {
   readonly book: SourceBook;
   /** The sources set by a page, in the order added. */
   sources(): readonly DataSource[];
-  /** Replaces every source: all are checked first, and if one is refused nothing changes and the `TypeError` is thrown. */
+  /** Replaces every source: all are checked first, and if one is rejected nothing changes and the `TypeError` is thrown. */
   setSources(list: readonly unknown[]): void;
   /** The credits of the last drawn frame, the package's own first. */
   credits(): Credit[];
@@ -29,7 +29,7 @@ export interface DoorHost {
  * @param target - The element: it gets `chikyu-creditschange`.
  * @param frame - What the last drawn frame held.
  * @param options - The kinds of source the element draws.
- * @param redraw - Asked for when a source was added, removed or switched, or its records were read.
+ * @param redraw - Requested when a source was added, removed or switched, or its records were read.
  * @returns The host.
  */
 export function createDoorHost(target: EventTarget, frame: DoorFrame, options: SourceBookOptions, redraw: () => void): DoorHost {

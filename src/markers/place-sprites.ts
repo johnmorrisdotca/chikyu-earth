@@ -180,7 +180,7 @@ export function createPlaceSprites(three: ThreeParts, parent: THREE.Object3D, su
         const shapes = data.shapes.subarray(0, data.count * 2);
         (shape.array as Float32Array).set(shapes);
         shape.needsUpdate = true;
-        // every place in sight has a marker of its own: no draw call at all for the rings
+        // every place in view has a marker of its own: no draw call at all for the rings
         let any = false;
         for (let i = 0; i < shapes.length && !any; i += 2) any = shapes[i]! > 0;
         points!.visible = any;

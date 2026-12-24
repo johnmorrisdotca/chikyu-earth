@@ -1,5 +1,5 @@
 // <chikyu-track>: one satellite on chizu's flat world map. The land is chizu's. This element hands it the ground track, the point under the satellite and the night side.
-// Nothing is drawn at rest, out of sight or in a hidden tab. A live clock steps every ten seconds, and only then. No WebGL. This file registers nothing: `@johnmorrisdotca/chikyu-earth/track/define` does.
+// Nothing is drawn at rest, out of view or in a hidden tab. A live clock steps every ten seconds, and only then. No WebGL. This file registers nothing: `@johnmorrisdotca/chikyu-earth/track/define` does.
 import type { ChizuOverlay } from "@johnmorrisdotca/chizu";
 import { ChizuMapElement, defineMap } from "@johnmorrisdotca/chizu/element";
 import type { ElementSet } from "../satellites/types.ts";
@@ -12,10 +12,10 @@ const hidden = (): boolean => typeof document !== "undefined" && document.visibi
 
 /**
  * The `<chikyu-track>` custom element: a small flat world map of one satellite. Import `@johnmorrisdotca/chikyu-earth/track/define` to register the tag.
- * The land, the sea and the projection are chizu's world map (no country names). This element sets chizu's overlays: the night side, the ground track and the present point.
- * `time` is `now` (the default, kept up every ten seconds) or an ISO date. `satellite` is a NORAD catalogue number; hand the elements to the `satellite` property (the same OMM `ElementSet` the passes take).
- * `span` is the window in minutes, centred on `time` (one orbit when omitted): the half already flown and the half still to come are two tones, and each is split where it crosses the date line.
- * `theme` is `light` or `dark`, passed to the map. Nothing is drawn while the element is out of sight or the tab is hidden.
+ *
+ * The land, sea and projection come from chizu's world map (without country names), and this element adds the night side, the ground track and the current point.
+ *
+ * `time` is `now` (the default, updated every ten seconds) or an ISO date. `satellite` is a NORAD catalogue number, and you pass the elements to the `satellite` property (the same OMM `ElementSet` that passes take). `span` is the window in minutes, centred on `time` (one orbit if omitted): the part already flown and the part to come are in two tones, each split where it crosses the date line. `theme` is `light` or `dark`, passed to the map. Nothing is drawn while the element is out of view or the tab is hidden.
  *
  * @example
  * ```ts no-run

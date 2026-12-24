@@ -9,7 +9,7 @@ export type PaintSwath = "track" | "coverage";
 export interface PaintSpec {
   /** A NORAD catalogue number, or `group:index` of a group set on the element. */
   id: string;
-  /** How long the trail is kept, in simulated time. `1d` when left out. */
+  /** How long the trail is kept, in simulated time. Default `1d`. */
   length?: PaintLength;
   /** `track` paints the point under the satellite (the default). `coverage` paints where it is at least 10° above the horizon. */
   swath?: PaintSwath;
@@ -102,7 +102,7 @@ const stampLine = (data: Uint8Array, a: LonLat, b: LonLat, minute: number): numb
 
 const RAD = Math.PI / 180;
 
-/** Every pixel within `theta` radians of `point`, row by row: each row's half-width in longitude is worked out, and a cap over the date line wraps to the other edge. */
+/** Every pixel within `theta` radians of `point`, row by row: each row's half-width in longitude is calculated, and a cap over the date line wraps to the other edge. */
 const stampCap = (data: Uint8Array, point: LonLat, theta: number, minute: number): number => {
   if (!(theta > 0)) return stampDot(data, point, minute, 1);
   const deg = theta / RAD;

@@ -37,7 +37,7 @@ export interface NamesLayer {
   capitals: boolean;
   /** The names' smallest and largest size in pixels when the page gives none. */
   sizes: { smallest: number; largest: number };
-  /** The shapes are handed in with `add`, a few at a time, and nothing is loaded here. */
+  /** The shapes are passed in with `add`, a few at a time, and nothing is loaded here. */
   incremental: boolean;
 }
 
@@ -71,7 +71,7 @@ export interface CountryHostOptions {
   onError(error: unknown): void;
   /** Loads the outlines with their names: chizu's `world-geo` by default. */
   load?(): Promise<{ features: readonly NamedShape[] }>;
-  /** Which layer this is: the countries' when left out. */
+  /** Which layer this is: the countries' by default. */
   layer?: NamesLayer;
 }
 
@@ -97,7 +97,7 @@ export interface CountryNamesStats {
 }
 
 export interface CountryHost {
-  /** Hands in more shapes to name (an incremental layer's): the layer is laid out again. */
+  /** Passes in more shapes to name (an incremental layer's): the layer is laid out again. */
   add(shapes: readonly NamedShape[]): void;
   /** Tells where the Earth is in the picture just drawn (or `null` when there is no Earth to name), and the boxes other names use there. */
   frame(frame: CountryFrame | null, taken?: readonly { left: number; top: number; width: number; height: number }[]): void;

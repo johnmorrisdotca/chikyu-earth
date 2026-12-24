@@ -1,5 +1,5 @@
 // The beam in the space view: a soft cone of light from the chosen satellite to the ground below it, ending in a lit footprint ring on the surface (and, when asked, spot cells inside it). Everything is
-// worked out in the vertex shader from a few numbers (the satellite, the point below it, the footprint's angle), so a draw changes uniforms and nothing is rebuilt; the geometry is made once, and again only
+// calculated in the vertex shader from a few numbers (the satellite, the point below it, the footprint's angle), so a draw changes uniforms and nothing is rebuilt; the geometry is made once, and again only
 // when the cells change. Nothing is drawn here: the scene draws when asked, and the beam is part of that draw. The geometry is hidden behind the Earth by the depth test, which is the limb's clip.
 import type * as THREE from "three";
 import type { ThreeParts } from "../realistic/textures.ts";
@@ -235,7 +235,7 @@ function groundGeometry(three: ThreeParts, lattice: readonly (readonly number[])
 }
 
 /**
- * Makes the beam in `scene` (the world the satellites are in, not the Earth's turning group: the footprint is worked out for the satellite's place now).
+ * Makes the beam in `scene` (the world the satellites are in, not the Earth's turning group: the footprint is calculated for the satellite's place now).
  *
  * @param three - The page's three.js; it must have `AdditiveBlending`.
  * @param scene - The scene the satellites are in.
@@ -244,7 +244,7 @@ function groundGeometry(three: ThreeParts, lattice: readonly (readonly number[])
  * @returns The layer.
  */
 export function createBeamLayer(three: ThreeParts, scene: THREE.Object3D, state: BeamState, order: number): BeamLayer {
-  if (three.AdditiveBlending === undefined) throw new Error("the three.js handed over has no AdditiveBlending, which the beam needs");
+  if (three.AdditiveBlending === undefined) throw new Error("the three.js passed in has no AdditiveBlending, which the beam needs");
   const blending = three.AdditiveBlending;
   const uniforms = {
     sat: { value: new three.Vector3() },

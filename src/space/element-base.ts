@@ -93,7 +93,7 @@ export function setBodyPainter(next: BodyPainter | undefined): void {
 
 /**
  * Where the 3D models of large satellites come from if the page has any: the package ships none. With a painter set, a satellite followed (`ride(ref, { view: "follow" })`) that the painter has a model for is drawn as that model, in the middle
- * of the picture at a size that reads, pointed the way it flies, lit by the Sun; a satellite it has none for stays a dot. See `SatellitePainter`.
+ * of the picture at a readable size, pointed the way it flies, lit by the Sun; a satellite it has none for stays a dot. See `SatellitePainter`.
  *
  * @param next - The painter, or `undefined` for none.
  *
@@ -161,7 +161,7 @@ export type SpacePreset = "earth" | "moon" | "sun" | "inner" | "solar-system" | 
  * How a ride along is done: `view` `from` (the default) puts the camera at the body looking at the Earth, `follow` keeps it a fixed distance from the body looking at it (`distanceKm`, 3000 by default,
  * for a satellite; a planet or the Moon is kept at the distance the zoom says); `above` (a satellite only; a body is followed) puts it on the line from the Earth's centre through the satellite, `distanceKm` (divided by the zoom) above it, looking straight down at it with the way it is going at the top
  * of the picture, the satellite held in the middle while the Earth turns beneath (a drag turns the picture about the satellite and tips the camera back or ahead of it); `look` `down` (the default) or `horizon` is where a camera at the body points; `face` opens looking one way (see `face`); `smooth` (the default) glides
- * from the old camera to the new one in about a second and a bit, and jumps instead for a reader who asked for reduced motion.
+ * from the old camera to the new one in about a second and a bit, and jumps instead for a reader who prefers reduced motion.
  *
  * @example
  * ```ts no-run
@@ -208,13 +208,13 @@ export interface RideOptions {
  * ```
  */
 export interface ObserveOptions {
-  /** How many orbits of the satellite's path before the moment shown are drawn as its trail: 0.25 to 20, 3 when left out. */
+  /** How many orbits of the satellite's path before the moment shown are drawn as its trail: 0.25 to 20, 3 by default. */
   orbits?: number;
-  /** Any CSS colour for the trail (a light blue when left out). */
+  /** Any CSS colour for the trail (default: a light blue). */
   colour?: string;
-  /** How far back the camera keeps from the satellite, kilometres (3000 when left out, as a followed satellite). */
+  /** How far back the camera keeps from the satellite, kilometres (3000 by default, as a followed satellite). */
   distanceKm?: number;
-  /** Glide to the view (true when left out); false, or a reader who asked for reduced motion, jumps. */
+  /** Glide to the view (default: true); false, or a reader who prefers reduced motion, jumps. */
   smooth?: boolean;
 }
 
@@ -230,11 +230,11 @@ export interface ObserveOptions {
  * ```
  */
 export interface FlyOptions {
-  /** The height to come down to, in kilometres above the ground (`FLY_HEIGHT_KM`, 30, when left out; never under `FLY_MIN_KM`, 15). `across` keeps the height it has. */
+  /** The height to come down to, in kilometres above the ground (`FLY_HEIGHT_KM`, 30, by default; never under `FLY_MIN_KM`, 15). `across` keeps the height it has. */
   height?: number;
   /** `across`, `down` or `both` (the default): see `FlyPhase`. */
   phase?: FlyPhase;
-  /** Fly (true when left out); false, a reader who asked for reduced motion, or a picture that is not live yet, jumps there. */
+  /** Fly (default: true); false, a reader who prefers reduced motion, or a picture that is not live yet, jumps there. */
   smooth?: boolean;
   /** Ends the move where it is, as a hand on the view does. */
   signal?: AbortSignal;
@@ -321,7 +321,7 @@ const readNumber = (value: string | null, fallback: number, min: number, max: nu
 };
 /** The Earth's own turn, degrees a second. */
 const EARTH_RATE = 360 / 86_164.0905;
-/** The quickest a satellite goes round, degrees a second (a low orbit: 88 minutes). */
+/** The fastest a satellite orbits, degrees a second (a low orbit: 88 minutes). */
 const SATELLITE_RATE = 360 / (88 * 60);
 const SATELLITE_COLORS = ["#ffd54f", "#7fd4ff", "#ff8fa3", "#9ef0a8"];
 const REAL_TIME_TICK_MS = 60_000;
@@ -329,12 +329,12 @@ const REAL_TIME_TICK_MS = 60_000;
 const TIME_EVENT_MS = 250;
 /**
  * Tilt to the poles. The zoom is the camera's distance: a millionth of Fit takes in the whole solar system (the views of the planets and their distances need that much), and 2.5 times is as close as the Earth's 4096 pixel picture and the body textures stay sharp.
- * Riding at a body looking at the Earth, the zoom only narrows the camera's field a little either way: 0.5 to 6.
+ * Riding at a body looking at the Earth, the zoom only changes the camera's field of view: 0.5 to 40.
  */
 const LIMITS = { tiltMax: 90, zoomMin: 0.000001, zoomMax: 2.5 };
 /** What the controls say a reader's own hand did: any of these ends a fly-to where it is. */
 const HANDS = new Set(["drag", "pinch", "wheel", "key", "zoom", "pan", "front", "fit"]);
-/** A number from an attribute, held between `min` and `max`; `null` when it is absent or not a number. */
+/** A number from an attribute, clamped between `min` and `max`; `null` when it is absent or not a number. */
 function readFrame(value: string | null, min: number, max: number): number | null {
   if (value === null || value.trim() === "") return null;
   const number = Number(value);
@@ -355,7 +355,7 @@ function readGlide(value: RideOptions["glide"]): { duration: number; scaled?: { 
   }
   return { duration: 1200 };
 }
-/** An option's number held between `min` and `max`, or `undefined` when it is not given. */
+/** An option's number clamped between `min` and `max`, or `undefined` when it is not given. */
 function clampFrame(value: number | undefined, min: number, max: number): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
 }
@@ -376,25 +376,21 @@ const readTime = (value: string | null): number | "now" => {
 const STYLE = `:host{display:block;aspect-ratio:1/1;position:relative;overflow:hidden;isolation:isolate}${IMMERSIVE_STYLE}#stage,#labels{position:absolute;inset:0}#labels{pointer-events:none;overflow:hidden}:host([data-state="lost"]) #stage~*{visibility:hidden}.sp-label{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:12px/16px system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;will-change:transform;pointer-events:none}.sp-label:focus-visible{outline:2px solid #6cd0ff;outline-offset:2px;border-radius:4px}.sp-label::before{content:"";display:inline-block;width:5px;height:5px;margin:0 5px 1px -2px;border-radius:50%;background:#fff}.sp-label[hidden]{display:none}.sp-sat{position:absolute;left:0;top:0;font:12px/16px system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;will-change:transform;pointer-events:none}.sp-sat[hidden]{display:none}.sp-sat[data-hover]{transition:opacity 180ms linear}@media (prefers-reduced-motion: reduce){.sp-sat[data-hover]{transition:none}}${PLACE_STYLE}${SKY_STYLE}${COUNTRY_NAMES_STYLE}${REGION_NAMES_STYLE}${SEA_NAMES_STYLE}${CITY_NAMES_STYLE}${METEOR_NOTE_STYLE}${NOTES_STYLE}${COMPASS_STYLE}#labels,button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}`;
 
 /**
- * The `<chikyu-space>` custom element: the Earth, the Moon, the Sun and the planets where they are at a date and time, drawn with three.js through the shared renderer. It takes `center`, `time` (`now` or an ISO date), `speed` (1 is real time, 0 holds, 86400 is a day a second, negative runs backwards), `scale` (`compressed` or `true`), `labels` and `orbits` (`off` hides them); positions are computed in the browser by astronomy-engine, an optional peer dependency. It draws only when something changes, and nothing while it is out of sight.
+ * The `<chikyu-space>` custom element: the Earth, Moon, Sun and planets where they are at a date and time, drawn with three.js through the shared renderer.
  *
- * It carries kazoku-ui's controls itself: a drag turns the view, two fingers pinch, Ctrl and the wheel zoom (a plain wheel at Fit scrolls the page) and the arrow keys, + and - work once it is focused. The zoom runs from a millionth of Fit (the whole solar system) to 2.5 times, and from 0.5 to 6 times while riding from a body. `controls="none"` turns the hands off; `zoom-min` and `zoom-max` change the range. A `<kazoku-view-controls for="...">` on the element takes the hands over, and the page applies its events with `setView`. `immersive` is the full-screen mode: any shape of box, a plain wheel zooms and a drag anywhere turns.
+ * Attributes include `center`, `time` (`now` or an ISO date), `speed` (1 is real time, 0 is paused, 86400 is a day a second, negative runs backwards), `scale` (`compressed` or `true`), and `labels` and `orbits` (`off` hides them). The browser computes positions with astronomy-engine, an optional peer dependency. The element draws only when something changes, and nothing while it is out of view.
  *
- * With a body painter that carries a `credit` (`setBodyPainter`), the credit of its pictures is written under the picture while it draws the bodies; `bodies-credit="off"` takes the line away.
+ * It has kazoku-ui's controls built in: dragging turns the view, two fingers pinch, Ctrl with the wheel zooms (the wheel alone at Fit scrolls the page), and the arrow keys, + and - work when it is focused. The zoom runs from a millionth of Fit (the whole solar system) to 2.5 times, or from 0.5 to 40 times while riding from a body. `controls="none"` turns the controls off, and `zoom-min` and `zoom-max` change the range. A `<kazoku-view-controls for="...">` for the element takes over from the built-in controls, and the page applies its events with `setView`. `immersive` is full-screen mode: the box can be any shape, the wheel alone zooms and dragging anywhere turns.
  *
- * While time runs (`speed` is not 0) it sends `chikyu-timechange` with `detail: { time, running: true }`, `time` being the moment shown in milliseconds since 1970, at most four times a second however fast the picture is
- * drawn (and, with the clock at real time, as often as it steps: once a minute, or once a second with satellites or a ride on show), only while the tab is shown, and once with `running: false` when the clock holds
- * (`speed` set to 0): a page writes the date into its date box from it. It is not sent for a `time` the page sets itself. `chikyu-time` is the older event of every step the clock takes (up to thirty a second):
- * it is kept for pages that use it, but a page that shows the date wants `chikyu-timechange`.
+ * If the body painter (`setBodyPainter`) has a `credit`, the credit for its pictures is written under the picture while it draws the bodies. `bodies-credit="off"` removes the line.
  *
- * `borders` draws the borders on the Earth's land as thin lines that turn with it, as on `<chikyu-earth-realistic>`: `countries`, `regions` (chizu's by default or the page's `borderData.regions`, once the Earth is
- * large enough), or both with a bare attribute; `chikyu-borders-unavailable` is sent when the shapes cannot be loaded.
+ * While time runs (`speed` is not 0), the element sends `chikyu-timechange` with `detail: { time, running: true }`, where `time` is the time shown in milliseconds since 1970. It is sent at most four times a second, however fast the picture is drawn, and only while the tab is visible. With the clock at real time it is sent only as often as the clock steps: once a minute, or up to four times a second with satellites or a ride shown. When the clock stops (`speed` set to 0), it is sent once with `running: false`. Use it to keep a date box up to date. It is not sent when the page sets `time` itself. `chikyu-time` is an older event sent on every clock step (up to thirty a second), kept for pages that use it. To show the date, use `chikyu-timechange`.
  *
- * `beam` draws a beam of light from the chosen satellite (the one marked, or the one ridden) down to the ground below it: a soft cone ending in a lit footprint, the circle from which the satellite is above
- * `beam-elevation` degrees (25), with `beam-cells` spot cells inside it (an illustration, never an operator's plan), `beam-cell-size`, `beam-color` and `beam-strength` (the property `beam` and its siblings, and `stats.beam`).
+ * `borders` draws borders on the Earth's land as thin lines that turn with it, as on `<chikyu-earth-realistic>`: `countries`, `regions` (chizu's by default, or your own in `borderData.regions`, once the Earth is large enough), or both with a bare attribute. `chikyu-borders-unavailable` is sent if the shapes cannot be loaded.
  *
- * `grid` draws the meridians and parallels on the Earth, and `country-names` names its countries, as on `<chikyu-earth-realistic>`: the names keep clear of the bodies', the places' and the
- * cities' names and stay on the Earth's disc; `chikyu-country-names-unavailable` is sent when the outlines cannot be loaded.
+ * `beam` draws a beam of light from the chosen satellite (the one marked or ridden) to the ground below it: a soft cone ending in a lit footprint, which bounds the area where the satellite is at least `beam-elevation` degrees (default 25) above the horizon. `beam-cells` adds spot cells inside it (an illustration, not any operator's beam plan). `beam-cell-size`, `beam-color` and `beam-strength` adjust it, and each has a matching property. See also `stats.beam`.
+ *
+ * `grid` draws meridians and parallels on the Earth and `country-names` names its countries, as on `<chikyu-earth-realistic>`. The names keep clear of the names of bodies, places and cities and stay on the Earth's disc. `chikyu-country-names-unavailable` is sent if the outlines cannot be loaded.
  *
  * @example
  * ```ts no-run
@@ -468,7 +464,7 @@ export class ChikyuSpace extends HTMLElement {
   #gate: Gate | undefined;
   /** Whether the battery is low (at 20% or less and not charging): the smooth frame rate is halved. */
   #lowBattery = false;
-  /** What `#schedule` last worked out, for `stats`. */
+  /** What `#schedule` last calculated, for `stats`. */
   #pace = { pixelsPerSecond: 0, perSecond: 0, cap: 0, waitMs: 0 };
   #taken: { renderer: SharedRenderer<Three>; release(): void } | undefined;
   #stage: HTMLElement | undefined;
@@ -502,7 +498,7 @@ export class ChikyuSpace extends HTMLElement {
   #ownRole = false;
   /** The nearest city's name on a `here` marker (`here-city`), loaded only when that is on. */
   #here: HereCityHost | undefined;
-  /** Whether the page has been told that places in sight were left undrawn. */
+  /** Whether the page has been told that places in view were left undrawn. */
   #placesLost = { told: false };
   #placeList: Place[] = [];
   /** Counts the moves asked for (`flyTo`, `goToPlace`), so one still finding its floor gives way to a later one. */
@@ -520,7 +516,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#nameBoxes.clear();
   };
 
-  /** The controller behind the element's own hands (`set`, `fit`, `state`), while it is in a page. */
+  /** The controller behind the element's built-in controls (`set`, `fit`, `state`), while it is in a page. */
   get controller(): ViewController | undefined {
     return this.#hands?.controller;
   }
@@ -990,7 +986,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * Meteors seen from space, on or off (the attribute `meteors`): short streaks where meteors burn, on the dark side of the Earth and in its twilight, more of them under an active shower, only while the
    * clock runs, and for a reader who prefers reduced motion only once the page has set a `speed` (a Play). Each streak's place and moment are drawn at random, and a line under the picture says so
-   * (`meteors-label="off"` takes it away); how often they appear, where, how high and when follow real data (`@johnmorrisdotca/chikyu-earth/meteors`). None are drawn while the Earth is under 40 pixels in radius.
+   * (`meteors-label="off"` removes it); how often they appear, where, how high and when follow real data (`@johnmorrisdotca/chikyu-earth/meteors`). None are drawn while the Earth is under 40 pixels in radius.
    * `chikyu-meteors` is sent when the strongest active shower changes, with `detail: { shower, zhr }`. Off by default, and nothing of theirs is made until they are first switched on.
    */
   get meteors(): boolean {
@@ -1008,7 +1004,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * How strongly the meteors are drawn, from 0 to 1 (the attribute `meteors-strength`; 1, the full look, when the page says nothing): it scales how bright each streak is and how many are drawn, so 0.3 is
+   * How strongly the meteors are drawn, from 0 to 1 (the attribute `meteors-strength`; 1, the full look, by default): it scales how bright each streak is and how many are drawn, so 0.3 is
    * fewer and fainter and 0 draws none. It changes nothing that is real: the rates, the showers and `chikyu-meteors` are the same at every strength, and the line under the picture still says the streaks are an illustration.
    * A number outside the range is brought to its nearest end; setting the property writes the attribute.
    */
@@ -1022,8 +1018,8 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * The name written on the Earth, as the family's body label: `EARTH` (`地球` on a Japanese page) laid on the globe so it turns with it, the surface showing through the letters. Off (`null`) unless the page sets it. The plain attributes are the family's:
    * `body-label` (`painted`, `etched`, `outline` or `burned`; absent, no label), `body-label-strength` (0 to 1, 0.5), `body-label-repeat` (`once`, `both` or `around`), `body-label-latitude` (degrees), `body-label-facing` (present: always facing the reader),
-   * `body-label-font` (a CSS font family the page has loaded; Microma JP, fetched once, when left out) and `body-label-fallback-font` (for letters the font has none of, such as kanji). The property is the same options as an object, or `null`; setting it writes the attributes.
-   * Nothing of it is fetched or made until it is first set, it is not drawn while the Earth is under 24 pixels in radius, and nothing is drawn at rest. A three.js handed over with `setThreeLoader` must include `CanvasTexture`, `SphereGeometry`, `MeshLambertMaterial`, `SRGBColorSpace`, `NormalBlending`
+   * `body-label-font` (a CSS font family the page has loaded; Microma JP, fetched once, by default) and `body-label-fallback-font` (for letters the font has none of, such as kanji). The property is the same options as an object, or `null`; setting it writes the attributes.
+   * Nothing of it is fetched or made until it is first set, it is not drawn while the Earth is under 24 pixels in radius, and nothing is drawn at rest. A three.js passed in with `setThreeLoader` must include `CanvasTexture`, `SphereGeometry`, `MeshLambertMaterial`, `SRGBColorSpace`, `NormalBlending`
    * and `AdditiveBlending`; without them `chikyu-body-label-unavailable` is sent and the name is not drawn.
    */
   get bodyLabel(): BodyLabelSettings | null {
@@ -1043,7 +1039,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * The names of the brightest stars and the constellations as faint lines, laid over the sky the page draws (hoshi-stars' `sky-labels`, an optional peer loaded only when one of these is set). The plain attributes are hoshi's: `star-names` (a count of the brightest stars in view and not covered by the
-   * Earth, the Moon or the Sun; bare is 10), `star-names-magnitude` (only stars at least that bright) and `constellation-lines` (the 88 figures as lines at this strength, 0 to 1; bare is 0.16): none of them, and nothing is loaded. The figure under the pointer or touched is at full strength and shows its name. Names are in the
+   * Earth, the Moon or the Sun; bare is 10), `star-names-magnitude` (only stars at least that bright) and `constellation-lines` (the 88 figures as lines at this strength, 0 to 1; bare is 0.16). With none of them set, nothing is loaded. The figure under the pointer or touched is at full strength and shows its name. Names are in the
    * page's language and never overlap. Nothing is redrawn at rest. `chikyu-sky-unavailable` is sent when hoshi-stars is not there. The property is the look of the names, a partial `SkyLabelStyle` (font, size, case, ring, leader and the rest).
    */
   get skyStyle(): Partial<SkyLabelStyle> {
@@ -1058,7 +1054,7 @@ export class ChikyuSpace extends HTMLElement {
    * The constellation that is picked, by its IAU abbreviation (`Ori`), or `null`. A reader picks one by a click or a tap on its lines or inside its figure (and with the key `C`, or `Shift`+`C` for the previous, while the element has the focus); a click on empty sky, or `Escape`, lets it go. The picked figure's lines are lit and its name is
    * shown at the middle of the part of it in view, until another is picked or it is let go. A page sets the property to pick one itself, which sends no event. `chikyu-constellation-pick` is sent at each pick of the reader's, with `detail` `{ abbreviation, id, name, english, japanese, kind, culture }` (`culture` is `iau` unless `constellation-culture` names another), and `null` when it is let go; `chikyu-constellation-hover` is sent the same way as a mouse rests on a figure and leaves it.
    * A press or a tap on a named star, or on a figure, also sends `chikyu-sky-pick`: a star is `{ kind: "star", hr, name, designation, x, y, pointerType }` (`name` as drawn, `x` and `y` CSS pixels inside the element) and a figure is `{ kind: "constellation", abbreviation, pointerType }`. Each named star and each figure in view is a button, so a keyboard reaches it and Enter picks it, and the pick is read out; the keys `C` and `Shift`+`C` (the next and the previous figure) send it too. Nothing is drawn at rest.
-   * Needs `constellation-lines` set. `constellation-culture` (`iau` by default, `western`, `japanese` or `chinese`; each is fetched only when asked for, and the value is exactly what the page sets) makes the figures, the pick and the names those of that sky culture. The attribute `constellation-names` (off by default) writes the name of every figure in view at the middle of the part of it that is on the picture, quieter than the star names and clear of them, of the Earth, the Moon, the Sun, the places and satellites named, and of the places kept clear (`keepClear`).
+   * Picking needs `constellation-lines` or `constellation-names`. `constellation-culture` (`iau` by default, `western`, `japanese` or `chinese`; each is fetched only when asked for, and the value is exactly what the page sets) makes the figures, the pick and the names those of that sky culture. The attribute `constellation-names` (off by default) writes the name of every figure in view at the middle of the part of it that is on the picture, quieter than the star names and clear of them, of the Earth, the Moon, the Sun, the places and satellites named, and of the places kept clear (`keepClear`).
    */
   get constellation(): string | null {
     return this.#sky?.picked ?? null;
@@ -1105,11 +1101,11 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * Places marked on the Earth (the attribute `places`, a JSON array): each `{ id, lon, lat, label, kind, color }`, `kind` being `here` (where the reader is: drawn bright and taller, with a quiet pulse) or `favourite`
-   * (the default: quieter), and `color` an optional CSS colour of its own. The first `PLACE_MARKS` in sight (`here` first, then the places that have a `label`, then the rest in the order given) stand up out of the ground with their names; every other place
+   * (the default: quieter), and `color` an optional CSS colour of its own. The first `PLACE_MARKS` in view (`here` first, then the places that have a `label`, then the rest in the order given) stand up out of the ground with their names; every other place
    * is a ring on the ground, all of them one draw call, and places that crowd are gathered into one ring with their count. They turn with the Earth, are hidden on its far side, are dimmer on its night side
    * and keep their size in pixels at any zoom. Names never overlap one another or the bodies' names; one with no room is left out. The element stores nothing and sends nothing: the page hands the places
-   * over and keeps them where it likes. Setting the property writes the attribute; at most `MAX_PLACES` are drawn. Nothing is drawn again at rest: the pulse is the page's own animation, stopped out of sight
-   * and for a reader who asked for less motion. A place may also have a `layer` (shown or hidden with `place-layers`), a `size` (`small`, or a number: the ring's radius in CSS pixels, 1.5 to 14), a `look` of its own (over `places-look`) and a `namePriority` (`low` lays
+   * over and keeps them where it likes. Setting the property writes the attribute; at most `MAX_PLACES` are drawn. Nothing is drawn again at rest: the pulse is the page's own animation, stopped out of view
+   * and for a reader who prefers reduced motion. A place may also have a `layer` (shown or hidden with `place-layers`), a `size` (`small`, or a number: the ring's radius in CSS pixels, 1.5 to 14), a `look` of its own (over `places-look`) and a `namePriority` (`low` lays
    * its name after the cities' names). A press on a place sends `chikyu-place-click` with `detail: { id, kind, layer, label, lon, lat, x, y }`. With the element focused, `P` and `Shift`+`P` move between the places in the picture from the left (a ring shows which, and its name is said in a live region, in English or Japanese), `Enter` sends the same event and `Escape` lets go.
    */
   get places(): Place[] {
@@ -1191,7 +1187,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * Turn the view so a place of `places` is in the middle, at a pace a reader can follow (at once with `smooth: false`, for a reader who asked for less motion, or before the picture is live); the zoom stays.
+   * Turn the view so a place of `places` is in the middle, at a pace a reader can follow (at once with `smooth: false`, for a reader who prefers reduced motion, or before the picture is live); the zoom stays.
    * The place is named by its `id`, or by its label in any case. The camera must be looking at the Earth: while it rides along or looks at another body nothing moves. The tilt is held to 90 degrees either
    * way, so a place more than 90 degrees of latitude from `center` comes as near the middle as that allows. A new `goToPlace` or `flyTo` while it turns does not stop it: the turn keeps its speed and
    * the way it is going and curves to the new place. A hand on the view, or `signal`, ends it where it is.
@@ -1212,7 +1208,7 @@ export class ChikyuSpace extends HTMLElement {
    * Fly the camera to a place: across, the Earth turns under the camera at the height it has until the place is below (along a great circle, eased), then down, a descent to `height` kilometres over
    * it (30 by default). `phase` asks for one part alone, so a page can take a reader there one press at a time. A new `flyTo` or `goToPlace` while one is moving does not stop it: the camera keeps its
    * speed and the way it is going and curves smoothly into the new move, and a descent cut short slows to rest without turning back before the new move goes across. A hand on the view (a drag, a pinch,
-   * the wheel, a key) or `signal` ends it where it is; a reader who asked for reduced motion, `smooth: false` or a picture that is not live yet goes there at once. The controls' own turn (Auto-turn) is
+   * the wheel, a key) or `signal` ends it where it is; a reader who prefers reduced motion, `smooth: false` or a picture that is not live yet goes there at once. The controls' own turn (Auto-turn) is
    * paused, so the place stays below.
    *
    * The descent comes all the way down only where finer pictures lie under the place (`tiles-finer`, over land from 60 degrees south to 80 degrees north); elsewhere it stops at `FLY_FLOOR_KM` (400 km), and
@@ -1401,7 +1397,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * Which layers of places are shown (the attribute `place-layers`, a JSON object of a layer's name to true or false): a place whose `layer` is named `false` is left out, and so is its name; any other place, and any layer not
-   * named, is shown. The page hands over every place once and switches the layers, instead of building a list for each switch. Setting the property writes the attribute; an empty object takes it away.
+   * named, is shown. The page passes in every place once and switches the layers, instead of building a list for each switch. Setting the property writes the attribute; an empty object removes it.
    * `stats.places.hidden` counts the places left out.
    *
    * @example
@@ -1449,7 +1445,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#gate?.request();
   }
 
-  /** Tell the page once when places in sight had no room among the fallback circles. Missing `Points` alone leaves them drawn, so it says nothing. */
+  /** Tell the page once when places in view had no room among the fallback circles. Missing `Points` alone leaves them drawn, so it says nothing. */
   #notePlacesLost(): void {
     const notice = placesLostNotice(this.#placesLost, this.#placeLayer?.stats.omitted ?? 0);
     if (!notice) return;
@@ -1603,7 +1599,7 @@ export class ChikyuSpace extends HTMLElement {
    * Whether a beam of light is drawn from the chosen satellite down to the ground below it (the attribute `beam`, off unless set). The chosen satellite is the one marked with `selectSatellite` or a press,
    * or the one ridden (Ride along and Ride above, where the camera looks down the beam). The beam is a soft cone, brighter at the satellite and fading towards the ground, ending in a lit ring on the
    * surface: the footprint, the circle from which the satellite stands above `beamElevation` degrees (25), true to its height. Behind the Earth it is cut off by the limb. It is drawn with the draw that
-   * moves the satellite, and nothing is drawn at rest. Setting it writes the attribute, or takes it away; `stats.beam` says the footprint's radius in kilometres.
+   * moves the satellite, and nothing is drawn at rest. Setting it writes the attribute, or removes it; `stats.beam` says the footprint's radius in kilometres.
    *
    * @example
    * ```ts no-run
@@ -1663,7 +1659,7 @@ export class ChikyuSpace extends HTMLElement {
     this.setAttribute("beam-strength", String(value));
   }
 
-  /** Whether the meridians and parallels are drawn on the Earth (the attribute `grid`). Setting it writes the attribute, or takes it away. */
+  /** Whether the meridians and parallels are drawn on the Earth (the attribute `grid`). Setting it writes the attribute, or removes it. */
   get grid(): boolean {
     return readGrid(this.getAttribute("grid"));
   }
@@ -1738,8 +1734,8 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * How many times its real thickness the air is drawn, from 1 (the true thickness) to 5 (the attribute `air-thickness`; 3 when the page says nothing): see `<chikyu-earth-realistic>`. While it is above 1 the element says so in a line
-   * under the picture (`air-label="off"` takes the line away, for a page that says it itself).
+   * How many times its real thickness the air is drawn, from 1 (the true thickness) to 5 (the attribute `air-thickness`; 3 by default): see `<chikyu-earth-realistic>`. While it is above 1 the element says so in a line
+   * under the picture (`air-label="off"` removes the line, for a page that says it itself).
    */
   get airThickness(): number {
     return this.#model.airThickness;
@@ -1773,7 +1769,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * How much of the Earth's turn the space camera takes, from 0 to 1. 0, the default, holds the stars: the Earth turns beneath the camera, which is what `camera="space"` already does, so a page that sets nothing keeps that.
-   * 1 turns with the Earth, so the ground under the middle stays. A value between takes that share of the turn. Changing it does not move the longitude under the middle. `follow-ease` is how many seconds the change takes (0.4 when left out, 0 for none; at once when the reader asks for reduced motion). It asks for no frame of its own once the change has settled, and none while the clock is stopped.
+   * 1 turns with the Earth, so the ground under the middle stays. A value between takes that share of the turn. Changing it does not move the longitude under the middle. `follow-ease` is how many seconds the change takes (0.4 by default, 0 for none; at once when the reader asks for reduced motion). It asks for no frame of its own once the change has settled, and none while the clock is stopped.
    */
   get follow(): number {
     return clampFollow(Number(this.getAttribute("follow")));
@@ -1785,7 +1781,7 @@ export class ChikyuSpace extends HTMLElement {
     else this.setAttribute("follow", text);
   }
 
-  /** Seconds `follow` takes to change. Left out, 0.4. `0` changes at once. */
+  /** Seconds `follow` takes to change. If omitted, 0.4. `0` changes at once. */
   get followEase(): number {
     const raw = this.getAttribute("follow-ease");
     if (raw === null || raw === "") return 0.4;
@@ -1891,7 +1887,7 @@ export class ChikyuSpace extends HTMLElement {
     return this.#speed;
   }
   set speed(value: number) {
-    // time up to this moment is worked out at the old speed, so a hold keeps the moment the reader saw last
+    // time up to this moment is calculated at the old speed, so a hold keeps the moment the reader saw last
     if (this.#speed !== 0 && this.isConnected) this.#advance(performance.now());
     const was = this.#speed;
     if (this.isConnected && this.#view) this.#played = true;
@@ -2010,7 +2006,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * The controls that are driving this view: a `<kazoku-view-controls for="...">` bound to it (its hands are then the only ones and its controller holds the yaw and tilt), else the element's own hands.
+   * The controls that are driving this view: a `<kazoku-view-controls for="...">` bound to it (it is then the only input, and its controller holds the yaw and tilt), else the element's built-in controls.
    */
   #controls(): { set(view: { yaw: number; tilt: number; zoom: number }, final: boolean, why: string): void } | undefined {
     const bar = this.#bar();
@@ -2039,7 +2035,7 @@ export class ChikyuSpace extends HTMLElement {
    * Ride along with a body or a satellite. By default the camera sits at it and looks at the Earth, with the way it is going at the top of the picture, at its real place for the moment shown, so the
    * Earth turns and slides beneath as it moves along its orbit (an ISS view goes round about every 90 minutes). A drag looks about from there (a drag right turns the camera to its left and a drag up tips it towards the bottom of its picture, so the ground follows the pointer), the shared controls' zoom narrows the view.
    * A satellite is `{ group, index }` of a group set with `setSatellites`; it is placed exactly, one SGP4 call a frame, at any speed. Another call switches smoothly; `null` stops. From one satellite to another the glide goes round the Earth along the great circle, never through it and at least 100 km above the ground, with the look carried along so a facing stays level (`satelliteGlide`); the glide back is the same flight the other way. The draw rate follows how
-   * fast the picture moves, never more than 30 a second (one a second for a reader who asked for reduced motion), and nothing is drawn out of sight.
+   * fast the picture moves, never more than 30 a second (one a second for a reader who prefers reduced motion), and nothing is drawn out of view.
    * Whatever the view, facing, drag or glide, the camera is never under the ground: one that would be lower than 1 km above it is held there. A camera that looks at a satellite comes in towards it along its line of sight, so the satellite stays where it is in the picture; any other moves out along its line from the Earth's centre.
    *
    * @param target - A body name (`"Moon"`, `"Mars"`, ...) or a satellite `{ group, index }`, or `null` to stop.
@@ -2095,7 +2091,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * Face one way while riding: `ahead` along the way it goes, `behind`, `left` or `right` (as seen facing ahead), `down` straight at the Earth, `up` straight away from it.
-   * The camera glides there in half a second (at once for a reader who asked for reduced motion) and keeps the zoom.
+   * The camera glides there in half a second (at once for a reader who prefers reduced motion) and keeps the zoom.
    * The facing stays pressed until the view is turned or tipped. `chikyu-ride-face` is sent with `{ face }` (`null` when it is let go). Keys, while the element is focused: W ahead, S behind, A left, D right, R up, F down. The arrow keys stay with the view controls.
    *
    * @param face - The way to face.
@@ -2153,7 +2149,7 @@ export class ChikyuSpace extends HTMLElement {
     if (face && this.face(face)) event.preventDefault();
   };
 
-  /** From a body the zoom only narrows the field a little, so the range is 0.5 to 6: the `zoom-min` and `zoom-max` attributes, unless the page set them itself. */
+  /** From a body the zoom only changes the field of view, so the range is 0.5 to 40: the `zoom-min` and `zoom-max` attributes, unless the page set them itself. */
   #zoomRange(from: boolean): void {
     for (const name of ["zoom-min", "zoom-max"] as const) {
       const mine = this.#ridden[name];
@@ -2201,7 +2197,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * How far back an outside ride keeps the camera from the satellite, in kilometres (the attribute `ride-outside-km`), or `null` for the package's own, `OUTSIDE_KM` (25). It is the default for the next `ride` (`RideOptions.outsideKm`) and, set while riding,
-   * moves the camera there in a glide of 0.8 s (a jump for a reader who asked for less motion). The camera is never more than half the satellite's height back.
+   * moves the camera there in a glide of 0.8 s (a jump for a reader who prefers reduced motion). The camera is never more than half the satellite's height back.
    *
    * @example
    * ```ts
@@ -2238,7 +2234,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * Where a ride puts the camera: `outside` (the default; the attribute `ride-viewpoint`) shows the satellite, `inside` puts the camera at it. It is the default for the next `ride` and, set while riding, moves the ride there in one eased glide (a jump for a reader who asked for reduced motion), keeping the ride and the clock.
+   * Where a ride puts the camera: `outside` (the default; the attribute `ride-viewpoint`) shows the satellite, `inside` puts the camera at it. It is the default for the next `ride` and, set while riding, moves the ride there in one eased glide (a jump for a reader who prefers reduced motion), keeping the ride and the clock.
    * See `RideOptions.viewpoint`.
    */
   get rideViewpoint(): RideViewpoint {
@@ -2271,7 +2267,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * What a drag does in an outside ride from the satellite: `head` (the default; the attribute `ride-drag`) turns the view where the camera is, like turning your head, so the camera keeps its place behind and above the satellite and the scene turns round it (look away and the satellite
    * leaves the picture); `orbit` takes the camera round the satellite as it looks about, as a ride did up to 0.51: the satellite stays where it is in the picture and is seen from every side. It makes no difference inside the satellite, above it or behind it, or riding a body.
-   * It is the default for the next `ride` and, set while riding, moves the camera in one eased glide (a jump for a reader who asked for reduced motion), keeping the ride and the clock. See `RideOptions.drag`.
+   * It is the default for the next `ride` and, set while riding, moves the camera in one eased glide (a jump for a reader who prefers reduced motion), keeping the ride and the clock. See `RideOptions.drag`.
    *
    * @example
    * ```ts
@@ -2309,7 +2305,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * Which way is up in the picture of a ride above a satellite (the attribute `ride-up`): `travel` (the default) keeps the way the satellite is going at the top, so the picture turns as the heading does; `north` keeps north at the top, so the satellite is seen to go south-east, or whichever way
    * it really goes over the ground. Within 3 degrees of a pole north-up gives way to travel-up (mixed in smoothly out to 6 degrees), because there north's direction swings round faster than a picture can follow. A drag turns the picture from the up it has, so with `north` a drag turns it away from north, and the compass shows where north has gone.
-   * It is the default for the next `ride` and, set while riding, turns the picture to the new up in one eased glide (a jump for a reader who asked for reduced motion), keeping the ride and the clock. The other views (`from`, `follow`) keep the way it is going at the top. See `RideOptions.up`.
+   * It is the default for the next `ride` and, set while riding, turns the picture to the new up in one eased glide (a jump for a reader who prefers reduced motion), keeping the ride and the clock. The other views (`from`, `follow`) keep the way it is going at the top. See `RideOptions.up`.
    *
    * @example
    * ```ts
@@ -2347,7 +2343,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * Where the ridden satellite is over the ground and how it is going, as of the last draw: `lat`, `lon`, `heightKm`, `bearingDeg` (the way its ground track runs, degrees clockwise from north, with the Earth's turn taken out), `ascending` (going north), `sunlit` (the Sun lights it; the Earth's shadow is a cylinder),
    * and where north is in the picture: `northDeg` (degrees clockwise from the top; 0 means north is at the top) and `travelDeg` (the way it goes, in the picture). `null` when no satellite is ridden or followed. A page that prints "heading SE 128°" reads `bearingDeg` and needs no maths of its own;
-   * `chikyu-ride-track` is sent with the same object when the whole degree of the heading, `ascending` or `sunlit` changes, never on a timer. It is worked out by the draws the picture makes, so it is as new as the last draw.
+   * `chikyu-ride-track` is sent with the same object when the whole degree of the heading, `ascending` or `sunlit` changes, never on a timer. It is calculated by the draws the picture makes, so it is as new as the last draw.
    *
    * @example
    * ```ts
@@ -2432,7 +2428,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * The radius of the ridden satellite's model as a share of the picture's height, 0.02 to 1.2 (the attribute `ride-model-share`), or `null` for the ride's own: 0.22 along the way it goes, 0.17 above the satellite (its size at the lowest height; `ride-model-size="distance"` still shrinks it as the ride rises).
-   * Set while riding it glides in 0.4 s (at once for a reader who asked for less motion). `stats.followModel.share` is the share in use.
+   * Set while riding it glides in 0.4 s (at once for a reader who prefers reduced motion). `stats.followModel.share` is the share in use.
    *
    * @example
    * ```ts
@@ -2453,7 +2449,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /**
    * Where the middle of the ridden model sits in a ride along the way it goes, as a share of the picture's height from the top, 0.5 to 1.4 (the attribute `ride-model-seat`; 0.5 the middle, 1 the bottom edge), or `null` for the ride's own (0.86). The camera moves to keep the satellite there.
-   * Set while riding it glides in 0.4 s (at once for a reader who asked for less motion). `stats.followModel.seat` is the seat in use.
+   * Set while riding it glides in 0.4 s (at once for a reader who prefers reduced motion). `stats.followModel.seat` is the seat in use.
    *
    * @example
    * ```ts
@@ -2482,7 +2478,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * The zoom of a ride, 0.5 to 40 (the attribute `ride-zoom`): the field of view is 60 degrees over it from the satellite, so 40 looks at 1.5 degrees of the ground below. Set while riding the view glides in 0.4 s (at once for a reader who asked for less motion).
+   * The zoom of a ride, 0.5 to 40 (the attribute `ride-zoom`): the field of view is 60 degrees over it from the satellite, so 40 looks at 1.5 degrees of the ground below. Set while riding the view glides in 0.4 s (at once for a reader who prefers reduced motion).
    * It is the shared controls' zoom, so their pinch, wheel and keys move it too. `stats.ride.groundKm` says how many kilometres of ground the picture spans, to stop where the tiles stop being sharp.
    *
    * @example
@@ -2559,7 +2555,7 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * The longest a satellite's streak may be on the screen, in CSS pixels (the attribute `satellite-streak-max`; 8 when the page says nothing; `0` or `off` for no cap). Above 60 times real time each satellite is drawn as a streak along its orbit
+   * The longest a satellite's streak may be on the screen, in CSS pixels (the attribute `satellite-streak-max`; 8 by default; `0` or `off` for no cap). Above 60 times real time each satellite is drawn as a streak along its orbit
    * for the stretch one frame spans, and at a fast clock that stretch is long: at an hour a second a low satellite would cross a tenth of the Earth in one frame. The cap is a length on the screen, so a low and a high satellite are drawn equally long, and the streak keeps the look it has at 10 minutes a second at any speed. It is the smaller of this number of pixels and 0.025 of the Earth's drawn radius (about 160 km of orbit, what a low satellite covers in a frame at 10 minutes a second), so as the Earth is drawn smaller the streak shrinks in proportion, to a dot, instead of staying as long on a small Earth as on a large one. The marks also lose weight on a small Earth: below a drawn radius of 150 pixels the streaks are fainter and the dark rim of the dots fades, gone at 40 pixels, and a crowd of satellites on a small Earth is drawn fainter in proportion so thousands of them do not wash it. Pointing along the orbit and ending at the satellite, it is the same length at any frame rate. Off restores the whole stretch.
    *
    * @example
@@ -2579,8 +2575,8 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * The most frames a second drawn for a clock at real time, or up to 60 times it (the attribute `smooth-fps`; 15 when the page says nothing; 1 to 30). The picture is drawn each time the quickest thing in it (the Earth's turn at this zoom, a satellite dot,
-   * the ridden craft and the camera in a ride) has moved half a pixel, at least once a second while anything but the Earth is moving, and at most this many. Half as many on a small device or a battery at 20% or lower; one a second for a reader who asked for reduced motion.
+   * The most frames a second drawn for a clock at real time, or up to 60 times it (the attribute `smooth-fps`; 15 by default; 1 to 30). The picture is drawn each time the fastest thing in it (the Earth's turn at this zoom, a satellite dot,
+   * the ridden craft and the camera in a ride) has moved half a pixel, at least once a second while anything but the Earth is moving, and at most this many. Half as many on a small device or a battery at 20% or lower; one a second for a reader who prefers reduced motion.
    *
    * @example
    * ```ts
@@ -2608,7 +2604,7 @@ export class ChikyuSpace extends HTMLElement {
    * @param style - How to draw it.
    */
   /**
-   * Paint one satellite's path on the Earth. `id` is a NORAD catalogue number or `group:index`. `length` is how long the trail is kept, in simulated time (`1d` when left out, or `1w`, `1m`). `swath` is `track` (the point under the satellite, the default) or `coverage` (where it is at least 10° above the horizon). Setting another satellite clears the trail. `null` clears it.
+   * Paint one satellite's path on the Earth. `id` is a NORAD catalogue number or `group:index`. `length` is how long the trail is kept, in simulated time (`1d` by default, or `1w`, `1m`). `swath` is `track` (the point under the satellite, the default) or `coverage` (where it is at least 10° above the horizon). Setting another satellite clears the trail. `null` clears it.
    */
   get paint(): PaintSpec | null {
     return this.#paint.on ? { id: this.#paint.id, length: this.#paint.length, swath: this.#paint.swath } : null;
@@ -2664,7 +2660,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * Give a satellite its history: a series of element sets, with its launch and decay dates, made by `createSatelliteHistory` (from `@johnmorrisdotca/chikyu-earth/satellites`, which needs satellite.js; this element does not import it).
    * The satellite is set as the group `history:<id>` (one satellite, index 0) and is placed at any moment from the set nearest that moment: not drawn before its launch or after it has come down, shaded after its newest set
-   * (a prediction, with its uncertainty stated by `history.describe(ms)`). `null` takes it away. The page brings the sets: nothing is fetched.
+   * (a prediction, with its uncertainty stated by `history.describe(ms)`). `null` removes it. The page brings the sets: nothing is fetched.
    *
    * @param id - The NORAD catalogue number.
    * @param history - What `createSatelliteHistory(sets, options)` returned, or `null` to remove it.
@@ -2690,7 +2686,7 @@ export class ChikyuSpace extends HTMLElement {
   /**
    * The Observe view: the camera outside a satellite (the follow view, 3000 km back by default) with the Earth turning and sliding beneath, and the satellite's trail over its last `orbits` orbits drawn behind it as one line.
    * The trail is the satellite's own path before the moment shown, placed by the same SGP4 (from the set nearest each moment, for a satellite with a history), so it runs back at any clock speed and is shorter where the satellite
-   * was not yet launched. It is drawn only while the view is on, rebuilt only when the clock moves, and never at rest or out of sight. `null` stops, and so does any other `ride`.
+   * was not yet launched. It is drawn only while the view is on, rebuilt only when the clock moves, and never at rest or out of view. `null` stops, and so does any other `ride`.
    *
    * @param target - `{ group, index }`, or a NORAD number: first the history set with `setSatelliteHistory`, else the first group that has it.
    * @param options - `orbits`, `colour`, `distanceKm`, `smooth`.
@@ -2773,7 +2769,7 @@ export class ChikyuSpace extends HTMLElement {
     if (answer.group === null) this.#restoreFocusView();
     else if (options.frame !== false) this.#frameSatelliteShell(answer.group);
     if (answer.changed) this.dispatchEvent(new CustomEvent("chikyu-satellite-focus", { detail: { group: answer.group, count: answer.count }, bubbles: true, composed: true }));
-    // which groups are drawn decides how often time is drawn, so the next step is worked out again, as for `showSatellites`
+    // which groups are drawn decides how often time is drawn, so the next step is recalculated, as for `showSatellites`
     this.#schedule();
     this.#gate?.request();
     return { ok: true, group: answer.group, count: answer.count };
@@ -2943,7 +2939,7 @@ export class ChikyuSpace extends HTMLElement {
   }
   /**
    * Colour the chosen satellite's own orbit by the light on it (the attribute `path-light`; on unless `off`): amber where the satellite is in sunlight and blue where it is in the Earth's shadow (a cylinder of the Earth's radius along the line from the Sun; `--chikyu-path-sun` and `--chikyu-path-shadow` change the two colours, read when the attribute, `selected-path` or the element changes). The width, opacity and dash are still those of the `selected` look.
-   * Off, the whole orbit is the `selected` look's one colour, as the orbit always was. The page's other paths (`setPaths`) are not coloured by light. The light is worked out for the moment the orbit was last laid out (it is again every half hour of the clock), and the Sun is taken as fixed over the one revolution the path is.
+   * Off, the whole orbit is the `selected` look's one colour, as the orbit always was. The page's other paths (`setPaths`) are not coloured by light. The light is calculated for the moment the orbit was last laid out (it is again every half hour of the clock), and the Sun is taken as fixed over the one revolution the path is.
    */
   get pathLight(): boolean {
     return !/^(off|false|no|0)$/i.test((this.getAttribute("path-light") ?? "").trim());
@@ -2953,7 +2949,7 @@ export class ChikyuSpace extends HTMLElement {
     else this.setAttribute("path-light", "off");
   }
   /**
-   * How near, in CSS pixels, the pointer has to be to a path for the pick and hover events to report it (the attribute `path-hit`; 8 when left out, 0 to 40; `0` or `off` turns the test off). A touch is given twice that, and at least 16.
+   * How near, in CSS pixels, the pointer has to be to a path for the pick and hover events to report it (the attribute `path-hit`; 8 by default, 0 to 40; `0` or `off` turns the test off). A touch is given twice that, and at least 16.
    * The test covers the page's paths and the chosen satellite's own orbit, not the part of an orbit the Earth hides, and a satellite's dot under the pointer comes first. In a ride from a satellite the test is off unless the attribute is set.
    */
   get pathHit(): number {
@@ -2964,7 +2960,7 @@ export class ChikyuSpace extends HTMLElement {
     else this.removeAttribute("path-hit");
   }
   /**
-   * Which is heard first where a satellite's dot and a path lie under the pointer (the attribute `path-priority`): `dots`, the default, or `paths`. With `dots` a press or a hover is the dot's, and a path is heard only where no dot is within 12 px: at the Low level, with thousands of dots crowding a line, a path can go unheard.
+   * Which is heard first where a satellite's dot and a path lie under the pointer (the attribute `path-priority`): `dots`, the default, or `paths`. With `dots` a press or a hover is the dot's, and a path is heard only where no dot is within 12 px: on a crowded low orbit with thousands of dots, a path can go unheard.
    * With `paths` a path of the page's (`setPaths`, or the chosen satellite's own orbit) is heard before a dot, **except** a dot of a satellite that is itself one of the paths' satellites or the chosen or ridden one: that satellite's own dot still wins, and a press on it is `chikyu-satellite-click`.
    * Either way one press has one meaning, in this order. `dots`: any dot, then a path, then the sky. `paths`: a listed or chosen satellite's dot, then a path, then any other dot, then the sky. Anything but `paths` reads as `dots`.
    */
@@ -2980,7 +2976,7 @@ export class ChikyuSpace extends HTMLElement {
    *
    * @param x - CSS pixels from the element's left.
    * @param y - CSS pixels from its top.
-   * @param radiusPx - How near the point must be, 0 to 200; `path-hit` when left out.
+   * @param radiusPx - How near the point must be, 0 to 200; `path-hit` by default.
    * @returns The path, or `null` when none is within reach.
    *
    * @example
@@ -3160,7 +3156,7 @@ export class ChikyuSpace extends HTMLElement {
     time: number;
     lookups: number;
     satellites: SatelliteStats;
-    /** How often the running clock draws, as last worked out: the quickest thing's speed on the screen (CSS pixels a second of real time), the frames a second that asks for, the most allowed (`smooth-fps`, halved on a small device or a low battery) and the wait before the next step in milliseconds. */
+    /** How often the running clock draws, as last calculated: the fastest thing's speed on the screen (CSS pixels a second of real time), the frames a second that asks for, the most allowed (`smooth-fps`, halved on a small device or a low battery) and the wait before the next step in milliseconds. */
     pace: { pixelsPerSecond: number; perSecond: number; cap: number; waitMs: number };
     /** The cross-fade when `light` changes to or from `lit` (300 ms, a cut under reduced motion): `mix` is 0 for the true light and 1 for `lit`, and `fading` is true while it moves and another frame is wanted. */
     lightFade: { mix: number; fading: boolean };
@@ -3186,7 +3182,7 @@ export class ChikyuSpace extends HTMLElement {
     /** The finer map tiles (`tiles`): the level wanted now (`null` while the package's own pictures are sharp enough), the tiles held and shown, and the fetches made. */
     tiles: TileStats;
     /**
-     * The places: how many were handed over, how many are in sight at the last draw (`shown`, those gathered into groups included), how many stand up as markers of their own (`marks`) and are named (`labels`),
+     * The places: how many were passed in, how many are in view at the last draw (`shown`, those gathered into groups included), how many stand up as markers of their own (`marks`) and are named (`labels`),
      * how many rings the one draw call draws (`sprites`; 0 when the picture cannot draw them), how many circles the page draws instead (`dots`) and how many of the rings are groups (`groups`), the satellites ringed and named, and how many times they were laid out.
      */
     places: { places: number; hidden: number; shown: number; labels: number; renders: number; rings: number; satelliteNames: number; marks: number; groups: number; sprites: number; dots: number; omitted: number };
@@ -3204,7 +3200,7 @@ export class ChikyuSpace extends HTMLElement {
     route: { on: boolean; kilometres: number; greatCircleKm: number; flightHours: number };
     /** The names of countries: whether `country-names` is set and the most it asks for, the countries loaded, the names shown at the last draw, how many times they were laid out, and whether the outlines could not be loaded. */
     countryNames: CountryNamesStats;
-    /** The names of regions: whether `region-names` is set and the most it asks for, the regions handed in, the names shown at the last draw, and how many times they were laid out. Nothing is shown while the regions are not. */
+    /** The names of regions: whether `region-names` is set and the most it asks for, the regions passed in, the names shown at the last draw, and how many times they were laid out. Nothing is shown while the regions are not. */
     regionNames: CountryNamesStats;
     /** The names of oceans, seas and continents: whether `sea-names` is on, the Earth's radius on the screen, the names shown at the last draw, and how many times the layer was laid out. */
     seaNames: SeaNamesStats;
@@ -3280,13 +3276,13 @@ export class ChikyuSpace extends HTMLElement {
     return Number.isFinite(value) ? value : 1;
   }
 
-  /** Is anything on show that moves faster than the Earth turns: a group of satellites, including above the interpolation limit where they are drawn as streaks? */
+  /** Is anything shown that moves faster than the Earth turns: a group of satellites, including above the interpolation limit where they are drawn as streaks? */
   #satellitesMoving(): boolean {
     for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn && group.satellites.count > 0) return true;
     return false;
   }
 
-  /** The quickest a satellite on show goes, in Earth radii for each second of game time: the quickest the groups report between their two SGP4 moments, or, before they have any (and above the interpolation limit, where they do not), a low orbit's. */
+  /** The fastest a satellite shown moves, in Earth radii for each second of game time: the fastest the groups report between their two SGP4 moments, or, before they have any (and above the interpolation limit, where they do not), a low orbit's. */
   #satelliteRate(): number {
     let most = 0;
     for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn) most = Math.max(most, group.satellites.fastest);
@@ -3294,8 +3290,8 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   /**
-   * While time runs, draw each time the quickest thing in the picture has moved half a pixel: the Earth's turn at this zoom, a satellite dot (the quickest of the groups on show, from the places they hold for the interpolation), the ridden craft and the camera in a ride.
-   * At most `smooth-fps` a second (15), half as many on a small device or a low battery, and at least once a second while a satellite or a ride moves; real time with only the Earth turning waits up to a minute. A reader who asked for reduced motion gets one a second at most.
+   * While time runs, draw each time the fastest thing in the picture has moved half a pixel: the Earth's turn at this zoom, a satellite dot (the fastest of the groups shown, from the places they hold for the interpolation), the ridden craft and the camera in a ride.
+   * At most `smooth-fps` a second (15), half as many on a small device or a low battery, and at least once a second while a satellite or a ride moves; real time with only the Earth turning waits up to a minute. A reader who prefers reduced motion gets one a second at most.
    * Faster than 60 times real time it is a frame for each pixel, up to 30 a second.
    */
   #schedule(): void {
@@ -3309,7 +3305,7 @@ export class ChikyuSpace extends HTMLElement {
     const pixelsPerSecond = Math.max(EARTH_RATE * RAD * speed * radius, satellites ? this.#satelliteRate() * speed * radius : 0, this.#model.rideMotion * speed);
     const nav = navigator as Navigator & { deviceMemory?: number };
     const cap = smoothCap(this.smoothFps, this.#lowBattery || smallDevice({ deviceMemory: nav.deviceMemory, hardwareConcurrency: nav.hardwareConcurrency }));
-    // a reader who asked for reduced motion gets one a second while satellites or a ride move or the clock is at real time; a clock the reader set running faster over a bare Earth is theirs to ask for (as before)
+    // a reader who prefers reduced motion gets one a second while satellites or a ride move or the clock is at real time; a clock the reader set running faster over a bare Earth is theirs to ask for (as before)
     const perSecond = framesPerSecond({ pixelsPerSecond, speed: this.#speed, cap, reduced: prefersLessMotion() && (satellites || riding || speed <= 1), always: satellites || riding });
     // a hidden tab is not drawn: it is looked at once a second, as the browser would have it anyway
     const wait = Math.max(waitFor(perSecond, REAL_TIME_TICK_MS), document.visibilityState === "hidden" ? 1000 : 0);

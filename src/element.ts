@@ -20,7 +20,7 @@ const readCentre = (value: string | null): GeoPoint | null => {
   return { lon, lat };
 };
 
-/** The least time between two redraws of the projection while a hand is turning the globe: 30 a second at most. */
+/** The least time between two redraws of the projection while the user is turning the globe: 30 a second at most. */
 const LIVE_MS = 1000 / 30;
 /** The automatic turn is slow enough that one redraw a second is smooth. */
 const AUTO_MS = 1000;
@@ -29,8 +29,11 @@ const LIMITS = { tiltMax: 90, zoomMin: 0.1, zoomMax: 20 };
 const STYLE = ":host{display:block;position:relative;isolation:isolate}.holder svg{display:block;width:100%;height:auto}.overlay{position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%}" + SEA_NAMES_STYLE;
 
 /**
- * The `<chikyu-earth>` custom element: the line globe, drawn as SVG in its shadow root. Importing this entry point registers the tag once. It takes the attributes `size` (pixels, 320 by default), `center` (`"lon,lat"`; wins over the browser's location), `look` (`line` or `thick`; `style` is the older name for it, and a framework that reads `style` as CSS cannot use it) and `graticule`, and a shared view controller's camera through `setView`.
- * It carries kazoku-ui's controls itself: a drag turns it, two fingers pinch, Ctrl and the wheel zoom (a plain wheel at Fit scrolls the page) and the arrow keys, + and - work once it is focused, from a tenth of Fit to 20 times. `controls="none"` turns them off; `zoom-min` and `zoom-max` change the range. A `<kazoku-view-controls for="...">` on the element takes the hands over, and the page applies its events with `setView`.
+ * The `<chikyu-earth>` custom element: the line globe, drawn as SVG in its shadow root. Importing this entry point registers the tag once.
+ *
+ * Attributes are `size` (pixels, default 320), `center` (`"lon,lat"`, default 0,0), `look` (`line` or `thick`; `style` is the older name, which a framework that reads `style` as CSS cannot use) and `graticule`. A shared view controller's camera is applied with `setView`.
+ *
+ * It has kazoku-ui's controls built in: dragging turns it, two fingers pinch, Ctrl with the wheel zooms (the wheel alone at Fit scrolls the page), and the arrow keys, + and - work when it is focused, from a tenth of Fit to 20 times. `controls="none"` turns them off, and `zoom-min` and `zoom-max` change the range. A `<kazoku-view-controls for="...">` for the element takes over from the built-in controls, and the page applies its events with `setView`.
  *
  * @example
  * ```ts no-run
@@ -56,7 +59,7 @@ export class ChikyuEarth extends HTMLElement {
   #liveAt = 0;
   #hands: ElementControls | undefined;
 
-  /** The controller behind the element's own hands (`play`, `set`, `fit`, `state`), while it is in a page. */
+  /** The controller behind the element's built-in controls (`play`, `set`, `fit`, `state`), while it is in a page. */
   get controller(): ViewController | undefined {
     return this.#hands?.controller;
   }
@@ -160,7 +163,7 @@ export class ChikyuEarth extends HTMLElement {
 
   /**
    * Apply a shared controller's camera. Every event updates the state; `final: false` makes only the cheap
-   * relative transform, and `final: true` redraws the orthographic projection. `live: true` says a hand is on the view (a drag, a pinch, a key held):
+   * relative transform, and `final: true` redraws the orthographic projection. `live: true` says the user is dragging, pinching or holding a key:
    * the projection is then also redrawn while it turns, at most 30 times a second, so the globe follows the pointer instead of jumping when it is let go.
    * The automatic turn leaves `live` off and is drawn about once a second.
    */

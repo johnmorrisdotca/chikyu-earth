@@ -18,5 +18,5 @@ export function setMeteorNote(note: HTMLElement | undefined, host: HTMLElement, 
   note.hidden = !on || host.getAttribute("meteors-label") === "off";
 }
 
-/** Whether a reader has asked their device for less motion. */
+/** Whether the reader prefers reduced motion. */
 export const prefersLessMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

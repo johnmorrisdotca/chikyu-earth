@@ -123,7 +123,7 @@ const pointKey = (point: number[]): string => `${Math.round(point[0]! * 1e5)},${
  * An edge longer than `maxStep` degrees is cut into pieces along the great circle, so the line keeps to the ground.
  *
  * @param shapes - The shapes, in longitude and latitude.
- * @param maxStep - The longest piece in degrees (1 when left out).
+ * @param maxStep - The longest piece in degrees (default 1).
  * @returns The segments' ends, x, y, z for each, two points to a segment: ready for a `LineSegments` geometry.
  *
  * @example
@@ -257,7 +257,7 @@ export function codesNear(boxes: ReadonlyMap<string, readonly [number, number, n
   const sin0 = Math.sin(phi0);
   const cos0 = Math.cos(phi0);
   const reach = Math.cos(Math.min(180, Math.max(0, angle)) * RAD);
-  /** The cosine of the nearest distance from the place to a meridian `apart` degrees away, between two latitudes: the nearest point is where sin(lat) sin(lat0) + cos(lat) cos(lat0) cos(apart) is largest, held between them. */
+  /** The cosine of the nearest distance from the place to a meridian `apart` degrees away, between two latitudes: the nearest point is where sin(lat) sin(lat0) + cos(lat) cos(lat0) cos(apart) is largest, clamped between them. */
   const nearestOnMeridian = (apart: number, south: number, north: number): number => {
     const best = Math.atan2(sin0, cos0 * Math.cos(apart * RAD)) / RAD;
     const at = Math.max(south, Math.min(north, best > 90 ? 90 : best < -90 ? -90 : best)) * RAD;

@@ -101,10 +101,10 @@ export interface CountryLayoutOptions {
   taken?: readonly { left: number; top: number; width: number; height: number }[];
   /**
    * The width and height of a text at a size, as the browser draws it in the names' own font (a canvas's `measureText`). The estimate from the length is a floor and the larger is used, so a
-   * fallback font with wider letters or taller lines is measured as it is. Left out, the estimate alone is used, as in Node.
+   * fallback font with wider letters or taller lines is measured as it is. If omitted, the estimate alone is used, as in Node.
    */
   measure?: (text: string, size: number) => { width: number; height: number };
-  /** Whether English names are written in capitals: true when left out (a country's), false for a region's. */
+  /** Whether English names are written in capitals: true by default (a country's), false for a region's. */
   capitals?: boolean;
 }
 
@@ -146,7 +146,7 @@ const inside = (rings: readonly number[][][], lon: number, lat: number): boolean
 };
 
 /**
- * Spreads points over each named country's land, about 48 to a country on an even grid of longitude and latitude, so that a view can find the middle of the part of it in sight and how large
+ * Spreads points over each named country's land, about 48 to a country on an even grid of longitude and latitude, so that a view can find the middle of the part of it in view and how large
  * that part is. A polygon too small for the grid gets one point, at the middle of its outline. Made once, when the outlines arrive.
  *
  * @param shapes - The outlines, as chizu's `world-geo` has them.
@@ -245,7 +245,7 @@ export function countrySpots(shapes: { features: readonly NamedShape[] }): Count
  *
  * @param country - The country's names.
  * @param lang - The page's language, `en` or `ja`.
- * @param capitals - Whether the English name is written in capitals (a country's is, a region's is not). True when left out.
+ * @param capitals - Whether the English name is written in capitals (a country's is, a region's is not). True by default.
  * @returns The text.
  *
  * @example
@@ -283,7 +283,7 @@ export function countryNameBox(text: string, size: number): { width: number; hei
 const GAP = 2;
 
 /**
- * Lays the names out for one draw. Each country in sight is named at the middle of the largest part of it the view shows (snapped to a point of its own land, so a crescent's name is not out at
+ * Lays the names out for one draw. Each country in view is named at the middle of the largest part of it the view shows (snapped to a point of its own land, so a crescent's name is not out at
  * sea), the largest on the screen first, its text sized by that part, only where the text fits within it, inside the Earth's disc, and free of the names already placed and of `taken`
  * (tried at the middle, a line above and below, then at the next points of its land out from the middle). A country on the far side, or too small for its name, is left out: fewer names when the Earth is small, more as it grows.
  *
@@ -323,7 +323,7 @@ export function layoutCountryNames(spots: CountrySpots, frame: CountryFrame, lan
   const ys: number[] = [];
   const owners: number[] = [];
   for (const country of spots.countries) {
-    // the whole cap on the far side: nothing of it in sight
+    // the whole cap on the far side: nothing of it in view
     const middle = frame.project(country.cap.lon, country.cap.lat, out);
     if (Math.acos(Math.max(-1, Math.min(1, middle))) / RAD - country.cap.reach > 95) continue;
     sums.clear();

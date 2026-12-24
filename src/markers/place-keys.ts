@@ -15,7 +15,7 @@ export const placeKeyWords = (lang: "en" | "ja", key: keyof (typeof WORDS)["en"]
 
 const nameOf = (place: Place, lang: "en" | "ja"): string => place.label || place.id || placeKeyWords(lang, "unnamed");
 
-/** What `bindPlaceKeys` gives back. */
+/** What `bindPlaceKeys` returns. */
 export interface PlaceKeys {
   /** Call when the places change: an element with places is a `group` (a screen reader skips what is inside an `img`), one without is the `img` it was. */
   sync(count: number): void;

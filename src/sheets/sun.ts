@@ -76,7 +76,7 @@ function arrow(x0: number, y0: number, x1: number, y1: number, thick: number): s
 }
 
 /**
- * The day and night sheet: the Earth with the Sun's light coming from the right, the lit half left white (day) and the dark half hatched (night), the line between them thick, and three facts, for the date and time you give. The line is worked out from the package's own sun position.
+ * The day and night sheet: the Earth with the Sun's light coming from the right, the lit half left white (day) and the dark half hatched (night), the line between them thick, and three facts, for the date and time you give. The line is calculated from the package's own sun position.
  * @param ms - The moment, in milliseconds since the Unix epoch.
  * @param options - The room, the language and the type.
  * @returns The `<svg>` markup, carrying the place of the Sun as `data-sun`.

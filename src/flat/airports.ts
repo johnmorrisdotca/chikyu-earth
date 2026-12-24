@@ -1,4 +1,4 @@
-// The airports on the flat map: which of them to draw at a view (the greater ones when the whole world is in sight, more as the map is zoomed in, never two in one small cell) and what to call one.
+// The airports on the flat map: which of them to draw at a view (the greater ones when the whole world is in view, more as the map is zoomed in, never two in one small cell) and what to call one.
 // Pure: no DOM and no dependency. The rows themselves (`airports-data.ts`, from OurAirports) are loaded only when a map asks for the airports.
 import { pixelsPerDegree, projectFlat, type FlatView } from "./geometry.ts";
 import type { FlatLang } from "./words.ts";

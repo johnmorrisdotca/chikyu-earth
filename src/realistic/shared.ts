@@ -7,7 +7,7 @@ type Three = ThreeParts;
 export type ContextState = "lost" | "restored" | "unavailable";
 
 let shared: SharedRenderer<Three> | undefined;
-// A renderer the page made and handed over: used as it is, and never disposed here.
+// A renderer the page made and passed in: used as it is, and never disposed here.
 let given: SharedRenderer<Three> | undefined;
 let sharedRatio: number | undefined;
 let loader: () => Promise<Three> = () => import("three");
@@ -16,7 +16,7 @@ let elements = 0;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Where three.js comes from, if a page wants to hand it over itself (before the first element connects). A page that hands over a module re-exporting only the parts the Earth and the space view use ships a few hundred kilobytes of three.js instead of all of it.
+ * Where three.js comes from, if a page wants to hand it over itself (before the first element connects). A page that passes in a module re-exporting only the parts the Earth and the space view use ships a few hundred kilobytes of three.js instead of all of it.
  *
  * @param load - Returns the parts of three.js the Earth and the space view use, as a promise.
  *

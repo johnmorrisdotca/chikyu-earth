@@ -291,7 +291,7 @@ const tileAt = (level: number, lon: number, lat: number): TileId => {
  *
  * @param level - A pyramid level.
  * @param camera - The camera.
- * @param sun - The Sun's direction as the camera sees it (+x right, +y up, +z toward the viewer), to read each tile's `ndl`; left out, `ndl` is 1.
+ * @param sun - The Sun's direction as the camera sees it (+x right, +y up, +z toward the viewer), to read each tile's `ndl`; if omitted, `ndl` is 1.
  * @returns The tiles in view, the nearest to the middle of the box first.
  *
  * @example
@@ -324,7 +324,7 @@ export function tilesInView(level: number, camera: TileCamera, sun?: readonly [n
     const cl = Math.cos(lat);
     const n: [number, number, number] = [cl * Math.sin(lon), Math.sin(lat), cl * Math.cos(lon)];
     const along = n[0] * look.eye[0] + n[1] * look.eye[1] + n[2] * look.eye[2];
-    // a point is in sight when it is on the camera's side of the horizon (the plane through the points where its sight lines graze the Earth)
+    // a point is in view when it is on the camera's side of the horizon (the plane through the points where its sight lines graze the Earth)
     const screen = along < 1 ? null : look.project(n);
     return { n, screen, flat: screen, toward: along / eyeLength };
   };
@@ -411,7 +411,7 @@ export function parseManifest(json: unknown): { tileSize: number; layers: Record
  * @param level - A level of the source's grid.
  * @param extent - The Earth's extent, from the same grid.
  * @param camera - The camera.
- * @param sun - The Sun's direction as the camera sees it, for each tile's `ndl`; left out, `ndl` is 1.
+ * @param sun - The Sun's direction as the camera sees it, for each tile's `ndl`; if omitted, `ndl` is 1.
  * @returns The tiles in view, the nearest to the middle of the box first.
  *
  * @example

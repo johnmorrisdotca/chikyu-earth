@@ -40,7 +40,7 @@ export type EarthMapPlace = MapPlace & { layer?: string };
 /**
  * A source of the Earth's map in tiles for one layer (or every layer of a folder): a `TileSource` of the family's map shape (the place is a `MapPlace`, the detail is the pixels across the whole circumference, a tile is an
  * `ImageTile`) that says which `layer` it is for. A `layer` of `"*"` is every layer of a folder (the place then names the one, in `place.layer`, and the keys start with its name). The keys a source returns end in
- * `level/column/row` on the package's pyramid. `levels` says which levels the source has when that has to be asked (a folder's manifest); left out, levels 3 and 4.
+ * `level/column/row` on the package's pyramid. `levels` says which levels the source has when that has to be asked (a folder's manifest); if omitted, levels 3 and 4.
  *
  * @example
  * ```ts
@@ -54,13 +54,13 @@ export type EarthMapSource = TileSource<EarthMapPlace, number, ImageTile> & {
   layer: MapLayer | "*";
   levels?(layer: string, signal: AbortSignal): TileLayer | undefined | Promise<TileLayer | undefined>;
   /**
-   * The source's own grid, when it is not the package's pyramid (`2^(L+1)` columns by `2^L` rows). The loader places tiles from this. Left out, the pyramid is unchanged.
+   * The source's own grid, when it is not the package's pyramid (`2^(L+1)` columns by `2^L` rows). The loader places tiles from this. If omitted, the pyramid is unchanged.
    */
   grid?: MapGrid;
   /** True when the source's tiles may have transparent pixels (a place it has no data for), so the loader draws them blended and the picture underneath shows through. */
   holes?: boolean;
   /**
-   * How the loader draws this source's tiles, on the graphics card: `clear` is the luminance (0 to 255) at or below which a pixel is wholly transparent and from which it is wholly opaque, and `gain` multiplies each colour. Left out, tiles are drawn as they are.
+   * How the loader draws this source's tiles, on the graphics card: `clear` is the luminance (0 to 255) at or below which a pixel is wholly transparent and from which it is wholly opaque, and `gain` multiplies each colour. If omitted, tiles are drawn as they are.
    */
   look?: { clear: readonly [number, number]; gain?: readonly [number, number, number] };
 };
@@ -122,7 +122,7 @@ export function tilePlace(tile: TileId): MapPlace {
  *
  * @param place - The part of the map, in degrees.
  * @param detail - The pixels across the whole circumference wanted.
- * @param layer - The levels the source has; `DEFAULT_LEVELS` where left out.
+ * @param layer - The levels the source has; `DEFAULT_LEVELS` by default.
  * @param prefix - Put before each key (`"day/"`), for a folder of several layers.
  * @returns The keys, `[<prefix>]level/column/row`, row by row; none for a place with no area.
  *
@@ -160,9 +160,9 @@ export function mapKeys(place: MapPlace, detail: number, layer: TileLayer = DEFA
  * ```
  */
 export interface EarthTilesOptions {
-  /** The `fetch` to use: the global one where left out. It is called as `fetch(address, { mode: "cors", signal })`. */
+  /** The `fetch` to use: the global one by default. It is called as `fetch(address, { mode: "cors", signal })`. */
   fetch?: (url: string, init?: RequestInit) => Promise<Response>;
-  /** Makes a picture of a tile's bytes: `createImageBitmap` where left out. */
+  /** Makes a picture of a tile's bytes: `createImageBitmap` by default. */
   decode?: (blob: Blob) => Promise<BitmapLike>;
 }
 
@@ -217,7 +217,7 @@ export function earthTiles(base: string, options: EarthTilesOptions = {}): Earth
     info: OWN_BY_ID.get("chikyu-tiles")!,
     need(place, detail) {
       const layer = place.layer;
-      if (typeof layer !== "string" || layer === "") throw new RangeError("a folder of tiles is asked for a place with its layer");
+      if (typeof layer !== "string" || layer === "") throw new RangeError("a folder of tiles needs the place's layer");
       return mapKeys(place, detail, known?.[layer] ?? DEFAULT_LEVELS, `${layer}/`);
     },
     async levels(layer) {

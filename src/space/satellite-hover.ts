@@ -42,7 +42,7 @@ export interface SatelliteHover {
 const same = (a: SatelliteRef | null, b: SatelliteRef | null): boolean => a !== null && b !== null && a.group === b.group && a.index === b.index;
 
 /**
- * Show a satellite's name, and ask for its faint orbit, while a mouse rests on it. One at a time. Leaving fades both; reduced motion takes them away at once.
+ * Show a satellite's name, and ask for its faint orbit, while a mouse rests on it. One at a time. Leaving fades both; reduced motion removes them at once.
  * Nothing is asked of the picture while the pointer is still.
  */
 export function bindSatelliteHover(host: SatelliteHoverHost): SatelliteHover {

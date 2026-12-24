@@ -89,7 +89,7 @@ const PRIME: readonly [number, number, number] = [255, 189, 107];
  * Makes the grid: meridians and parallels every 15 degrees (the parallels from 75 south to 75 north, the meridians to the poles), the equator brightest, the tropics and polar circles bright,
  * the prime meridian in a warm colour. Each line is cut into pieces of at most `step` degrees so it keeps to the sphere.
  *
- * @param step - The longest piece, in degrees (3 when left out).
+ * @param step - The longest piece, in degrees (default 3).
  * @returns The segments and their colours.
  *
  * @example

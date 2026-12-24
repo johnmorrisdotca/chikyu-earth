@@ -134,7 +134,7 @@ export const SELECTED_PATH_OPACITY = BUILT_IN_PATH_STYLES["selected"]!.opacity;
 /** The orbit under the pointer, before it fades. A page may set another with `--chikyu-hover-path-opacity`. */
 export const HOVER_PATH_OPACITY = SELECTED_PATH_OPACITY / 3;
 
-/** How long the faint orbit takes to go after the pointer leaves, in milliseconds. Reduced motion takes it away at once. */
+/** How long the faint orbit takes to go after the pointer leaves, in milliseconds. Reduced motion removes it at once. */
 export const HOVER_FADE_MS = 180;
 
 /**
@@ -243,7 +243,7 @@ interface Drawn {
   hid: number[];
   linesWall: number;
   style: string;
-  /** The streak drawn above the interpolation limit; none when the three.js parts handed over lack `LineSegments`, and the dots alone are drawn then. */
+  /** The streak drawn above the interpolation limit; none when the three.js parts passed in lack `LineSegments`, and the dots alone are drawn then. */
   streak: THREE.LineSegments | null;
   streakPositions: Float32Array;
   streakColours: Float32Array;
@@ -411,7 +411,7 @@ export function createSatelliteLayer(three: Three, scene: THREE.Object3D, state:
   const warnNoStreaks = (): void => {
     if (warned) return;
     warned = true;
-    console.warn("chikyu-earth: the three.js parts handed over lack `LineSegments`, so above 60 times real time the satellites are dots without streaks. Add `LineSegments` to the parts the three loader hands over (see setThreeLoader).");
+    console.warn("chikyu-earth: the three.js parts passed in lack `LineSegments`, so above 60 times real time the satellites are dots without streaks. Add `LineSegments` to the parts the three loader hands over (see setThreeLoader).");
   };
   const drawn = new Map<string, Drawn>();
   const tmp = new Float64Array(6);
@@ -455,7 +455,7 @@ export function createSatelliteLayer(three: Three, scene: THREE.Object3D, state:
   let trailAt = Number.NaN;
   let trailKey = "";
   const updateTrail = (time: number, size: { width: number; height: number } | undefined, radius: number): void => {
-    // the trail is on while its satellite is the one ridden: any other ride, or none, takes it away
+    // the trail is on while its satellite is the one ridden: any other ride, or none, removes it
     const wanted = state.trail.ref;
     const want = wanted !== null && state.ridden !== null && state.ridden.group === wanted.group && state.ridden.index === wanted.index ? wanted : null;
     if (want === null) {
@@ -516,7 +516,7 @@ export function createSatelliteLayer(three: Three, scene: THREE.Object3D, state:
     seen: Uint8Array;
     at: number;
     wall: number;
-    /** Which points of the orbit are in the Earth's shadow, for the moment `at` (the chosen satellite's own orbit only, while `path-light` is on), and the signature it was worked out for. */
+    /** Which points of the orbit are in the Earth's shadow, for the moment `at` (the chosen satellite's own orbit only, while `path-light` is on), and the signature it was calculated for. */
     dark: Uint8Array;
     darkFor: string;
     /** The orbit could not be placed (its elements are too old): nothing to draw. */

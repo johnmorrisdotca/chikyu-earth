@@ -49,7 +49,7 @@ export const TILE_AHEAD_MS = 600;
 
 /**
  * The bytes of decoded tiles the view holds, all sources together: 72 MB, which is the 48 tiles it has always held (`TILE_LIMIT`, a 512 pixel square with its mipmaps is 1.4 MB). A tile that arrives when the view needs every tile it holds,
- * and does not fit, is refused and counted (`stats.refused`): the view draws what it holds.
+ * and does not fit, is rejected and counted (`stats.refused`): the view draws what it holds.
  *
  * @example
  * ```ts
@@ -62,7 +62,7 @@ export const TILE_BUDGET = 72 * 1024 * 1024;
 
 const IN_FLIGHT = 6;
 const NEW_PER_DRAW = 8;
-/** A finer tile fades in over this many milliseconds, then the loop stops. A reader who asked for less motion skips it. */
+/** A finer tile fades in over this many milliseconds, then the loop stops. A reader who prefers reduced motion skips it. */
 const FADE_MS = 300;
 /** The package's own day pyramid, at level 5. A finer source is not asked until the view wants more than the tiles underneath, and never less than this when those tiles are not loaded yet. */
 const OWN_SERVED = 32768;
@@ -133,13 +133,13 @@ export interface TileSetDeps {
   assets: AssetCache;
   /** The sources of the layers now (the data door's: a source a page added, else the `tiles` folder). Read at every draw; the objects are the same while nothing changed. */
   sources: () => TileSources;
-  /** The bytes of decoded tiles held, all sources together: `TILE_BUDGET` where left out. */
+  /** The bytes of decoded tiles held, all sources together: `TILE_BUDGET` by default. */
   budgetBytes?: number;
   /** The widest picture this device holds: tiles are only used where the day picture reaches 4096. */
   cap: () => number;
-  /** Ask for one draw. */
+  /** Request one draw. */
   invalidate: () => void;
-  /** A reader who asked for less motion: a finer tile is shown at once, with no fade. */
+  /** A reader who prefers reduced motion: a finer tile is shown at once, with no fade. */
   reducedMotion?: () => boolean;
   /** Told once when a tile set's manifest has been read: the finest width of each layer. */
   onManifest?: (layers: Record<string, number>) => void;
@@ -305,7 +305,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
               const parts = tileKeyParts(one);
               return parts !== undefined && parts.level === id.level && parts.col === id.col && parts.row === id.row;
             });
-            if (key === undefined) throw new Error(`${keyOf(layer, id)}: the source "${source.info.id}" names no tile for this place`);
+            if (key === undefined) throw new Error(`${keyOf(layer, id)}: the source "${source.info.id}" returned no tile key for this place`);
             return source.load(key, controller.signal);
           })
           .then((tile) => {
@@ -417,7 +417,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
         () => {
           if (entries.get(key) === entry) {
             entry.ready = true;
-            // a tile that does not fit under the budget even when everything not needed is let go is refused, and counted: the view draws what it holds. A tile fetched ahead makes room only from
+            // a tile that does not fit under the budget even when everything not needed is let go is rejected, and counted: the view draws what it holds. A tile fetched ahead makes room only from
             // tiles nobody wants, and is not drawn until the view needs it
             const inView = wantedKeys.has(key);
             if (heldBytes() > budget) sweep(inView ? "view" : "ahead");
@@ -461,7 +461,7 @@ export function createTileSet(three: Three, parent: THREE.Group, shared: TileSha
     const nightLayer = night ? nightLevels() : undefined;
     let level = tileLevel(camera.radius * ratio, day, baseDay);
     if (now !== undefined) level = aheadLevel(now, level, day, baseDay);
-    // a camera ahead is worked out once a draw, so it is already past the height where a finer level begins when it first needs it, and sees less ground than the view will there: it looks from that height
+    // a camera ahead is calculated once a draw, so it is already past the height where a finer level begins when it first needs it, and sees less ground than the view will there: it looks from that height
     if (ahead && level !== undefined && level > (now ?? -1)) {
       const coarser = Math.max(baseDay, ...day.levels.filter((entry) => entry.level < level!).map((entry) => entry.width));
       camera = ahead((coarser * TEXEL_SLACK) / (2 * Math.PI * ratio));

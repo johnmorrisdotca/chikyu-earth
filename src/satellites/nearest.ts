@@ -68,9 +68,9 @@ export type NearestTarget = { place: GeoPoint; heightM?: number } | { azimuth: n
  * ```
  */
 export interface NearestOptions {
-  /** How many to return, nearest first. {@link NEAREST_COUNT} when left out. */
+  /** How many to return, nearest first. {@link NEAREST_COUNT} by default. */
   count?: number;
-  /** Drop anything further than this: kilometres for `by: "space"`, degrees for `by: "sky"`. No limit when left out. */
+  /** Drop anything further than this: kilometres for `by: "space"`, degrees for `by: "sky"`. No limit by default. */
   within?: number;
   /** `"space"` (kilometres, the default) or `"sky"` (the angle at the observer). */
   by?: "sky" | "space";
@@ -243,10 +243,10 @@ export function within(group: Satellites, target: NearestTarget, radius: number,
 }
 
 /**
- * The closest the two satellites come between `from` and `to`. The span is sampled every `stepMs` (60 seconds when left out), and the moment of the closest sample is then refined between its two neighbours,
+ * The closest the two satellites come between `from` and `to`. The span is sampled every `stepMs` (default: 60 seconds), and the moment of the closest sample is then refined between its two neighbours,
  * to a tenth of a second, because two satellites close in at several kilometres a second and the closest sample alone can be hundreds of kilometres too far. The uncertainty is the elements' own: the
  * square root of the sum of the squares of the two satellites' rough uncertainties (1 km, and 1 km more for each day the elements have aged at that moment), not a published covariance.
- * Two SGP4 calls a sample, and about 20 more for the refinement. It does not run again by itself.
+ * Each sample takes two SGP4 calls, and with the default step the refinement takes about 37 more samples. It does not run again by itself.
  *
  * @param group - The satellites.
  * @param a - The index of one satellite.

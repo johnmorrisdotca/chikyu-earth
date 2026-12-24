@@ -1,4 +1,4 @@
-// The air round the Earth: light scattered once on its way through a shell 100 km thick, worked out for each pixel in the fragment shader and added to what is behind it.
+// The air round the Earth: light scattered once on its way through a shell 100 km thick, calculated for each pixel in the fragment shader and added to what is behind it.
 // Both elements that draw the Earth (the realistic one and the space view) use this one program; it knows nothing of either, only the Earth at the origin with a radius of 1.
 
 /**
@@ -13,7 +13,7 @@
 export const AIR_TOP = 1 + 100 / 6371;
 
 /**
- * How many times its real thickness the air is drawn when a page says nothing: 3. The air is a shell 100 km thick on a globe 12,742 km across, a hair's breadth, and at whole-Earth zoom it comes to a line a pixel or two wide (on a phone, thinner still);
+ * How many times its real thickness the air is drawn by default: 3. The air is a shell 100 km thick on a globe 12,742 km across, a hair's breadth, and at whole-Earth zoom it comes to a line a pixel or two wide (on a phone, thinner still);
  * three times is a ring the eye can find, with the same physics and the same colours. `1` is the true thickness. The page's `air-thickness` attribute chooses.
  *
  * @example
@@ -134,7 +134,7 @@ void main() {
 }`;
 
 /**
- * The air as light scattered once, worked out for each pixel: a ray from the camera through the shell, sampled `view` times, each sample looking `light` times toward the Sun.
+ * The air as light scattered once, calculated for each pixel: a ray from the camera through the shell, sampled `view` times, each sample looking `light` times toward the Sun.
  * Rayleigh scattering (the air's own molecules: thicker the longer the path, and bluer) and Mie scattering (haze and dust: a bright halo round the Sun's direction), with the
  * scale heights and coefficients of the standard sea-level air (Rayleigh 8 km, Mie 1.2 km; the Mie coefficient is that of very clear air, 0.4 of the usual, so the haze stays blue). What the sums give, and nothing drawn: the blue haze thickening toward the limb on the day side,
  * the glow toward the Sun, the reddening along the day and night line (the Sun's light has crossed a long, low path) and the thin lit ring seen from the night side looking toward the Sun.

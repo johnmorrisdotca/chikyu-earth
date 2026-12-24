@@ -1,4 +1,4 @@
-// The facts of a group of satellites, worked out from their orbital elements alone: how many, how high, how steep, how quick, and which orbital planes they share. Pure: no DOM, no clock and
+// The facts of a group of satellites, calculated from their orbital elements alone: how many, how high, how steep, how quick, and which orbital planes they share. Pure: no DOM, no clock and
 // no dependency (not even satellite.js), so a build step or a server can write "GPS: 6 planes, 20,200 km, 55 degrees" into a page before any script runs.
 import { orbitShape } from "../catalogue/orbit.ts";
 

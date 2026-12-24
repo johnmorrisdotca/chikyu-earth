@@ -1,4 +1,4 @@
-// The land as the printable sheets need it, worked out from the package's own outlines (chizu's Natural Earth 1:110m): the coast of each continent as lines (the borders inside a continent are left out, so a child colours a whole continent),
+// The land as the printable sheets need it, calculated from the package's own outlines (chizu's Natural Earth 1:110m): the coast of each continent as lines (the borders inside a continent are left out, so a child colours a whole continent),
 // how much of the Earth is land, and which countries touch each other. Pure.
 import WORLD_GEO from "@johnmorrisdotca/chizu/world-geo";
 import { geoArea, geoCentroid, geoDistance } from "d3-geo";

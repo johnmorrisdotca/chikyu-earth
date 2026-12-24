@@ -123,7 +123,7 @@ const LAYERS: Layer[] = ["day", "night", "clouds", "water", "moon"];
 /** The moons of a planet are shown once the planet is this many CSS pixels across its radius, and each is drawn at least this many pixels across its radius. */
 const MOON_MIN_PLANET_PX = 4;
 const MOON_MIN_PX = 2.2;
-/** A moon that has been out of sight this long is let go (its pictures too). */
+/** A moon that has been out of view this long is let go (its pictures too). */
 export const MOON_KEEP_MS = 4000;
 /**
  * A body of the Sun, the Moon and the planets is made by the painter (and so gets its mapped picture) only when it is in the view and at least this many CSS pixels across its radius; a smaller one, or one out of the view, is a plain sphere of the right colour (the Moon, the view's own Moon).
@@ -132,7 +132,7 @@ export const MOON_KEEP_MS = 4000;
 export const BODY_MAKE_PX = 6;
 export const BODY_LET_GO_PX = 3;
 export const BODY_KEEP_MS = MOON_KEEP_MS;
-/** For a reader who asked for reduced motion, the pictures that arrive within this time of one that was drawn ask for one draw between them (none at all while the clock steps). */
+/** For a reader who prefers reduced motion, the pictures that arrive within this time of one that was drawn ask for one draw between them (none at all while the clock steps). */
 export const ARRIVAL_GATHER_MS = 1000;
 
 const PLAIN_COLOR = (name: string): string => (name === "Sun" ? "#ffb347" : (COLORS as Record<string, string>)[name] ?? "#9a948b");
@@ -530,7 +530,7 @@ export interface SpaceDeps {
   onPlaces?: (view: PlaceView) => void;
   /** The rings the places' layer wants drawn in one draw call, read right after `onPlaces`. */
   placeSprites?: () => PlaceSpriteData | null;
-  /** Told once, when the rings of the places that are not markers of their own were first wanted: whether the picture can draw them (false when the three.js parts handed over lack `Points`). */
+  /** Told once, when the rings of the places that are not markers of their own were first wanted: whether the picture can draw them (false when the three.js parts passed in lack `Points`). */
   onPlaceRings?: (drawn: boolean) => void;
   /** Where the Earth is on the screen (its disc) and how to find a place on it, for the names of cities and countries. Called at each draw, with `null` while no Earth is shown. */
   onCities?: (frame: CountryFrame | null) => void;
@@ -546,15 +546,15 @@ export interface SpaceDeps {
   onMoving?: () => void;
   /** The target of the ride could not be placed at this draw. */
   onRideLost?: () => void;
-  /** The satellites could not be drawn (the three.js parts handed over lack `Points`). */
+  /** The satellites could not be drawn (the three.js parts passed in lack `Points`). */
   onSatellitesError?: (error: unknown) => void;
   /** The painted satellite trail. Read at every draw; nothing is uploaded while `step` returns false. */
   paint?: { data(): Uint8Array; width: number; height: number; step(ms: number): boolean; span(): number; on(): boolean };
-  /** How the Sun, the planets and their moons are drawn; left out, plain spheres in the right colours (see `BodyPainter`). */
+  /** How the Sun, the planets and their moons are drawn; if omitted, plain spheres in the right colours (see `BodyPainter`). */
   painter?: BodyPainter;
   /** The models of large satellites, for a followed satellite (see `SatellitePainter`); none, and a satellite is a dot. */
   satellitePainter?: () => SatellitePainter | undefined;
-  /** The painter could not make a body (the three.js parts handed over lack something it needs); the body is drawn plain instead. */
+  /** The painter could not make a body (the three.js parts passed in lack something it needs); the body is drawn plain instead. */
   onPainterError?: (error: unknown) => void;
   /** A body the painter drew changed (a picture arrived, a window of its tiles changed, a body was made): the painter's credit, which names the pictures on the screen now, may have changed. Told before the redraw is asked for. */
   onBodies?: () => void;
@@ -667,7 +667,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
     async build({ three, width, height }: BuildContext<Three>): Promise<Scene3D> {
       let size = { width, height };
       let ended = false;
-      // Pictures arrive one by one (the Earth's maps, its finer tiles, a body's), each asking for a draw. For a reader who asked for reduced motion they are gathered, to at most one draw a second: while the clock steps
+      // Pictures arrive one by one (the Earth's maps, its finer tiles, a body's), each asking for a draw. For a reader who prefers reduced motion they are gathered, to at most one draw a second: while the clock steps
       // (at least once a second) the next step shows them, so they ask for nothing; at rest, one after a quiet second is drawn at once and those that follow within the second ask for one draw when it ends.
       let arrivalAt = Number.NEGATIVE_INFINITY;
       let arrivalTimer: ReturnType<typeof setTimeout> | undefined;
@@ -727,7 +727,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
         transparent: true,
         depthWrite: false,
       });
-      // the air: light scattered once on its way through a shell 100 km thick, worked out for each pixel (the same program as the realistic Earth's), in the world's own axes
+      // the air: light scattered once on its way through a shell 100 km thick, calculated for each pixel (the same program as the realistic Earth's), in the world's own axes
       const atmosphereMaterial = new three.ShaderMaterial({
         vertexShader: AIR_VERT,
         fragmentShader: airFrag(AIR_QUALITY[deps.air?.() ?? "full"]),
@@ -1190,7 +1190,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             }
           }
 
-          // a ride that changed: glide from where the last draw left the camera (a jump for a reader who asked for reduced motion; the element does not start one then)
+          // a ride that changed: glide from where the last draw left the camera (a jump for a reader who prefers reduced motion; the element does not start one then)
           const glide = model.transition;
           if (glide) {
             // a glide that follows the distance takes its length from how far the camera has to go, at its first frame
@@ -1233,7 +1233,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
           else if (camera.view) camera.clearViewOffset();
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();
-          // the ridden satellite's heading and where north is in the picture, worked out with the draw that is being made, never on a timer
+          // the ridden satellite's heading and where north is in the picture, calculated with the draw that is being made, never on a timer
           {
             const sat = followed ?? ridden;
             if (sat && ride) {
@@ -1571,7 +1571,7 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
           if (deps.onCities) {
             if (hidden === "Earth") deps.onCities(null);
             else {
-              // a place on the ground, turned with the Earth (the Earth is at the middle, one unit in radius): in sight when the viewer is above its horizon, found through the camera
+              // a place on the ground, turned with the Earth (the Earth is at the middle, one unit in radius): in view when the viewer is above its horizon, found through the camera
               const ground = new three.Vector3();
               const eye = camera.position;
               const turned = earth.quaternion;

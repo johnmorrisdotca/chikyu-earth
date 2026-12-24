@@ -53,7 +53,7 @@ export const isElementSet = (set: unknown): set is ElementSet => {
 export type ElementSetsRead = RecordsRead<ElementSet>;
 
 /**
- * Reads a source of element sets once: the list is frozen, a set that cannot be used is left out and counted, and a list of more than 200,000 is refused whole. It never throws: a source that fails is a failed read, and one the
+ * Reads a source of element sets once: the list is frozen, a set that cannot be used is left out and counted, and a list of more than 200,000 is rejected whole. It never throws: a source that fails is a failed read, and one the
  * signal aborted is `aborted`.
  *
  * @param source - The source.

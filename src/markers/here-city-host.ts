@@ -60,7 +60,7 @@ export function createHereCity(options: HereCityOptions): HereCityHost {
     cache = undefined;
     if (source && limit !== false && !gone) options.onChange();
   };
-  // The family's language chooser tells the document. The name is worked out again once, and the element draws that change.
+  // The family's language chooser tells the document. The name is recalculated once, and the element draws that change.
   const onLanguage = (): void => queueMicrotask(changed);
   if (typeof document !== "undefined") document.addEventListener("kazoku-languagechange", onLanguage);
 

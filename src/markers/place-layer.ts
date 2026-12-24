@@ -1,6 +1,6 @@
-// The places' markers in an element: a small box for each of the first places in sight (`here` first), moved by CSS transforms when the picture is drawn, and a name for each that has room. Every other place,
+// The places' markers in an element: a small box for each of the first places in view (`here` first), moved by CSS transforms when the picture is drawn, and a name for each that has room. Every other place,
 // and every group of crowded places, is a ring in the picture's one draw call (place-sprites.ts), with the group's count as a name. The pulse of a `here` place is a CSS animation, so the picture is never
-// drawn again for it; it stops while the element is out of sight, and a reader who asked for less motion gets none. Names are measured as the page draws them.
+// drawn again for it; it stops while the element is out of view, and a reader who prefers reduced motion gets none. Names are measured as the page draws them.
 import type { GeoPoint } from "../types.ts";
 import { placeLabels, type LabelItem } from "./labels.ts";
 import type { PlaceSpriteData } from "./place-sprites.ts";
@@ -61,7 +61,7 @@ export interface SatelliteMark {
 const SATELLITE_RING = 8;
 
 /**
- * The most places in sight drawn as markers of their own (a beam, a pin or a ring standing out of the ground, and a name): `here` first, then the places that have a `label`, then the rest in the order given. Every other place is a ring on the ground, all of them one draw call.
+ * The most places in view drawn as markers of their own (a beam, a pin or a ring standing out of the ground, and a name): `here` first, then the places that have a `label`, then the rest in the order given. Every other place is a ring on the ground, all of them one draw call.
  *
  * @example
  * ```ts
@@ -72,7 +72,7 @@ const SATELLITE_RING = 8;
  */
 export const PLACE_MARKS = 32;
 /**
- * The most rings the layer draws itself, as small circles in the page, when the picture cannot draw them (the three.js parts handed over lack `Points`). Places in sight beyond it are counted in `stats.omitted`, not dropped quietly.
+ * The most rings the layer draws itself, as small circles in the page, when the picture cannot draw them (the three.js parts passed in lack `Points`). Places in view beyond it are counted in `stats.omitted`, not dropped quietly.
  *
  * @example
  * ```ts
@@ -84,13 +84,13 @@ export const PLACE_MARKS = 32;
 export const PLACE_DOTS = 600;
 
 /**
- * The page is told once, and only when places in sight had no room in the fallback circles. Missing `Points` alone is not a loss: the circles still draw, up to {@link PLACE_DOTS}. Returns null when nothing new was lost; otherwise
- * the detail of `chikyu-places-unavailable`: `reason` says why and `omitted` how many places in sight had no room.
+ * The page is told once, and only when places in view had no room in the fallback circles. Missing `Points` alone is not a loss: the circles still draw, up to {@link PLACE_DOTS}. Returns null when nothing new was lost; otherwise
+ * the detail of `chikyu-places-unavailable`: `reason` says why and `omitted` how many places in view had no room.
  */
 export function placesLostNotice(state: { told: boolean }, omitted: number): { reason: string; omitted: number } | null {
   if (state.told || !(omitted > 0)) return null;
   state.told = true;
-  return { reason: `the three.js parts handed over lack Points: the places' rings are drawn as small circles in the page, at most ${PLACE_DOTS}, and ${omitted} places in sight had no room (stats.places.omitted counts them)`, omitted };
+  return { reason: `the three.js parts passed in lack Points: the places' rings are drawn as small circles in the page, at most ${PLACE_DOTS}, and ${omitted} places in view had no room (stats.places.omitted counts them)`, omitted };
 }
 /** The most names a group's count gets. */
 const GROUP_NAMES = 24;
@@ -176,7 +176,7 @@ export interface PlaceLayer {
   grouping: boolean;
   /**
    * Whether the picture draws the rings that are not markers of their own (true by default). False when the three.js parts lack `Points`: the layer then draws those rings itself as small circles in the page, up to {@link PLACE_DOTS},
-   * fading at the Earth's edge and dimmer at night, and `stats.omitted` counts the places in sight it had no room for. `stats.sprites` counts only the rings the picture draws; `stats.dots` counts the circles.
+   * fading at the Earth's edge and dimmer at night, and `stats.omitted` counts the places in view it had no room for. `stats.sprites` counts only the rings the picture draws; `stats.dots` counts the circles.
    */
   ringsInPicture: boolean;
   /** Dim a name the Earth hides, and leave its ring off. On by default. Off leaves that name out. */
@@ -420,7 +420,7 @@ export function createPlaceLayer(box: HTMLElement): PlaceLayer {
     sprites = { version: (sprites?.version ?? 0) + 1, count: groups.length, points, colors, shapesVersion: (sprites?.shapesVersion ?? 0) + 1, shapes };
   };
 
-  // the pulse stops while the element is out of sight
+  // the pulse stops while the element is out of view
   const watcher = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => box.classList.toggle("pl-still", !entries.some((entry) => entry.isIntersecting))) : null;
   watcher?.observe(box);
 
@@ -568,7 +568,7 @@ export function createPlaceLayer(box: HTMLElement): PlaceLayer {
       stats.renders += 1;
       const cell = grouping ? groupCell(view.radius ?? 0) : 0;
       if (groupedFor !== places || groupedCell !== cell) regroup(cell);
-      // which groups are in sight, and the places that get markers of their own: `here` first, then in the order given.
+      // which groups are in view, and the places that get markers of their own: `here` first, then in the order given.
       // without the picture's rings the screen place is kept, so each group is projected once
       const fallback = !ringsInPicture;
       if (fallback && projected.length < groups.length * 3) projected = new Float32Array(groups.length * 3);
@@ -653,7 +653,7 @@ export function createPlaceLayer(box: HTMLElement): PlaceLayer {
         const found = size(own[spot.index]!);
         if (found) busy.push({ left: spot.left, top: spot.top, ...found });
       }
-      // the rings in the one draw call: every place in sight that has no marker of its own, and every group, larger as it holds more
+      // the rings in the one draw call: every place in view that has no marker of its own, and every group, larger as it holds more
       let drawnSprites = 0;
       let drawnGroups = 0;
       let drawnDots = 0;

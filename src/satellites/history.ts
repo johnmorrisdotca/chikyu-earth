@@ -61,7 +61,7 @@ export const DEFAULT_UNCERTAINTY: Readonly<UncertaintyModel> = { baseKm: 1, kmPe
  * The stated uncertainty, in kilometres, of a satellite's place `days` from its nearest element set (either side).
  *
  * @param days - The distance in days from the nearest set's epoch (the sign is ignored).
- * @param model - The growth to state (`DEFAULT_UNCERTAINTY` when left out).
+ * @param model - The growth to state (default `DEFAULT_UNCERTAINTY`).
  * @returns Kilometres, never less than `model.baseKm`.
  *
  * @example
@@ -88,11 +88,11 @@ export function predictionUncertaintyKm(days: number, model: Readonly<Uncertaint
  * ```
  */
 export interface HistoryOptions {
-  /** The launch: a date (`2026-11-02`, the start of that day UTC), a date and time, or milliseconds. Left out, `LAUNCH_DATE` of the sets, else the start of the launch year in `OBJECT_ID`, else no limit. */
+  /** The launch: a date (`2026-11-02`, the start of that day UTC), a date and time, or milliseconds. If omitted, `LAUNCH_DATE` of the sets, else the start of the launch year in `OBJECT_ID`, else no limit. */
   launch?: string | number;
-  /** The decay: as `launch` (a bare date is the end of that day). Left out, `DECAY_DATE` of the sets, else none. */
+  /** The decay: as `launch` (a bare date is the end of that day). If omitted, `DECAY_DATE` of the sets, else none. */
   decay?: string | number;
-  /** How the stated uncertainty grows (`DEFAULT_UNCERTAINTY` when left out). */
+  /** How the stated uncertainty grows (default `DEFAULT_UNCERTAINTY`). */
   uncertainty?: UncertaintyModel;
 }
 

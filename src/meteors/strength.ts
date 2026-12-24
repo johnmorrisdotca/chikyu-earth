@@ -2,7 +2,7 @@
 // It changes nothing that is real: the hourly rates, the showers and the `chikyu-meteors` event are the same at every strength.
 
 /**
- * How strongly the meteors are drawn when a page says nothing: 1, the look they have always had. The page's `meteors-strength` attribute chooses.
+ * How strongly the meteors are drawn by default: 1, the look they have always had. The page's `meteors-strength` attribute chooses.
  *
  * @example
  * ```ts

@@ -95,7 +95,7 @@ interface Lift {
 }
 
 /**
- * A move worked out by `planFly`: its turn, the parts of its height one after the other, the height it starts at (the log of kilometres), when the turn is over (`across`) and when the whole move is
+ * A move calculated by `planFly`: its turn, the parts of its height one after the other, the height it starts at (the log of kilometres), when the turn is over (`across`) and when the whole move is
  * (`end`), on the clock it was planned with.
  *
  * @example

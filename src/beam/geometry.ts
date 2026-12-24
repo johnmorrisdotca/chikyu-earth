@@ -23,7 +23,7 @@ export const BEAM_ELEVATION = 25;
  * It is `acos(R cos(e) / (R + h)) - e` for the Earth's radius R, the height h and the elevation e. A satellite on or under the ground, or an elevation of 90 degrees or more, has none.
  *
  * @param heightKm - The satellite's height above the ground, in kilometres.
- * @param elevation - The least elevation, in degrees. 25 when left out.
+ * @param elevation - The least elevation, in degrees. Default 25.
  * @returns The angle, in radians, from 0 up to a quarter of a turn.
  * @example
  * ```ts
@@ -43,7 +43,7 @@ export function footprintAngle(heightKm: number, elevation = BEAM_ELEVATION): nu
  * The radius of a satellite's footprint along the ground, in kilometres: the Earth's radius times {@link footprintAngle}.
  *
  * @param heightKm - The satellite's height above the ground, in kilometres.
- * @param elevation - The least elevation, in degrees. 25 when left out.
+ * @param elevation - The least elevation, in degrees. Default 25.
  * @returns The radius in kilometres.
  * @example
  * ```ts
@@ -161,7 +161,7 @@ const number = (value: string | null, fallback: number, least: number, most: num
 };
 
 /**
- * What the beam's attributes say. `beam` is off when it is missing, `off` or `false`; a bare attribute, `selected` or `on` switches it on for the chosen satellite. The strength is from 0 to 1 (0.6 when left out),
+ * What the beam's attributes say. `beam` is off when it is missing, `off` or `false`; a bare attribute, `selected` or `on` switches it on for the chosen satellite. The strength is from 0 to 1 (default 0.6),
  * the elevation from 0 to 80 degrees (25), the cells from 0 to 91 (none) and the cell size in kilometres (0 for the fit).
  *
  * @param get - Reads an attribute by name, `null` when it is missing.

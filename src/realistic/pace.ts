@@ -4,7 +4,7 @@
 export const SMOOTH_FPS = 15;
 /** The most `smooth-fps` allows. */
 export const SMOOTH_FPS_MAX = 30;
-/** How far, in CSS pixels, the fastest thing on show may move between two frames before the next one is drawn: half a pixel is under what the eye reads as a step. */
+/** How far, in CSS pixels, the fastest thing shown may move between two frames before the next one is drawn: half a pixel is under what the eye reads as a step. */
 export const SMOOTH_STEP_PX = 0.5;
 /** The fastest clock, in seconds of game time for each real second, that is paced by half a pixel and the `smooth-fps` cap (at real time exactly; above it never less often than a frame a pixel). Beyond it the picture is drawn once for each pixel moved, up to 30 a second. */
 export const SMOOTH_UP_TO = 60;
@@ -48,22 +48,22 @@ export function smoothCap(smoothFps: number, tight: boolean): number {
 
 /** What `framesPerSecond` reads. */
 export interface PaceInput {
-  /** How fast the quickest thing on show moves across the screen, in CSS pixels a second of real time: the Earth's turn at this zoom, a satellite dot, the ridden craft and the camera in a ride. */
+  /** How fast the fastest thing shown moves across the screen, in CSS pixels a second of real time: the Earth's turn at this zoom, a satellite dot, the ridden craft and the camera in a ride. */
   pixelsPerSecond: number;
   /** The clock's speed, in seconds of game time for each real second. */
   speed: number;
   /** The most frames a second from `smoothCap`. */
   cap: number;
-  /** A reader who asked for reduced motion: at most one a second. */
+  /** A reader who prefers reduced motion: at most one a second. */
   reduced?: boolean;
-  /** Something moves that the Earth's own turn does not account for (satellites on show, a ride): at least one a second. Otherwise a still picture may be drawn less often than that. */
+  /** Something moves that the Earth's own turn does not account for (satellites shown, a ride): at least one a second. Otherwise a still picture may be drawn less often than that. */
   always?: boolean;
 }
 
 /**
  * How many frames a second a running clock should draw (a number below 1 means a frame less often than every second, which only a picture with nothing quick in it gets).
- * At real time a frame is drawn each time the quickest thing has moved half a pixel on the screen, at most `cap` a second. Above real time, up to 60 times it, that or a frame for every pixel it moves (up to 30 a second, as it always was), whichever is more often,
- * so a faster clock is never drawn less often than it was; above that a frame for every pixel, up to 30 a second. A reader who asked for reduced motion gets one a second at most. At least one a second when `always` or the clock is faster than real time.
+ * At real time a frame is drawn each time the fastest thing has moved half a pixel on the screen, at most `cap` a second. Above real time, up to 60 times it, that or a frame for every pixel it moves (up to 30 a second, as it always was), whichever is more often,
+ * so a faster clock is never drawn less often than it was; above that a frame for every pixel, up to 30 a second. A reader who prefers reduced motion gets one a second at most. At least one a second when `always` or the clock is faster than real time.
  *
  * @param input - How fast things move and the limits.
  * @returns Frames a second, 0 when nothing moves at all.
@@ -94,7 +94,7 @@ export function framesPerSecond(input: PaceInput): number {
  * The wait, in milliseconds, before the next frame at `perSecond`: never under a frame's share of a second and never over `longest`.
  *
  * @param perSecond - Frames a second from `framesPerSecond`.
- * @param longest - The longest wait, in milliseconds (a minute at real time with nothing quick on show).
+ * @param longest - The longest wait, in milliseconds (a minute at real time with nothing quick shown).
  * @returns Milliseconds.
  *
  * @example

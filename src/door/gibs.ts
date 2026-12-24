@@ -89,7 +89,7 @@ interface GibsLayer {
   /** For a layer with one picture a year: the years' times, as the service names them (`yyyy-mm-dd`), oldest first. The newest is the one used unless a page names another of them. */
   years?: readonly string[];
   /**
-   * For a layer that shows water as nearly black (the Landsat mosaics): the luminance (0 to 255) below which a pixel is clear and from which it is opaque, so the sea is left to the package's blue ocean and the picture is a land picture. Left out, only the black of no data is cleared (`NODATA_BELOW` and `NODATA_FULL`).
+   * For a layer that shows water as nearly black (the Landsat mosaics): the luminance (0 to 255) below which a pixel is clear and from which it is opaque, so the sea is left to the package's blue ocean and the picture is a land picture. If omitted, only the black of no data is cleared (`NODATA_BELOW` and `NODATA_FULL`).
    */
   clear?: readonly [number, number];
   /** Multiplies each colour, to bring the picture to the look of the package's own pictures (found by comparing them over land, see NOTICE.md). */
@@ -264,7 +264,7 @@ export function previousUtcDay(ms: number): string {
  * Whether the layer may have imagery for a day: inside one of its listed ranges, or, for a layer still running (not `ended`), after the last of them and no later than `today` (the list is of the day it was read, and the layer goes on growing).
  * A day before the layer's first day, in a gap the list shows, after the last day of a layer that has ended, or after `today`, has none, and is not asked for.
  *
- * @param today - The present UTC day, `yyyy-mm-dd`. Left out, a running layer has every day after its last listed one.
+ * @param today - The present UTC day, `yyyy-mm-dd`. If omitted, a running layer has every day after its last listed one.
  */
 export function gibsHasDay(layer: GibsLayer, day: string, today?: string): boolean {
   if (layer.ranges.length === 0) return true;
@@ -394,7 +394,7 @@ export function forgetGibsDays(): void {
 export interface GibsTilesOptions extends EarthTilesOptions {
   /** The moment the view is showing. The default day is the UTC day before this. */
   time: () => Date;
-  /** A layer id (see `GIBS_LAYERS`). Left out, the MODIS Terra daily true-colour layer. */
+  /** A layer id (see `GIBS_LAYERS`). If omitted, the MODIS Terra daily true-colour layer. */
   layer?: string;
   /**
    * `latest` (the default): the most recent day with imagery, looked for from the day before `time` back, one tile under the middle of the view a day. `previous-day` (that day alone), `shown` (the UTC day of `time`), or one day `yyyy-mm-dd`.
@@ -402,9 +402,9 @@ export interface GibsTilesOptions extends EarthTilesOptions {
   date?: string;
   /** Called when the default rule has found its day, so the view draws again and asks for the tiles. */
   changed?: () => void;
-  /** How many milliseconds a tile is given to arrive (`GIBS_SLOW_MS`, 2000, when left out). A page on a slow link can give it longer. */
+  /** How many milliseconds a tile is given to arrive (`GIBS_SLOW_MS`, 2000, by default). A page on a slow link can give it longer. */
   slowMs?: number;
-  /** The present moment, which no layer has a picture after (`Date.now` when left out; not the moment on show, which may be one still to come). */
+  /** The present moment, which no layer has a picture after (`Date.now` by default; not the moment shown, which may be one still to come). */
   now?: () => number;
 }
 

@@ -5,7 +5,7 @@ import type { AssetCache } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { chooseTier, TIERS, type Layer } from "./tiers.ts";
 
 /**
- * The parts of three.js the Earth and the space view use. A page can hand over a module that re-exports just these (see `setThreeLoader`) instead of all of three.
+ * The parts of three.js the Earth and the space view use. A page can pass in a module that re-exports just these (see `setThreeLoader`) instead of all of three.
  *
  * @example
  * ```ts no-run
@@ -20,7 +20,7 @@ export type ThreeParts = {
     | "Texture" | "BufferGeometry" | "BufferAttribute" | "ShaderMaterial" | "Group" | "Mesh" | "Scene" | "OrthographicCamera" | "PerspectiveCamera" | "Vector3" | "WebGLRenderer"
     | "RepeatWrapping" | "ClampToEdgeWrapping" | "LinearMipmapLinearFilter" | "LinearFilter" | "BackSide" | "DoubleSide" | "LineLoop" | "LineBasicMaterial" | "Color"]: (typeof THREE)[Name];
 } & {
-  /** Only the satellites use it, so a loader that hands over a subset of three.js without it still draws everything else. */
+  /** Only the satellites use it, so a loader that passes in a subset of three.js without it still draws everything else. */
   Points?: typeof THREE.Points;
   /** Only the satellites above 60 times real time use it, for their streaks: without it they are dots alone there, and one warning is written to the console. */
   LineSegments?: typeof THREE.LineSegments;

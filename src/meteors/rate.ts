@@ -195,7 +195,7 @@ export const placeVector = (point: GeoPoint): [number, number, number] => {
 const dot = (a: readonly number[], b: readonly number[]): number => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
 
 /**
- * What decides the meteors over the whole Earth at one moment, worked out once: the active showers with the places their radiants
+ * What decides the meteors over the whole Earth at one moment, calculated once: the active showers with the places their radiants
  * stand over, and the apex. `hourlyRateAt` reads it for each place, so a caller that asks about many places does the astronomy once.
  *
  * @example

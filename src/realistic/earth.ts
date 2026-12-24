@@ -55,7 +55,7 @@ export const CLOUD_RADIUS = CLOUD_SHELL_NEAR;
 export const GRID_COLUMNS = 128;
 const LAYERS: Layer[] = ["day", "night", "clouds", "water"];
 
-/** What the scene reads at each draw; the element changes it and asks for a draw. */
+/** What the scene reads at each draw; the element changes it and requests a draw. */
 /**
  * How the Earth is lit: `sun` (the true light, with the night side dark and the city lights on it), `lit` (always lit, as if by daylight from the camera's side, the day picture and no city lights: the night side is never a black frame)
  * or `boost` (the true terminator, with the night side raised so the land and coasts read).
@@ -151,11 +151,11 @@ export interface EarthDeps {
   onTier?: (layer: Layer, width: number) => void;
   /** How much the air costs: `full` (12 samples along the ray and 4 toward the Sun) or `light` (6 and 2, for a small or slow device). Read once, when the scene is built. */
   air?: () => "full" | "light";
-  /** The satellites could not be drawn (the three.js parts handed over lack `Points`). */
+  /** The satellites could not be drawn (the three.js parts passed in lack `Points`). */
   onSatellitesError?: (error: unknown) => void;
   /** Where the sky falls on the screen at this draw, for the names of the stars and the constellation lines laid over it: the directions seen along the picture's own axes. */
   onSky?: (frame: SkyFrame) => void;
-  /** The name written on the Earth could not be made (the three.js handed over lacks a part, or the label could not be loaded). */
+  /** The name written on the Earth could not be made (the three.js passed in lacks a part, or the label could not be loaded). */
   onLabelError?: (error: unknown) => void;
   /** Told after the tiles were put right for a draw: what the draw shows from each source is known now. */
   onTiled?: () => void;
@@ -167,7 +167,7 @@ export interface EarthDeps {
   onHover?: (place: { x: number; y: number; visible: boolean } | null) => void;
   /** The rings the places' layer wants drawn in one draw call, read right after `onPose`. */
   placeSprites?: () => PlaceSpriteData | null;
-  /** Told once, when the rings of the places that are not markers of their own were first wanted: whether the picture can draw them (false when the three.js parts handed over lack `Points`). */
+  /** Told once, when the rings of the places that are not markers of their own were first wanted: whether the picture can draw them (false when the three.js parts passed in lack `Points`). */
   onPlaceRings?: (drawn: boolean) => void;
   /** While a fly-to runs: the view it has `TILE_AHEAD_MS` from now, for the tiles to fetch ahead; else `null`. */
   ahead?: () => GlobeView | null;
@@ -320,7 +320,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
         transparent: true,
         depthWrite: false,
       });
-      // the air: light scattered once on its way through a shell 100 km thick, worked out for each pixel and laid over the surface. A device that is small or slow takes fewer samples (the `light` quality).
+      // the air: light scattered once on its way through a shell 100 km thick, calculated for each pixel and laid over the surface. A device that is small or slow takes fewer samples (the `light` quality).
       const atmosphere = new three.ShaderMaterial({
         vertexShader: AIR_VERT,
         fragmentShader: airFrag(AIR_QUALITY[deps.air?.() ?? "full"]),

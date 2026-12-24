@@ -360,7 +360,7 @@ export function satelliteAt(set: ElementSet, observer: Observer, ms: number, opt
 
 /**
  * Every pass of the satellites over a place in a span of time, the ones a person can see or all of them. For each satellite the search steps through the span every 30 seconds, then narrows each rise, highest point and
- * set to a tenth of a second; for each pass it works out where the satellite is lit by the Sun, how dark the watcher's sky is, and how bright the satellite looks. It needs `satellite.js` (MIT, an optional peer dependency) and
+ * set to a tenth of a second; for each pass it calculates where the satellite is lit by the Sun, how dark the watcher's sky is, and how bright the satellite looks. It needs `satellite.js` (MIT, an optional peer dependency) and
  * imports in a browser or on a server. It is for satellites that rise and set within hours (low orbits); one that stays above the horizon (a geostationary one) has no passes.
  *
  * Passes depend on fresh elements: SGP4's error grows by about a second of time a day or two for the ISS, and a reboost (the ISS has one every month or two) moves the station by more than that all at once, so a pass is as good as the

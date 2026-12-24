@@ -1,5 +1,5 @@
-// <chikyu-flat>: satellites on a flat map of the world. A canvas for the map (land, day and night) and a canvas for the dots, the places worked out in the browser by SGP4 (satellite.js, an optional peer) from the elements the page hands over.
-// Nothing runs on a timer when the clock is held, and nothing is drawn at rest, out of sight or in a hidden tab. This file registers nothing: `@johnmorrisdotca/chikyu-earth/flat/define` does.
+// <chikyu-flat>: satellites on a flat map of the world. A canvas for the map (land, day and night) and a canvas for the dots, the places calculated in the browser by SGP4 (satellite.js, an optional peer) from the elements the page passes in.
+// Nothing runs on a timer when the clock is held, and nothing is drawn at rest, out of view or in a hidden tab. This file registers nothing: `@johnmorrisdotca/chikyu-earth/flat/define` does.
 import { geoCircle, geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
 import { adoptStyles } from "../adopt.ts";
 import { footprintAngle, BEAM_ELEVATION } from "../beam/geometry.ts";
@@ -117,7 +117,7 @@ interface Group {
   seg: Float32Array | null;
   /** The next satellite to pin again when a fast clock keeps SGP4 current a slice a frame. */
   cursor: number;
-  /** 1 when the satellite was placed and is on show at the last draw. */
+  /** 1 when the satellite was placed and is shown at the last draw. */
   on: Uint8Array;
   clusters: PlaneClusters;
   facts: GroupFacts;
@@ -243,19 +243,44 @@ button.credit[data-open] .full{display:inline}
 `;
 
 /**
- * The `<chikyu-flat>` custom element: satellites on a flat map of the world, at the places SGP4 puts them for the time shown. Import `@johnmorrisdotca/chikyu-earth/flat/define` to register the tag; it needs `satellite.js` (an optional peer).
+ * The `<chikyu-flat>` custom element: satellites on a flat map of the world, where SGP4 puts them at the time shown. Import `@johnmorrisdotca/chikyu-earth/flat/define` to register the tag. It needs `satellite.js` (an optional peer).
  *
- * The page gives it orbital elements: `setGroup(id, sets)` for each group (the ids of `SATELLITE_GROUPS` are known by name and colour), or the `elements` property for one, or `elements-src` (an address, read once, through `fetchElements`' rules). The package fetches nothing of its own.
- * Attributes: `center` (the longitude in the middle, degrees; 0, Greenwich, by default; the map wraps round the date line), `home-lon` and `home-lat` (the reader's place: a marker, and the "My place" button, which appear only when given; the element never asks the browser for a place),
- * `group` (which groups to show: `all`, one id, or several with commas), `off` (groups that are loaded but start off when `group` names none, such as `starlink`: the filter chip turns one on), `colour-by` (`group`, or `plane` to colour by orbital plane), `plane` (a plane letter: show that plane only), `footprint` and `track` (draw the coverage circle and the ground track, which is amber in sunlight and blue in the Earth's shadow, a cylinder, with a key: `--chikyu-flat-track-sun` and `--chikyu-flat-track-shadow` change the colours; the footprint is of the chosen satellite, or of every one shown when there are 80 or fewer),
- * `paused` (hold the clock and keep the speed; nothing is drawn while it is held), `trails` (`off` for no streaks at a fast clock), `footprint-elevation` (degrees above the horizon the circle is drawn for; 25 like the 3D beam), `selected` (a NORAD number: the chosen satellite), `time` (`now` or an ISO date; live when absent), `speed` (1 is real time, 0 holds, 86400 is a day a second, negative runs backwards), `estimate-far` (`steady` keeps each satellite's usual orbit beyond 30 days from its elements), `shade` (`off` for no night),
- * `dot-size` (pixels), `controls` (`none`, or any of `centre zoom footprint track chips key look`: the built-in buttons, filter chips, key and Map / Photo pair shown; all but `look` by default) and `lang` (`en` or `ja`; the page's language by default).
- * `look` is `map` (the drawn map, the default) or `photo` (NASA's picture of the Earth, with the night side's city lights; `borders="off"` leaves out the country lines, `texture-base` and `max-texture` are as on the realistic Earth; the pictures are fetched only while it is on, and `lookState` says how it stands).
- * The key under the map names every mark the map draws (`keyOpen` folds it open or shut: open on a wide map, shut on a phone until asked), and the yellow dot (the Sun overhead) and the white diamond (My place) name themselves, with where, when pointed at, pressed or reached with the Tab key.
+ * Your page supplies the orbital elements: `setGroup(id, sets)` for each group (the ids of `SATELLITE_GROUPS` are recognised, with their names and colours), the `elements` property for a single group, or `elements-src` (an address, read once, under the rules of `fetchElements`). The package fetches nothing by itself.
  *
- * Events: `chikyu-flat-pick` (a satellite under the pointer, tapped, or reached by the keyboard: a `FlatPick`; `detail.id` is null when a tap lands on nothing and clears the choice), `chikyu-flat-filter` (a chip changed which groups or plane are shown: `{ groups, plane }`),
- * `chikyu-flat-planes` (the planes were worked out: `{ planes }`), `chikyu-flat-view` (the reader panned or zoomed: `{ center, zoom }`), `chikyu-flat-look` (the look or how it stands changed: `{ look, state }`), `chikyu-flat-mark` (the Sun's dot or the home diamond was pressed: `{ mark, name, text, lon, lat, place, via }`) and `chikyu-timechange` (`{ time, running }`, at most four a second while time runs).
- * Style it with the shadow parts `button` (every button and chip), `tip`, `key` and `msg` (`chikyu-flat::part(button) { … }`) and the custom properties `--chikyu-flat-button-radius`, `--chikyu-flat-button-padding`, `--chikyu-flat-button-min-height`, `--chikyu-flat-button-border`, `--chikyu-flat-tip-font-size`, `--chikyu-flat-key-font-size`, `--chikyu-flat-key-inset` (room kept at the left of the key, for a card lying over the map's left side), `--chikyu-flat-sea`, `--chikyu-flat-land`, `--chikyu-flat-line`, `--chikyu-flat-night`, `--chikyu-flat-day`, `--chikyu-flat-terminator`, `--chikyu-flat-aspect`, `--chikyu-flat-aspect-narrow` and `--chikyu-flat-radius`.
+ * Attributes:
+ *
+ * - `center`: the longitude in the middle, in degrees (default 0, Greenwich). The map wraps round at the date line.
+ * - `home-lon`, `home-lat`: the reader's location. A marker and a "My place" button appear only when these are given, and the element never asks the browser for a location.
+ * - `group`: which groups to show (`all`, one id, or several separated by commas).
+ * - `off`: groups that are loaded but hidden when `group` names none, such as `starlink`; the filter chip turns one on.
+ * - `colour-by`: `group`, or `plane` to colour by orbital plane. `plane` is a plane letter, to show only that plane.
+ * - `footprint`, `track`: draw the coverage circle and the ground track. The track is amber in sunlight and blue in the Earth's cylindrical shadow, with a key; change the colours with `--chikyu-flat-track-sun` and `--chikyu-flat-track-shadow`. The footprint is for the chosen satellite, or for every satellite shown when there are 80 or fewer.
+ * - `footprint-elevation`: degrees above the horizon for which the circle is drawn (default 25, like the 3D beam).
+ * - `paused`: stops the clock and keeps the speed; nothing is drawn while paused.
+ * - `trails`: `off` removes the streaks at a fast clock.
+ * - `selected`: the NORAD number of the chosen satellite.
+ * - `time`: `now` or an ISO date; live when absent.
+ * - `speed`: 1 is real time, 0 is paused, 86400 is a day a second, negative runs backwards.
+ * - `estimate-far`: `steady` keeps each satellite's usual orbit more than 30 days from its elements.
+ * - `shade`: `off` removes the night shading.
+ * - `dot-size`: in pixels.
+ * - `controls`: `none`, or any of `centre zoom footprint track chips key look airports` (the built-in buttons, filter chips, key, Map / Photo pair and Airports button; all but `look` and `airports` are shown by default).
+ * - `lang`: `en` or `ja` (default: the page's language).
+ * - `look`: `map` (the drawn map, the default) or `photo` (NASA's picture of the Earth, with city lights on the night side). With `photo`, `borders="off"` removes the country lines, `texture-base` and `max-texture` work as on the realistic Earth, pictures are fetched only while it is on, and `lookState` reports its state.
+ *
+ * The key under the map names every mark the map draws (`keyOpen` opens or closes it; it starts open on a wide map and closed on a phone). The yellow dot (the point under the Sun) and the white diamond (My place) show their name, position and time when you point at them, press them or reach them with the Tab key.
+ *
+ * Events:
+ *
+ * - `chikyu-flat-pick`: a satellite under the pointer, tapped or reached from the keyboard (a `FlatPick`; `detail.id` is null when a tap hits nothing and clears the choice)
+ * - `chikyu-flat-filter`: a chip changed which groups or plane are shown (`{ groups, plane }`)
+ * - `chikyu-flat-planes`: the planes were calculated (`{ planes }`)
+ * - `chikyu-flat-view`: the reader panned or zoomed (`{ center, zoom }`)
+ * - `chikyu-flat-look`: the look or its state changed (`{ look, state }`)
+ * - `chikyu-flat-mark`: the Sun's dot or the home diamond was pressed (`{ mark, name, text, lon, lat, place, via }`)
+ * - `chikyu-timechange`: `{ time, running, paused }`, at most four a second while time runs
+ *
+ * Style it with the shadow parts `button` (every button and chip), `tip`, `key` and `msg` (`chikyu-flat::part(button) { … }`) and the custom properties `--chikyu-flat-button-radius`, `--chikyu-flat-button-padding`, `--chikyu-flat-button-min-height`, `--chikyu-flat-button-border`, `--chikyu-flat-tip-font-size`, `--chikyu-flat-key-font-size`, `--chikyu-flat-key-inset` (space kept at the left of the key, for a card over the left side of the map), `--chikyu-flat-sea`, `--chikyu-flat-land`, `--chikyu-flat-line`, `--chikyu-flat-night`, `--chikyu-flat-day`, `--chikyu-flat-terminator`, `--chikyu-flat-aspect`, `--chikyu-flat-aspect-narrow` and `--chikyu-flat-radius`.
  *
  * @example
  * ```ts no-run
@@ -354,7 +379,7 @@ export class ChikyuFlat extends HTMLElement {
   // --- the page's data -------------------------------------------------------------------------------------------------------------------------
 
   /**
-   * Hand over a group's orbital elements, or take the group away with `null`. The satellites start SGP4 here (a Starlink-sized group takes a fraction of a second), the facts and orbital planes are worked out, and the next draw shows them.
+   * Pass in a group's orbital elements, or take the group away with `null`. The satellites start SGP4 here (a Starlink-sized group takes a fraction of a second), the facts and orbital planes are calculated, and the next draw shows them.
    * `id` is a name of `SATELLITE_GROUPS` (`gps`, `starlink`: its words and colour are known) or any name of the page's own, with `style` for its colour and words.
    *
    * @param id - The group's name.
@@ -435,7 +460,7 @@ export class ChikyuFlat extends HTMLElement {
     return out;
   }
 
-  /** The groups on show: those the `group` attribute names, or the ones a chip chose; every loaded group when none is chosen. Set to a list of ids, or `null` for all. */
+  /** The groups shown: those the `group` attribute names, or the ones a chip chose; every loaded group when none is chosen. Set to a list of ids, or `null` for all. */
   get visibleGroups(): readonly string[] {
     return this.#shownGroups().map((g) => g.id);
   }
@@ -624,7 +649,7 @@ export class ChikyuFlat extends HTMLElement {
     return this.#connected && this.#inView && !hidden();
   }
 
-  /** Back in sight: bring the clock up to date, draw once, and start the timer again. */
+  /** Back in view: bring the clock up to date, draw once, and start the timer again. */
   #wake(): void {
     this.#advance(performance.now());
     this.#jump = true;
@@ -796,7 +821,7 @@ export class ChikyuFlat extends HTMLElement {
     this.#last = now;
   }
 
-  /** The clock is running and the element is in sight: it asks for frames. A held clock, a hidden tab and a view out of sight ask for none. */
+  /** The clock is running and the element is in view: it asks for frames. A held clock, a hidden tab and a view out of view ask for none. */
   #running(): boolean {
     return this.#visibleNow() && this.#speed !== 0 && !this.#paused;
   }
@@ -807,7 +832,7 @@ export class ChikyuFlat extends HTMLElement {
   }
 
   /**
-   * How often a running clock draws: as often as a satellite in a low orbit (about 0.07 degree of the map a second) moves half a pixel, up to every frame, and at least once a second; once a second at most for a reader who asked for reduced motion.
+   * How often a running clock draws: as often as a satellite in a low orbit (about 0.07 degree of the map a second) moves half a pixel, up to every frame, and at least once a second; once a second at most for a reader who prefers reduced motion.
    * With nothing to show, the pace of the night's edge (the Earth turns 0.004 degree a second).
    */
   #rate(): number {
@@ -819,7 +844,7 @@ export class ChikyuFlat extends HTMLElement {
     return perSecond;
   }
 
-  /** After a draw, or when something about the clock changed: ask for the next frame in time, a frame a time at the pace `#rate` gives, by a timer when frames are far apart. Nothing at all when the clock is held or out of sight. */
+  /** After a draw, or when something about the clock changed: ask for the next frame in time, a frame a time at the pace `#rate` gives, by a timer when frames are far apart. Nothing at all when the clock is held or out of view. */
   #schedule(): void {
     clearTimeout(this.#timer);
     this.#timer = undefined;
@@ -843,10 +868,10 @@ export class ChikyuFlat extends HTMLElement {
 
   // --- drawing ---------------------------------------------------------------------------------------------------------------------------------
 
-  /** Ask for one draw at the next frame, however many reasons there are. Nothing is asked for out of sight or in a hidden tab: the draw is made when the element comes back. */
+  /** Request one draw at the next frame, however many reasons there are. Nothing is asked for out of view or in a hidden tab: the draw is made when the element comes back. */
   #request(): void {
     if (!this.#connected) return;
-    // out of sight or in a hidden tab nothing is asked for: `#wake` draws once when the element comes back
+    // out of view or in a hidden tab nothing is asked for: `#wake` draws once when the element comes back
     if (!this.#visibleNow()) return;
     if (this.#frame) return;
     this.#frame = requestAnimationFrame(() => {
@@ -861,7 +886,7 @@ export class ChikyuFlat extends HTMLElement {
     return out;
   }
 
-  /** The plane letter the filter keeps, when exactly one group is on show and it has that plane. */
+  /** The plane letter the filter keeps, when exactly one group is shown and it has that plane. */
   #planeIndex(groups: readonly Group[]): number {
     if (this.#plane === "" || groups.length !== 1) return -1;
     return groups[0]!.clusters.planes.find((one) => one.id === this.#plane)?.index ?? -1;
@@ -1053,7 +1078,7 @@ export class ChikyuFlat extends HTMLElement {
     }
   }
 
-  /** The airports on the map's own picture: a small white mark with a dark edge, and from zoom 4 the IATA code beside it. The greater airports first, so a world in sight shows the greater ones. */
+  /** The airports on the map's own picture: a small white mark with a dark edge, and from zoom 4 the IATA code beside it. The greater airports first, so a world in view shows the greater ones. */
   #drawAirports(ctx: CanvasRenderingContext2D, v: FlatView): void {
     this.#airportAt = [];
     if (!this.#airports || !this.#airportRows) return;
@@ -1388,14 +1413,14 @@ export class ChikyuFlat extends HTMLElement {
     }));
   }
 
-  /** The ground track of the chosen satellite for one orbit, half behind it and half ahead, worked out again when the clock has moved a fortieth of an orbit. */
+  /** The ground track of the chosen satellite for one orbit, half behind it and half ahead, recalculated when the clock has moved a fortieth of an orbit. */
   #trackOf(ref: Ref, ms: number): { past: TrackRun[]; future: TrackRun[] } | null {
     const set = ref.g.sats.sets[ref.i];
     if (!set) return null;
     const shape = orbitShape(set.MEAN_MOTION, set.ECCENTRICITY);
     if (!shape) return null;
     const period = shape.periodMinutes * 60_000;
-    // worked out again when the clock has moved a fortieth of an orbit, and, at a fast clock, once a (real) second: it would flicker if it were drawn for every frame
+    // recalculated when the clock has moved a fortieth of an orbit, and, at a fast clock, once a (real) second: it would flicker if it were drawn for every frame
     const every = Math.max(period / 40, this.#fast() ? Math.abs(this.#speed) * 1000 : 0);
     const key = `${set.NORAD_CAT_ID}:${Math.round(ms / every)}`;
     if (key !== this.#trackKey || !this.#trackLines) {
@@ -1455,7 +1480,7 @@ export class ChikyuFlat extends HTMLElement {
 
   // --- the marks that name themselves ------------------------------------------------------------------------------------------------------------
 
-  /** What a mark says about itself, in the page's language: what it is, what it is over, and where. Worked out once for each place (to a degree). */
+  /** What a mark says about itself, in the page's language: what it is, what it is over, and where. Calculated once for each place (to a degree). */
   #markText(mark: Mark): string {
     const spot = this.#markAt[mark];
     if (!spot) return "";
@@ -1768,7 +1793,7 @@ export class ChikyuFlat extends HTMLElement {
     this.#sync();
   }
 
-  /** Which chips to offer: planes when one group with planes is on show and the map is coloured by plane; groups when there are two or more loaded. */
+  /** Which chips to offer: planes when one group with planes is shown and the map is coloured by plane; groups when there are two or more loaded. */
   #shownGroupsForChips(): "planes" | "groups" | "none" {
     const shown = this.#shownGroups();
     if (this.#byPlane(shown) && shown.length === 1 && shown[0]!.clusters.clustered) return "planes";
@@ -2110,7 +2135,7 @@ export class ChikyuFlat extends HTMLElement {
     const step = key === "ArrowRight" || key === "ArrowDown" ? 1 : key === "ArrowLeft" || key === "ArrowUp" ? -1 : key === "PageDown" ? 10 : key === "PageUp" ? -10 : 0;
     if (step === 0 && key !== "Home" && key !== "End") return;
     event.preventDefault();
-    // the satellites on show, from the left of the map to the right
+    // the satellites shown, from the left of the map to the right
     const list: Ref[] = [];
     for (const g of this.#shownGroups()) for (let i = 0; i < g.n; i += 1) if (g.on[i] === 1) list.push({ g, i });
     if (list.length === 0) return;

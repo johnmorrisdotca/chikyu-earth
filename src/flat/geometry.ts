@@ -130,8 +130,8 @@ export function clampView(view: FlatView): FlatView {
  *
  * @param view - The view.
  * @param factor - Above 1 zooms in.
- * @param x - Pixels from the left; the middle when left out.
- * @param y - Pixels from the top; the middle when left out.
+ * @param x - Pixels from the left; the middle by default.
+ * @param y - Pixels from the top; the middle by default.
  * @returns The new view, clamped.
  *
  * @example

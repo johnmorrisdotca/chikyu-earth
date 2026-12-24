@@ -51,7 +51,7 @@ export interface CityFrame {
   height: number;
   /** The Earth's radius on the screen, in CSS pixels. */
   radius: number;
-  /** Writes where a place falls in the box and answers how squarely it faces the viewer: the cosine of the angle between the ground's upward and the line to the viewer, above 0 in sight, 1 at the middle of the disc. */
+  /** Writes where a place falls in the box and answers how squarely it faces the viewer: the cosine of the angle between the ground's upward and the line to the viewer, above 0 in view, 1 at the middle of the disc. */
   project(lon: number, lat: number, out: { x: number; y: number }): number;
 }
 
@@ -74,7 +74,7 @@ export interface CityLayoutOptions {
   facing?: number;
   /**
    * The width of a name as the browser draws it, in the font the name is drawn in (a canvas's `measureText`): the estimate from the length is a floor, and the larger of the two is used. A machine whose font has wider letters than the estimate takes
-   * (a fallback font for Japanese, say) would otherwise lay names over one another. Left out, the estimate alone is used, as in Node.
+   * (a fallback font for Japanese, say) would otherwise lay names over one another. If omitted, the estimate alone is used, as in Node.
    */
   measure?: (text: string) => number;
   /** Boxes another layer's names, rings and marks already take (left, top, width and height from the picture's top left): no name is put over one. */
@@ -117,7 +117,7 @@ export interface CityName {
  */
 export const TIER_RADIUS: Readonly<Record<CityNameTier, number>> = { capitals: 60, "1m": 170, "100k": 420 };
 
-/** The most cities looked at at one draw: the most populous in sight; the rest cannot have room for a name. */
+/** The most cities looked at at one draw: the most populous in view; the rest cannot have room for a name. */
 const CANDIDATES = 400;
 
 /**
@@ -197,7 +197,7 @@ export function nameWidth(text: string, size: number): number {
 }
 
 /**
- * Lays the names out for one draw: the cities in sight, the most important first, each named beside its dot (right, then left, above, below) where no earlier name is in the way; a city with no room is left out, and a city listed twice (the same `id` in two tiers) is named once, from its first entry.
+ * Lays the names out for one draw: the cities in view, the most important first, each named beside its dot (right, then left, above, below) where no earlier name is in the way; a city with no room is left out, and a city listed twice (the same `id` in two tiers) is named once, from its first entry.
  *
  * @param cities - The cities of the tiers shown, the highest rank first (see {@link cityRank}).
  * @param frame - Where the Earth is on the screen.
