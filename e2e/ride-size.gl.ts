@@ -147,6 +147,11 @@ test("no part of the model is drawn outside its box, in either size mode: the fr
   const index = await open(page);
   // nothing chosen: a chosen satellite's ring and name are drawn with the model hidden and not with it, and they are not the model
   await page.locator(SPACE).evaluate((el) => (el as unknown as { selectSatellite(r: unknown): void }).selectSatellite(null));
+  // and no orbit lines: they are worked out again as the page's time passes, not at the same sub-pixel, and the fainter of them are not amber enough for the rule below to leave out
+  await page.locator(SPACE).evaluate((el) => {
+    const stations = (Reflect.get(window, "chikyuSatellites") as { groups: Map<string, unknown> }).groups.get("stations");
+    (el as unknown as { setSatellites(name: string, satellites: unknown, style: { orbits: boolean }): void }).setSatellites("stations", stations, { orbits: false });
+  });
   const shot = (): Promise<string> => page.locator(SPACE).screenshot().then((b) => b.toString("base64"));
   for (const [mode, km] of [["distance", 150], ["distance", 400], ["distance", 1000], ["fixed", 150], ["fixed", 1000], ["fixed", 6000]] as const) {
     // both frames at the same moment: the ground under a camera 150 km up moves tens of pixels a second
