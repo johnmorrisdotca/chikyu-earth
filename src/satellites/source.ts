@@ -1,5 +1,6 @@
 // Your own source of elements: read OMM JSON, OMM CSV or TLE text, and ask for them politely from an address the page's author chose, in the visitor's browser.
 // Nothing here knows an address: the package has no default source, so who may be asked, and on what terms, stays with the page that asks. No dependency; imports on a server.
+import { utcMs } from "../utc.ts";
 import type { ElementSet } from "./types.ts";
 
 /**
@@ -44,7 +45,7 @@ export function toElementSet(record: Record<string, unknown>): ElementSet | stri
   if (typeof record["CLASSIFICATION_TYPE"] === "string" && record["CLASSIFICATION_TYPE"]) out["CLASSIFICATION_TYPE"] = record["CLASSIFICATION_TYPE"];
   for (const key of ["COUNTRY_CODE", "OWNER", "LAUNCH_DATE", "DECAY_DATE"]) if (typeof record[key] === "string" && record[key].trim()) out[key] = record[key].trim();
   const epoch = record["EPOCH"];
-  if (typeof epoch !== "string" || !Number.isFinite(Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(epoch) ? epoch : `${epoch}Z`))) return "the epoch is missing or is not a date";
+  if (typeof epoch !== "string" || !Number.isFinite(utcMs(epoch))) return "the epoch is missing or is not a date";
   out["EPOCH"] = epoch;
   for (const key of NUMBERS) {
     const value = typeof record[key] === "string" && (record[key] as string).trim() !== "" ? Number(record[key]) : record[key];

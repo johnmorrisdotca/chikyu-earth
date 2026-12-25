@@ -1,5 +1,6 @@
 // The record sources of the data door: lists of satellites' orbital elements (`ElementSet`s, the OMM "GP" shape CelesTrak and Space-Track serve), for `<chikyu-passes>`. A page that already reads elements from an address
 // (`fetchElements`) hands the result in as a source by `elementsFrom`, which says whose data it is. Pure: no DOM, no three.js, no satellite.js.
+import { utcMs } from "../utc.ts";
 import { loadRecords, type RecordSource, type RecordsRead, type SourceInfo } from "../data-door.ts";
 import { fetchElements, type FetchElementsOptions } from "../satellites/source.ts";
 import type { ElementSet } from "../satellites/types.ts";
@@ -29,7 +30,7 @@ export const elementNumbers = (set: ElementSet): readonly number[] => [
   set.BSTAR,
   set.MEAN_MOTION_DOT,
   set.MEAN_MOTION_DDOT,
-  Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(set.EPOCH) ? set.EPOCH : `${set.EPOCH}Z`),
+  utcMs(set.EPOCH),
 ];
 
 /** Whether a record is an element set the passes can work from: a name and an epoch that are text, a mean motion above zero and an orbit that is an ellipse. */
@@ -110,7 +111,7 @@ export function elementsFrom(url: string, info: SourceInfo, options: FetchElemen
 
 /** A newer epoch wins: the milliseconds of an element set's epoch, or `-Infinity` for one that does not parse. */
 export const epochOf = (set: ElementSet): number => {
-  const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(set.EPOCH) ? set.EPOCH : `${set.EPOCH}Z`);
+  const ms = utcMs(set.EPOCH);
   return Number.isFinite(ms) ? ms : -Infinity;
 };
 

@@ -1,5 +1,6 @@
 // When a satellite crosses the sky over a place. SGP4 (satellite.js, an optional peer) puts the satellite in the sky, this package's own Sun position says whether the watcher's sky is dark and whether
 // the satellite is in sunlight, and the brightness follows from the standard magnitude. Pure: no DOM, no clock (the window is given), no state; it imports on a server.
+import { utcMs } from "../utc.ts";
 import { ecfToLookAngles, eciToEcf, eciToGeodetic, geodeticToEcf, gstime, json2satrec, sgp4 } from "satellite.js";
 import { inEarthShadow, trackStateOf, type GroundTrackState } from "../flat/track-state.ts";
 import { subsolarPoint } from "../realistic/sun.ts";
@@ -277,14 +278,13 @@ export interface PassWindow {
   to: number;
 }
 
-const epochOf = (text: string): number => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
 
 type Sample = { position: { x: number; y: number; z: number } | false } | null;
 
 /** One satellite seen from one place: the elements, started once, and every question asked of them. */
 function watcher(set: ElementSet, observer: Observer) {
   const rec = json2satrec(set as never);
-  const epoch = epochOf(set.EPOCH);
+  const epoch = utcMs(set.EPOCH);
   const here = { latitude: observer.latitude * RAD, longitude: observer.longitude * RAD, height: (observer.heightM ?? 0) / 1000 };
   const site = geodeticToEcf(here);
   const up = upVector(observer);
@@ -671,7 +671,7 @@ export interface GroundPoint {
  */
 export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepSeconds = 10): GroundPoint[] {
   const rec = json2satrec(set as never);
-  const epoch = epochOf(set.EPOCH);
+  const epoch = utcMs(set.EPOCH);
   const out: GroundPoint[] = [];
   if (!(Math.abs(fromMs) <= LAST_DATE_MS && Math.abs(toMs) <= LAST_DATE_MS)) throw new TypeError("groundTrack needs a first and a last moment: milliseconds since the Unix epoch");
   const step = Math.max(1, Number.isNaN(stepSeconds) ? 10 : stepSeconds) * 1000;
@@ -721,7 +721,7 @@ export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepS
  */
 export function groundTrackState(set: ElementSet, ms: number): GroundTrackState | undefined {
   const rec = json2satrec(set as never);
-  const sample = sgp4(rec, (ms - epochOf(set.EPOCH)) / 60_000) as { position: { x: number; y: number; z: number } | false; velocity: { x: number; y: number; z: number } | false } | null;
+  const sample = sgp4(rec, (ms - utcMs(set.EPOCH)) / 60_000) as { position: { x: number; y: number; z: number } | false; velocity: { x: number; y: number; z: number } | false } | null;
   if (!sample || !sample.position || !sample.velocity || !Number.isFinite(sample.position.x)) return undefined;
   const { position: p, velocity: v } = sample;
   return trackStateOf([p.x, p.y, p.z], [v.x, v.y, v.z], ms);

@@ -1,5 +1,6 @@
 // <chikyu-passes>: the next passes of the ISS (and the other bright satellites) over a place, as a list and a sky dome for the one pressed. Importing registers it once.
 // Nothing runs on a timer: it works the passes out when something it shows changes, and reads the clock once, when it first comes into a page (or never, when `from` is given).
+import { utcMs } from "../utc.ts";
 import { upgradeProperties } from "../upgrade.ts";
 import { adoptStyles } from "../adopt.ts";
 import { fetchElements } from "../satellites/source.ts";
@@ -279,7 +280,7 @@ export class ChikyuPasses extends HTMLElement {
   /** The first moment the list covers, milliseconds since the Unix epoch. */
   get from(): number {
     const given = this.getAttribute("from");
-    const asked = given ? Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(given) || !/T/.test(given) ? given : `${given}Z`) : Number.NaN;
+    const asked = given ? /T/.test(given) ? utcMs(given) : Date.parse(given) : Number.NaN;
     if (Number.isFinite(asked)) return asked;
     // the clock is read once, when the element first needs it
     this.#started ??= Date.now();

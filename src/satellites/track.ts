@@ -1,5 +1,6 @@
 // SGP4 for a group of satellites, kept cheap: the whole group is run at two moments a step apart and every position in between is an interpolation, so the cost is one batch a step
 // (about once a second), never one a frame. satellite.js (MIT) does the SGP4 itself; this file never touches the screen and imports on a server.
+import { utcMs } from "../utc.ts";
 import { constants, json2satrec, sgp4 } from "satellite.js";
 import { CLASS_COLOURS } from "../catalogue/kinds.ts";
 import { classOfElements } from "../catalogue/orbit.ts";
@@ -55,7 +56,7 @@ const dateOf = (text: string | undefined): number => {
   if (t === "") return Number.NaN;
   if (t.length <= 10) return Date.parse(`${t}T00:00:00Z`);
   const iso = t.replace(" ", "T");
-  return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+  return utcMs(iso);
 };
 /** The height, in kilometres above the mean Earth radius, below which a satellite carried far from its elements is taken to have come down: SGP4 has nothing true to say there, and it is never drawn inside the Earth. */
 const LOWEST_ESTIMATE_KM = 120;
@@ -87,7 +88,6 @@ const statedMeanMotion = (nm: number, eccentricity: number, inclination: number)
   return stated;
 };
 
-const epochOf = (text: string): number => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
 
 /**
  * Make a group of satellites from their element sets. Each starts SGP4 once here; one that does not (bad numbers, decayed at its own epoch) is listed in `refused` and left out.
@@ -134,7 +134,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
   const decayOf: number[] = [];
   const refused: RefusedElementSet[] = [];
   for (const set of sets) {
-    const epoch = epochOf(set.EPOCH);
+    const epoch = utcMs(set.EPOCH);
     const refuse = (reason: string): void => void refused.push({ name: set.OBJECT_NAME, noradId: set.NORAD_CAT_ID, reason });
     if (!Number.isFinite(epoch)) {
       refuse("the epoch is not a date");

@@ -1,5 +1,6 @@
 // A satellite's history: a series of element sets, the launch and decay dates, and where it was at any moment from the set nearest that moment. SGP4 is satellite.js (MIT, an optional peer);
 // nothing here fetches anything (the page brings the sets) and nothing touches the screen, so it imports on a server. The space view takes `createHistoryGroup(history)` like any other group.
+import { utcMs } from "../utc.ts";
 import { json2satrec, sgp4 } from "satellite.js";
 import { createSatellites } from "./track.ts";
 import type { ElementSet, SatelliteInfo, Satellites } from "./types.ts";
@@ -194,9 +195,8 @@ const moment = (value: string | number | undefined, end: boolean): number => {
   if (t === "") return Number.NaN;
   if (t.length <= 10) return Date.parse(`${t}T00:00:00Z`) + (end ? DAY_MS - 1 : 0);
   const iso = t.replace(" ", "T");
-  return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+  return utcMs(iso);
 };
-const epochOf = (text: string): number => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
 const placedStatus = (s: HistoryStatus): boolean => s === "backcast" || s === "tracked" || s === "predicted";
 
 /**
@@ -236,7 +236,7 @@ export function createSatelliteHistory(sets: readonly ElementSet[], options: His
   const refused: { noradId: number; epoch: string; reason: string }[] = [];
   const good: { set: ElementSet; epoch: number }[] = [];
   for (const set of sets) {
-    const epoch = epochOf(set.EPOCH);
+    const epoch = utcMs(set.EPOCH);
     if (!Number.isFinite(epoch)) {
       refused.push({ noradId: set.NORAD_CAT_ID, epoch: set.EPOCH, reason: "the epoch is not a date" });
       continue;
@@ -551,7 +551,7 @@ export function altitudeSeries(sets: readonly ElementSet[]): AltitudePoint[] {
   const series: AltitudePoint[] = [];
   const SAMPLES = 24;
   for (const set of sets) {
-    const epochMs = epochOf(set.EPOCH);
+    const epochMs = utcMs(set.EPOCH);
     if (!Number.isFinite(epochMs)) continue;
     try {
       const rec = json2satrec(set as never);

@@ -1,5 +1,6 @@
 // The facts of a group of satellites, calculated from their orbital elements alone: how many, how high, how steep, how quick, and which orbital planes they share. Pure: no DOM, no clock and
 // no dependency (not even satellite.js), so a build step or a server can write "GPS: 6 planes, 20,200 km, 55 degrees" into a page before any script runs.
+import { utcMs } from "../utc.ts";
 import { orbitShape } from "../catalogue/orbit.ts";
 
 const MU = 398_600.4418;
@@ -268,7 +269,7 @@ export function groupFacts(elements: readonly FlatElements[], options: PlaneOpti
     period += shape.periodMinutes;
     speed += Math.sqrt(MU / shape.semiMajorKm);
     if (one.EPOCH) {
-      const epoch = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(one.EPOCH) ? one.EPOCH : `${one.EPOCH}Z`);
+      const epoch = utcMs(one.EPOCH);
       if (Number.isFinite(epoch) && epoch > newest) newest = epoch;
     }
   }

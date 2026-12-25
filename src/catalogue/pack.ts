@@ -1,6 +1,7 @@
 // A packed file of catalogue records: the format a refresh script writes and a page reads (`@johnmorrisdotca/chikyu-earth/catalogue`). A column of each number in the element sets, then the names: about 95 bytes an object, so
 // 32,000 objects are 3 MB and about 1.2 MB gzipped, and 200,000 (the most the data door holds) are about 19 MB. Catalogue numbers are 32-bit, so six-digit and nine-digit numbers are held. Pure: no DOM, no three.js and no Node;
 // the gzip step uses the web's streams, which Node 18 and every current browser have.
+import { utcMs } from "../utc.ts";
 import { MAX_RECORDS } from "../data-door.ts";
 import type { ElementSet } from "../satellites/types.ts";
 import type { ObjectKind } from "./kinds.ts";
@@ -135,7 +136,7 @@ const clean = (text: string | undefined): string => (text ?? NO_TEXT).replace(/[
 function epochMicros(epoch: string): number {
   const match = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(?:Z|[+-]00:?00)?$/.exec(epoch.trim());
   if (!match) {
-    const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(epoch) ? epoch : `${epoch}Z`);
+    const ms = utcMs(epoch);
     return ms * 1000;
   }
   return Date.parse(`${match[1]}Z`) * 1000 + Math.round(Number(`0.${(match[2] ?? "0").slice(0, 6).padEnd(6, "0")}`) * 1e6);

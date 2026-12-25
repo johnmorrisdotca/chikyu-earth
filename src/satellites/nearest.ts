@@ -1,5 +1,6 @@
 // Which satellites are nearest a place, a direction in the sky, or another satellite. Positions come from the group's SGP4 (`exact`), once per call, never on a timer.
 // The Earth-fixed frame is the same turn `groundUnder` uses (src/paint/math.ts): the view's x, y, z, then Greenwich sidereal time.
+import { utcMs } from "../utc.ts";
 import { greenwichSidereal } from "../realistic/sun.ts";
 import type { GeoPoint } from "../types.ts";
 import { LAST_DATE_MS } from "./limits.ts";
@@ -144,7 +145,6 @@ interface Placed {
 }
 
 /** An element set's epoch, milliseconds since the Unix epoch; a text with no zone is read as UTC. */
-const epochOf = (text: string): number => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
 
 function placedAt(group: Satellites, ms: number): Placed[] {
   const out: Placed[] = [];
@@ -152,7 +152,7 @@ function placedAt(group: Satellites, ms: number): Placed[] {
   for (let index = 0; index < group.count; index += 1) {
     if (!group.exact(index, ms, buf)) continue;
     const set = group.sets[index]!;
-    out.push({ index, name: set.OBJECT_NAME, noradId: set.NORAD_CAT_ID, at: fixedKm(buf[0]!, buf[1]!, buf[2]!, ms), uncertaintyKm: uncertaintyOf((ms - epochOf(set.EPOCH)) / 86_400_000) });
+    out.push({ index, name: set.OBJECT_NAME, noradId: set.NORAD_CAT_ID, at: fixedKm(buf[0]!, buf[1]!, buf[2]!, ms), uncertaintyKm: uncertaintyOf((ms - utcMs(set.EPOCH)) / 86_400_000) });
   }
   return out;
 }
@@ -298,7 +298,7 @@ export function closeApproach(group: Satellites, a: number, b: number, from: num
   const refined = apart(mid);
   if (refined !== null && refined < best.kilometres) best = { at: mid, kilometres: refined };
   const age = (index: number): number => {
-    const epoch = epochOf(group.sets[index]!.EPOCH);
+    const epoch = utcMs(group.sets[index]!.EPOCH);
     return uncertaintyOf((best.at - epoch) / 86_400_000);
   };
   return { at: best.at, kilometres: best.kilometres, uncertaintyKm: Math.hypot(age(a), age(b)) };

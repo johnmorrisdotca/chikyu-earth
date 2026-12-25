@@ -1,5 +1,6 @@
 // <chikyu-flat>: satellites on a flat map of the world. A canvas for the map (land, day and night) and a canvas for the dots, the places calculated in the browser by SGP4 (satellite.js, an optional peer) from the elements the page passes in.
 // Nothing runs on a timer when the clock is held, and nothing is drawn at rest, out of view or in a hidden tab. This file registers nothing: `@johnmorrisdotca/chikyu-earth/flat/define` does.
+import { utcMs } from "../utc.ts";
 import { upgradeProperties } from "../upgrade.ts";
 import { geoCircle, geoEquirectangular, geoPath } from "d3-geo";
 import { adoptStyles } from "../adopt.ts";
@@ -164,7 +165,7 @@ const finite = (value: string | null, fallback: number): number => (value === nu
 const readTime = (value: string | null): number | "now" => {
   if (value === null || value.trim() === "" || value.trim().toLowerCase() === "now") return "now";
   const text = value.trim();
-  const ms = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) || !/T/.test(text) ? text : `${text}Z`);
+  const ms = /T/.test(text) ? utcMs(text) : Date.parse(text);
   return Number.isFinite(ms) ? ms : "now";
 };
 const FETCHED = ["elements-src", "airports", "look"];
