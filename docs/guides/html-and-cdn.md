@@ -26,7 +26,7 @@ jsDelivr bundles the package and its dependencies into one module when an addres
 </html>
 ```
 
-The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. Without a version you get the latest one. For a page that must not change unexpectedly, pin a version, as in `@johnmorrisdotca/chikyu-earth@0.79.2/element/+esm`.
+The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. Without a version you get the latest one. For a page that must not change unexpectedly, pin a version, as in `@johnmorrisdotca/chikyu-earth@0.79.3/element/+esm`.
 
 ## From unpkg
 
@@ -77,7 +77,7 @@ jsDelivr bundles three.js into the module for you. To ship less, pass in only th
 
 ## Choosing a CDN version
 
-A CDN address without a version follows the latest release, and this package is 0.x, where a minor version may change behaviour ([upgrading](upgrading.md)). In anything you publish, write an exact version such as `@0.79.2`.
+A CDN address without a version follows the latest release, and this package is 0.x, where a minor version may change behaviour ([upgrading](upgrading.md)). In anything you publish, write an exact version such as `@0.79.3`.
 
 ## Content-Security-Policy
 

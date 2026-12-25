@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.79.3 - 2026-12-25
+
 ### Changed
 
 - The package needs kazoku-ui 1.19.0 or later.
