@@ -167,7 +167,7 @@ export async function refresh(previous: { files: Record<string, GroupFile>; mani
       break;
     }
   }
-  const retrieved = new Date(now).toISOString().slice(0, 16) + "Z";
+  const retrieved = `${new Date(now).toISOString().slice(0, 16)}Z`;
   const built = buildAll((group) => {
     const keys = group.celestrak ? [group.celestrak] : (group.catnr ?? []).map((number) => `catnr-${number}`);
     if (keys.every((key) => got.has(key))) return { raw: keys.flatMap((key) => got.get(key)!), retrieved };
@@ -209,7 +209,7 @@ export async function fillFromSpaceTrack(files: Record<string, GroupFile>, login
   if (needy.length === 0) log.push("Space-Track: not needed, every group is fresh enough");
   else if (!login) log.push(`Space-Track: no login set (SPACETRACK_USER, SPACETRACK_PASSWORD), CelesTrak only; ${needy.length} stale groups keep their last files`);
   else {
-    const retrieved = new Date(now).toISOString().slice(0, 16) + "Z";
+    const retrieved = `${new Date(now).toISOString().slice(0, 16)}Z`;
     try {
       await withSession(login, send, pause, SPACING_MS, async (ask) => {
         for (const group of needy) {

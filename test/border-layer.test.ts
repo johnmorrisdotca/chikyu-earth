@@ -24,7 +24,13 @@ const on = (data: BorderState["data"] = {}): BorderState => ({ ...newBorderState
 test("at a small size only the countries are loaded and drawn: neither the finer outlines nor any region is asked for", { timeout: 30_000 }, async () => {
   let detail = 0;
   let regions = 0;
-  const state = on({ detail: async () => (detail += 1, { features: [] }), regions: async () => (regions += 1, null) });
+  const state = on({ detail: async () => {
+    detail += 1;
+    return { features: [] };
+  }, regions: async () => {
+    regions += 1;
+    return null;
+  } });
   const { layer, until } = make(state);
   layer.sync(view(BORDER_DETAIL_RADIUS - 1));
   await until(() => state.stats.countries > 0);
@@ -69,9 +75,18 @@ test("a loader the page gives is used in place of chizu's, for the countries, th
   const square = (code: string) => ({ features: [{ properties: { code }, geometry: { type: "Polygon", coordinates: [[[139, 35], [140, 35], [140, 36], [139, 36], [139, 35]]] } }] });
   const asked: string[] = [];
   const state = on({
-    countries: async () => (asked.push("countries"), square("JP")),
-    detail: async () => (asked.push("detail"), square("JP")),
-    regions: async (code) => (asked.push(`regions ${code}`), null),
+    countries: async () => {
+      asked.push("countries");
+      return square("JP");
+    },
+    detail: async () => {
+      asked.push("detail");
+      return square("JP");
+    },
+    regions: async (code) => {
+      asked.push(`regions ${code}`);
+      return null;
+    },
   });
   const { layer, until } = make(state);
   layer.sync(view(BORDER_REGIONS_RADIUS));
@@ -84,7 +99,16 @@ test("a loader the page gives is used in place of chizu's, for the countries, th
 
 test("countries off asks for none of them, and regions off asks for no region, however large the Earth", { timeout: 30_000 }, async () => {
   let asked = 0;
-  const state: BorderState = { ...newBorderState(), countries: false, regions: false, data: { countries: async () => (asked += 1, { features: [] }), detail: async () => (asked += 1, { features: [] }), regions: async () => (asked += 1, null) } };
+  const state: BorderState = { ...newBorderState(), countries: false, regions: false, data: { countries: async () => {
+    asked += 1;
+    return { features: [] };
+  }, detail: async () => {
+    asked += 1;
+    return { features: [] };
+  }, regions: async () => {
+    asked += 1;
+    return null;
+  } } };
   const { layer } = make(state);
   layer.sync(view(5000));
   assert.equal(asked, 0);

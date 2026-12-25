@@ -105,7 +105,7 @@ export function showerRate(shower: MeteorShower, ms: number): number {
   const reach = from < 0 ? before : after;
   if (Math.abs(from) > reach) return 0;
   if (reach === 0 || shower.zhr <= FLOOR) return shower.zhr;
-  return shower.zhr * Math.pow(FLOOR / shower.zhr, Math.abs(from) / reach);
+  return shower.zhr * (FLOOR / shower.zhr) ** (Math.abs(from) / reach);
 }
 /** The rate a shower is taken to have on its first and last day, in meteors an hour. */
 const FLOOR = 0.5;

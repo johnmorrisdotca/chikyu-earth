@@ -92,7 +92,9 @@ const inPage = <T, A>(page: Page, fn: (api: Api, arg: A) => T, arg: A): Promise<
   page.locator(SPACE).evaluate((el, [source, value]) => (new Function(`return (${source as string})`)() as (e: unknown, a: unknown) => unknown)(el, value) as never, [fn.toString(), arg] as const) as Promise<T>;
 
 const logOf = (page: Page): Promise<{ type: string; detail: unknown }[]> => page.evaluate(() => (Reflect.get(window, "__log") as { type: string; detail: unknown }[]).slice());
-const clearLog = (page: Page): Promise<void> => page.evaluate(() => void ((Reflect.get(window, "__log") as unknown[]).length = 0));
+const clearLog = (page: Page): Promise<void> => page.evaluate(() => {
+    (Reflect.get(window, "__log") as unknown[]).length = 0;
+  });
 
 /** Where the stations' dots are, in CSS pixels in the element. */
 const dots = (page: Page): Promise<{ index: number; x: number; y: number }[]> =>
@@ -167,7 +169,9 @@ test("no line is drawn at rest unless asked: paths and the chosen orbit are one 
   expect(chosen.paths.drawn).toBe(1);
   expect(chosen.paths.draws).toBe(1);
 
-  const off = await change(page, (api) => void (api.selectedPath = false));
+  const off = await change(page, (api) => {
+    api.selectedPath = false;
+  });
   expect(off.paths.selectedDrawn, "selected-path off: no line").toBe(false);
   expect(off.paths.drawn).toBe(0);
   expect(off.paths.draws).toBe(0);
@@ -289,7 +293,9 @@ test("a mouse is told which path it is on, within 8 px, and when it leaves; noth
   await expect.poll(async () => (await logOf(page)).some((entry) => entry.type === "chikyu-path-hover" && entry.detail === null), { timeout: 20_000 }).toBe(true);
   expect((await statsOf(page)).paths.hover).toBeNull();
 
-  await inPage(page, (api) => void (api.pathHit = 0), null);
+  await inPage(page, (api) => {
+    api.pathHit = 0;
+  }, null);
   expect(await inPage(page, (api) => api.pathAt(0, 0), null)).toBeNull();
   expect(await inPage(page, (api, p: { x: number; y: number }) => api.pathAt(p.x, p.y), { x: hit.x, y: hit.y }), "path-hit 0 turns the test off").toBeNull();
   await page.locator(SPACE).evaluate((el) => el.removeAttribute("path-hit"));
@@ -383,7 +389,9 @@ test("a ride draws the ridden satellite's own orbit in the selected look, and th
   await page.locator(SPACE).evaluate((el) => el.setAttribute("path-hit", "40"));
   expect(await inPage(page, grid, null), "path-hit set: the ridden orbit can be found").toBeGreaterThan(0);
   await page.locator(SPACE).evaluate((el) => el.removeAttribute("path-hit"));
-  const off = await change(page, (api) => void (api.selectedPath = false));
+  const off = await change(page, (api) => {
+    api.selectedPath = false;
+  });
   expect(off.paths.drawn, "selected-path off leaves the ridden orbit out too").toBe(0);
   await change(page, (api) => api.ride(null, {}));
 });

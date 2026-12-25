@@ -122,7 +122,7 @@ export function touches(covered: (x: number, y: number) => boolean, left: number
   if (covered(label.x, label.y)) return true;
   // the ring is drawn a pixel wide and round: eight points of it, a pixel out
   const ring = label.ring + 1;
-  const diagonal = ring * 0.7071;
+  const diagonal = ring * Math.SQRT1_2;
   if (label.ring > 0 && (covered(label.x - ring, label.y) || covered(label.x + ring, label.y) || covered(label.x, label.y - ring) || covered(label.x, label.y + ring) || covered(label.x - diagonal, label.y - diagonal) || covered(label.x + diagonal, label.y - diagonal) || covered(label.x - diagonal, label.y + diagonal) || covered(label.x + diagonal, label.y + diagonal))) return true;
   return Boolean(label.leader) && covered(label.leaderX1, label.leaderY1);
 }

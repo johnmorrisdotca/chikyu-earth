@@ -55,7 +55,7 @@ export function utcOf(given: string): string {
   const zone = ZONES[match[8]!];
   if (zone === undefined) throw new Error(`not a zone: ${text}`);
   const hour = (Number(match[4]) % 12) + (match[7] === "p" ? 12 : 0);
-  return new Date(Date.parse(`${day}T${String(hour).padStart(2, "0")}:${match[5]}:${match[6] ?? "00"}Z`) - zone * 3_600_000).toISOString().slice(0, 19) + "Z";
+  return `${new Date(Date.parse(`${day}T${String(hour).padStart(2, "0")}:${match[5]}:${match[6] ?? "00"}Z`) - zone * 3_600_000).toISOString().slice(0, 19)}Z`;
 }
 
 /** One flight's facts from NASA's page: the orbiter, the launch and landing, the "Mission" line and the crew. The page comes in a few layouts; a key may carry its value or be followed by it. */
@@ -176,7 +176,7 @@ if (import.meta.main) {
     if (!login) throw new Error("no Space-Track login: set SPACETRACK_USER and SPACETRACK_PASSWORD");
     const dir = new URL("../demo/missions/", import.meta.url).pathname;
     mkdirSync(dir, { recursive: true });
-    const retrieved = new Date().toISOString().slice(0, 16) + "Z";
+    const retrieved = `${new Date().toISOString().slice(0, 16)}Z`;
     const made = await withSession(login, realSend, wait, 4000, async (ask) => {
       const catalogue = await ask("/basicspacedata/query/class/satcat/OBJECT_NAME/~~STS%20,~~STS-/OBJECT_TYPE/PAYLOAD/predicates/NORAD_CAT_ID,OBJECT_NAME,OBJECT_ID,LAUNCH,DECAY/orderby/LAUNCH%20asc/format/json");
       const ofFlight = new Map<string, Record<string, unknown>>();

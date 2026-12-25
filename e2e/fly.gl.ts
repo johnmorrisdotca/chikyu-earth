@@ -67,7 +67,9 @@ const record = (space: Locator, reasons = ["fly"]): Promise<void> =>
     document.addEventListener("kazoku-viewchange", listen);
     Reflect.set(window, "__fly", { samples, stop: () => document.removeEventListener("kazoku-viewchange", listen), marks: {} as Record<string, number> });
   }, reasons);
-const mark = (page: Page, name: string): Promise<void> => page.evaluate((key) => void ((Reflect.get(window, "__fly") as { marks: Record<string, number> }).marks[key] = performance.now()), name);
+const mark = (page: Page, name: string): Promise<void> => page.evaluate((key) => {
+    (Reflect.get(window, "__fly") as { marks: Record<string, number> }).marks[key] = performance.now();
+  }, name);
 const samples = (page: Page): Promise<{ samples: { t: number; p: number[]; h: number }[]; marks: Record<string, number> }> =>
   page.evaluate(() => {
     const fly = Reflect.get(window, "__fly") as { samples: { t: number; p: number[]; h: number }[]; stop(): void; marks: Record<string, number> };
@@ -128,7 +130,9 @@ async function stepFor(page: Page, ms: number): Promise<void> {
 /** Step the page's time until something asked of the page has its answer. */
 async function stepWhile<T>(page: Page, going: Promise<T>): Promise<T> {
   let ended = false;
-  const end = (): void => void (ended = true);
+  const end = (): void => {
+      ended = true;
+    };
   going.then(end, end);
   await stepUntil(page, () => ended);
   return going;

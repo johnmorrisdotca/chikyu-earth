@@ -315,7 +315,10 @@ test("the default is the Landsat annual mosaic: its year is not searched for, it
   assert.equal(GIBS_DEFAULT_LAYER, "Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual");
   assert.equal(GIBS_NAMES["landsat"], GIBS_DEFAULT_LAYER);
   const urls: string[] = [];
-  const source = gibsTiles({ time: () => new Date("2026-11-13T12:00:00Z"), fetch: (url) => (urls.push(url), Promise.reject(new Error("offline"))) });
+  const source = gibsTiles({ time: () => new Date("2026-11-13T12:00:00Z"), fetch: (url) => {
+      urls.push(url);
+      return Promise.reject(new Error("offline"));
+    } });
   assert.equal(source.holes, true, "its tiles have holes where there is no data");
   assert.equal(source.grid!.levels.length, 12);
   const keys = source.need({ lonMin: -123.1001, lonMax: -123.0999, latMin: 49.2499, latMax: 49.2501, layer: "day" }, 327_680);
@@ -445,7 +448,10 @@ test("the tiles of a past-end day are NOAA-20's, and the credit line says which 
     now: () => Date.UTC(2026, 10, 17, 12),
     layer: "VIIRS_SNPP_CorrectedReflectance_TrueColor",
     date: "2026-11-10",
-    fetch: (url) => (urls.push(url), Promise.resolve(new Response(new Uint8Array([1]), { status: 200 }))),
+    fetch: (url) => {
+        urls.push(url);
+        return Promise.resolve(new Response(new Uint8Array([1]), { status: 200 }));
+      },
     decode: () => Promise.resolve({ width: 512, height: 512, close() {} }),
   });
   assert.doesNotMatch(source.info.credit.en, /Shown:/, "nothing to say before a tile is named");

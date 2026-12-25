@@ -131,7 +131,7 @@ function fromTle(text: string): ParsedElements {
     const named = i > 0 && !lines[i - 1]!.startsWith("1 ") && !lines[i - 1]!.startsWith("2 ") ? lines[i - 1]!.replace(/^0 /, "").trim() : "";
     const id = Number(one.slice(2, 7));
     const label = named || `NORAD ${id}`;
-    if (!two || !two.startsWith("2 ")) {
+    if (!two?.startsWith("2 ")) {
       skipped.push({ name: label, reason: "the second line is missing" });
       continue;
     }

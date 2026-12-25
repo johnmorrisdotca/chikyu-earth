@@ -108,7 +108,7 @@ export interface MeteorLayer {
  */
 export function streaksPerSecond(meanHourlyRate: number, strength = METEOR_STRENGTH_DEFAULT): number {
   if (!(meanHourlyRate > 0) || !(strength > 0)) return 0;
-  return Math.min(METEORS_PER_SECOND_MAX, BASE_PER_SECOND * Math.pow(meanHourlyRate / SPORADIC_HOURLY_RATE, 0.6)) * Math.min(1, strength);
+  return Math.min(METEORS_PER_SECOND_MAX, BASE_PER_SECOND * (meanHourlyRate / SPORADIC_HOURLY_RATE) ** 0.6) * Math.min(1, strength);
 }
 
 const VERT = /* glsl */ `

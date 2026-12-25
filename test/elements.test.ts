@@ -59,7 +59,9 @@ function madeUpCelesTrak(fail?: { at: number; status: number }) {
     const group = SATELLITE_GROUPS.find((one) => one.celestrak === key) ?? SATELLITE_GROUPS.find((one) => one.catnr?.length);
     return { status: 200, json: async () => madeUp(group!, 3, "2026-11-03T12:00:00") as Raw[] };
   };
-  return { ask, asked, pause: async () => void (pauses += 1), pauses: () => pauses };
+  return { ask, asked, pause: async () => {
+    pauses += 1;
+  }, pauses: () => pauses };
 }
 
 test("the plan asks only CelesTrak, over https, once for each list and once for each single satellite", () => {

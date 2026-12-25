@@ -827,7 +827,10 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
           }
         };
         try {
-          const made = (viaPainter ? painter : plainPainter).make(three, slot.name, { look, invalidate: () => (deps.onBodies?.(), arrivalDraw()), ratio: model.ratio(), maxTexture: deps.cap(), mapped: true });
+          const made = (viaPainter ? painter : plainPainter).make(three, slot.name, { look, invalidate: () => {
+            deps.onBodies?.();
+            return arrivalDraw();
+          }, ratio: model.ratio(), maxTexture: deps.cap(), mapped: true });
           if (typeof (made as Promise<BodyDrawing>).then === "function") {
             // a picture asked for and not yet here is counted, so a page (a test) can tell that more draws are still to come
             model.painted.pending += 1;
@@ -1370,7 +1373,8 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
           if (modelKey !== modelSlot.key) {
             dropModel();
             modelSlot.key = modelKey;
-            const turn = (modelSlot.turn += 1);
+            modelSlot.turn += 1;
+            const turn = modelSlot.turn;
             const adopt = (made: BodyDrawing): void => {
               made.object.matrixAutoUpdate = false;
               made.object.visible = false;
@@ -1458,14 +1462,17 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             for (const name of PLANETS) {
               const p = planets.get(name)!;
               const planet = p.slot.drawing;
-              if (!planet || !planet.object.visible || px[name] < MOON_MIN_PLANET_PX) continue;
+              if (!planet?.object.visible || px[name] < MOON_MIN_PLANET_PX) continue;
               const radius = radiusOf(name);
               for (const site of painter.moons(name, model.time)) {
                 const at: Vec3 = [pos[name][0] + site.offset[0] * radius, pos[name][1] + site.offset[1] * radius, pos[name][2] + site.offset[2] * radius];
                 projected.set(at[0], at[1], at[2]).project(camera);
                 if (projected.z > 1 || Math.abs(projected.x) > 1.25 || Math.abs(projected.y) > 1.25) continue;
                 let held = moonSlots.get(site.name);
-                if (!held) moonSlots.set(site.name, (held = { slot: newSlot(site.name), seen: now }));
+                if (!held) {
+                  held = { slot: newSlot(site.name), seen: now };
+                  moonSlots.set(site.name, held);
+                }
                 held.seen = now;
                 seen.add(site.name);
                 fill(held.slot, true);

@@ -191,7 +191,11 @@ let tagged = 0;
 /** A name for a source object, so that two sources with the same id never share a tile in the page's cache. */
 const tagOf = (source: object): number => {
   let tag = tags.get(source);
-  if (tag === undefined) tags.set(source, (tag = tagged += 1));
+  if (tag === undefined) {
+    tagged += 1;
+    tag = tagged;
+    tags.set(source, tag);
+  }
   return tag;
 };
 
@@ -199,7 +203,7 @@ const tagOf = (source: object): number => {
 function cleanLayer(given: unknown): TileLayer | undefined {
   if (typeof given !== "object" || given === null) return undefined;
   const levels: TileLayer["levels"] = [];
-  for (const entry of (given as { levels?: unknown }).levels instanceof Array ? ((given as { levels: unknown[] }).levels as { level?: unknown; width?: unknown }[]) : []) {
+  for (const entry of Array.isArray((given as { levels?: unknown }).levels) ? ((given as { levels: unknown[] }).levels as { level?: unknown; width?: unknown }[]) : []) {
     if (typeof entry?.level !== "number" || !Number.isInteger(entry.level) || entry.level < 0 || entry.level > 8 || entry.width !== 1024 * 2 ** entry.level) continue;
     levels.push({ level: entry.level, width: entry.width });
   }

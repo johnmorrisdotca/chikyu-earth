@@ -65,7 +65,7 @@ export function bindSatelliteHover(host: SatelliteHoverHost): SatelliteHover {
 
   const showName = (ref: SatelliteRef | null, place: HoverPlace | null): void => {
     const box = host.labelParent();
-    const naming = host.namesOn() && ref && place && place.visible && !same(ref, host.selected()) ? ref : null;
+    const naming = host.namesOn() && ref && place?.visible && !same(ref, host.selected()) ? ref : null;
     if (!box || !naming || !place) {
       hideName(true);
       return;

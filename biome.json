@@ -12,6 +12,9 @@
       "react": "none"
     },
     "rules": {
+      "complexity": {
+        "useLiteralKeys": "off"
+      },
       "style": {
         "noNonNullAssertion": "off"
       },
@@ -22,11 +25,51 @@
   },
   "overrides": [
     {
+      "includes": ["demo/demo.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["e2e/**/*.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/data-door.ts"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noCommaOperator": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/check-standard.mjs"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useTemplate": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["demo/**/*.html"],
       "linter": {
         "rules": {
           "a11y": {
-            "useSemanticElements": "warn"
+            "useSemanticElements": "off"
           }
         }
       }

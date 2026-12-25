@@ -671,7 +671,7 @@ export function createSatelliteLayer(three: Three, scene: THREE.Object3D, state:
       }
     }
     const light = pathState.light;
-    const signature = `${light.on ? `${light.sun}|${light.shadow}` : "-"};` + wanted.map((w) => `${refKey(w.ref)}|${w.name}|${w.style.color}|${w.style.width}|${w.style.opacity}|${w.style.dash ? w.style.dash.join(",") : "-"}|${w.fade}`).join(";");
+    const signature = `${light.on ? `${light.sun}|${light.shadow}` : "-"};${wanted.map((w) => `${refKey(w.ref)}|${w.name}|${w.style.color}|${w.style.width}|${w.style.opacity}|${w.style.dash ? w.style.dash.join(",") : "-"}|${w.fade}`).join(";")}`;
     let dirty = signature !== slotsSignature;
     const old = new Map(slots.map((slot) => [slot.key, slot]));
     let empty = 0;

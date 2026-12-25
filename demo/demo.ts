@@ -386,7 +386,7 @@ if (flat && controls && stage) {
   /** How far out a group goes, in Earth radii (capped at 8, so a few far-out telescopes do not shrink the Earth): from the mean motion and eccentricity of each satellite. */
   const reachOf = (sets: readonly { MEAN_MOTION: number; ECCENTRICITY: number }[]): number => {
     let far = 0;
-    for (const set of sets) far = Math.max(far, 6.62 * Math.pow(1 / set.MEAN_MOTION, 2 / 3) * (1 + set.ECCENTRICITY));
+    for (const set of sets) far = Math.max(far, 6.62 * (1 / set.MEAN_MOTION) ** (2 / 3) * (1 + set.ECCENTRICITY));
     return Math.min(8, far);
   };
   /** Show or hide one group on the space view; the first time, make it. The elements are a snapshot: if it is too old for the date shown, show the day it was downloaded instead. */
@@ -1502,7 +1502,7 @@ if (flat && controls && stage) {
     });
   }
 
-  const isoSecond = (ms: number): string => new Date(ms).toISOString().slice(0, 19) + "Z";
+  const isoSecond = (ms: number): string => `${new Date(ms).toISOString().slice(0, 19)}Z`;
   const localValue = (ms: number): string => {
     const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
     return d.toISOString().slice(0, 16);

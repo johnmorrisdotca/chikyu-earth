@@ -293,7 +293,10 @@ test("C and Shift+C pick the next and the previous figure and send chikyu-sky-pi
     append() {},
     host: {
       addEventListener: (name: string, fn: (event: unknown) => void) => handlers.set(name, [...(handlers.get(name) ?? []), fn]),
-      dispatchEvent: (event: CustomEvent) => (sent.push({ type: event.type, detail: event.detail }), true),
+      dispatchEvent: (event: CustomEvent) => {
+        sent.push({ type: event.type, detail: event.detail });
+        return true;
+      },
       getBoundingClientRect: () => ({ left: 0, top: 0 }),
     },
   } as unknown as ShadowRoot;

@@ -91,7 +91,7 @@ test("the module, the React and the Angular components are valid, and React buil
     const parsed = parseTemplate(/template: `([^`]*)`/.exec(passesCode("angular", c))![1]!, "passes.component.ts");
     assert.deepEqual(parsed.errors ?? [], []);
     const react = passesCode("react", c);
-    const out = await build({ stdin: { contents: `declare module "react" {}\n${react}`, loader: "tsx", resolveDir: process.cwd() }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic", external: [PACKAGE + "/*", "react", "react/*"], logLevel: "silent" });
+    const out = await build({ stdin: { contents: `declare module "react" {}\n${react}`, loader: "tsx", resolveDir: process.cwd() }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic", external: [`${PACKAGE}/*`, "react", "react/*"], logLevel: "silent" });
     assert.ok(out.outputFiles[0]!.text.includes("chikyu-passes"));
   }
 });

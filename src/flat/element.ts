@@ -508,7 +508,7 @@ export class ChikyuFlat extends HTMLElement {
   /** Where a satellite is on the screen as of the last draw, in CSS pixels from the map's top left, or null when it is not drawn (not loaded, filtered out, off the map or too old). */
   placeOf(id: number): { x: number; y: number; lon: number; lat: number; altitudeKm: number } | null {
     const ref = this.#index.get(id);
-    if (!ref || ref.g.on[ref.i] !== 1) return null;
+    if (ref?.g.on[ref.i] !== 1) return null;
     return { x: ref.g.sx[ref.i]!, y: ref.g.sy[ref.i]!, lon: ref.g.lon[ref.i]!, lat: ref.g.lat[ref.i]!, altitudeKm: ref.g.alt[ref.i]! };
   }
 
@@ -732,7 +732,8 @@ export class ChikyuFlat extends HTMLElement {
     const address = this.getAttribute("elements-src");
     if (!address || address === this.#loaded) return;
     this.#loaded = address;
-    const turn = (this.#fetch += 1);
+    this.#fetch += 1;
+    const turn = this.#fetch;
     this.#waiting = true;
     this.#showMessage();
     // one polite request when the element comes into the page: fetchElements keeps the answer and leaves a source that failed alone, and nothing here asks again
@@ -1053,7 +1054,10 @@ export class ChikyuFlat extends HTMLElement {
         const colour = byPlane ? (planeOf[i]! >= 0 ? PLANE_COLOURS[planeOf[i]! % PLANE_COLOURS.length]! : SPARE_COLOUR) : g.colour;
         const key = dimmed[i]! > 0 ? `${colour}~` : colour;
         let list = buckets.get(key);
-        if (!list) buckets.set(key, (list = []));
+        if (!list) {
+          list = [];
+          buckets.set(key, list);
+        }
         list.push(sx[i]!, py);
         // a dot on the map's edge is drawn again at the other side, so it wraps cleanly
         if (sx[i]! < pad && sx[i]! + wrapPx < v.width + pad) list.push(sx[i]! + wrapPx, py);
@@ -1072,7 +1076,10 @@ export class ChikyuFlat extends HTMLElement {
             const y0 = v.height / 2 - (lat0 - v.centerLat) * k;
             if (Math.abs(x0 - sx[i]!) < streakPx * 2 && Math.abs(y0 - py) < streakPx * 2) {
               let trail = streaks.get(colour);
-              if (!trail) streaks.set(colour, (trail = []));
+              if (!trail) {
+                trail = [];
+                streaks.set(colour, trail);
+              }
               trail.push(x0, y0, sx[i]!, py);
             }
           }
@@ -1267,7 +1274,7 @@ export class ChikyuFlat extends HTMLElement {
   #placeMarks(): void {
     const mark = (ring: HTMLElement | undefined, ref: Ref | null): { x: number; y: number } | null => {
       if (!ring) return null;
-      if (!ref || ref.g.on[ref.i] !== 1) {
+      if (ref?.g.on[ref.i] !== 1) {
         ring.hidden = true;
         return null;
       }
@@ -1288,7 +1295,7 @@ export class ChikyuFlat extends HTMLElement {
     const ref = this.#hover ?? picked;
     const airport = this.#hover || named ? null : (this.#airportHover ?? this.#airportShown);
     const where = airport ? { x: airport.x, y: airport.y } : spot && named ? { x: spot.xs[0]!, y: spot.y } : this.#hover ? (over ?? at) : at;
-    if (!where || (!airport && !spot && (!ref || ref.g.on[ref.i] !== 1))) {
+    if (!where || (!airport && !spot && (ref?.g.on[ref.i] !== 1))) {
       tip.hidden = true;
       return;
     }

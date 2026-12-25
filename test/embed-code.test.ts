@@ -91,7 +91,7 @@ test("the module, the React and the Angular components are valid, and React buil
     assert.deepEqual(parsed.errors ?? [], []);
     const react = embedCode("react", c);
     assert.doesNotMatch(react, /style="/, "React takes a style as an object");
-    const out = await build({ stdin: { contents: `declare module "react" {}\n${react}`, loader: "tsx", resolveDir: process.cwd() }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic", external: [PACKAGE + "/*", "react", "react/*"], logLevel: "silent" });
+    const out = await build({ stdin: { contents: `declare module "react" {}\n${react}`, loader: "tsx", resolveDir: process.cwd() }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic", external: [`${PACKAGE}/*`, "react", "react/*"], logLevel: "silent" });
     assert.ok(out.outputFiles[0]!.text.includes("chikyu-earth"));
   }
 });

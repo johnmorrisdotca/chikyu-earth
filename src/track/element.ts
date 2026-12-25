@@ -2,7 +2,7 @@
 // Nothing is drawn at rest, out of view or in a hidden tab. A live clock steps every ten seconds, and only then. No WebGL. This file registers nothing: `@johnmorrisdotca/chikyu-earth/track/define` does.
 import { upgradeProperties } from "../upgrade.ts";
 import type { ChizuOverlay } from "@johnmorrisdotca/chizu";
-import { ChizuMapElement, defineMap } from "@johnmorrisdotca/chizu/element";
+import { type ChizuMapElement, defineMap } from "@johnmorrisdotca/chizu/element";
 import type { ElementSet } from "../satellites/types.ts";
 import { nightSide, trackPicture, type TrackPiece } from "./track.ts";
 

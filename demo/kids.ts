@@ -186,7 +186,7 @@ function build(): HTMLElement {
   const query = new URLSearchParams({ kind: state.kind });
   if (state.kind === "globe") query.set("view", state.view);
   if (state.kind === "country") query.set("c", state.country);
-  if (state.kind === "daynight") query.set("when", new Date(state.when).toISOString().slice(0, 16) + "Z");
+  if (state.kind === "daynight") query.set("when", `${new Date(state.when).toISOString().slice(0, 16)}Z`);
   const built = buildSheet({ ...layout, brand: "Space Program X", packageName: SAY[l].pack, title: made.title, credits: SAY[l].credits, version: __CHIKYU_VERSION__, date: new Date(), address: `${ADDRESS}?${query.toString()}`, pages: [holder] });
   const style = document.createElement("style");
   style.textContent = printCss(layout);
@@ -223,7 +223,8 @@ function fitView(): void {
 
 let token = 0;
 function render(): void {
-  const mine = (token += 1);
+  token += 1;
+  const mine = token;
   for (const refresh of rows) refresh();
   $("#row-view").hidden = state.kind !== "globe";
   $("#row-country").hidden = state.kind !== "country" && state.kind !== "seasons";
@@ -272,7 +273,7 @@ async function showFlag(mine: number): Promise<void> {
 
 function choose(change: Partial<State>): void {
   Object.assign(state, change);
-  const keys: Record<string, string> = { kind: state.kind, view: state.view, c: state.country, when: new Date(state.when).toISOString().slice(0, 16) + "Z", paper: state.paper, type: state.type };
+  const keys: Record<string, string> = { kind: state.kind, view: state.view, c: state.country, when: `${new Date(state.when).toISOString().slice(0, 16)}Z`, paper: state.paper, type: state.type };
   for (const [key, value] of Object.entries(keys)) address.set(key, value);
   render();
 }

@@ -291,7 +291,7 @@ function watcher(set: ElementSet, observer: Observer) {
   /** Altitude, azimuth (degrees), range (km), and the satellite's Earth-fixed position, or undefined where SGP4 gives none. */
   const look = (ms: number) => {
     const sample = sgp4(rec, (ms - epoch) / 60_000) as Sample;
-    if (!sample || !sample.position || !Number.isFinite(sample.position.x)) return undefined;
+    if (!sample?.position || !Number.isFinite(sample.position.x)) return undefined;
     const ecf = eciToEcf(sample.position, gstime(new Date(ms)));
     const angles = ecfToLookAngles(here, ecf);
     return { altitude: angles.elevation / RAD, azimuth: angles.azimuth / RAD, rangeKm: angles.rangeSat, ecf };
@@ -678,7 +678,7 @@ export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepS
   for (let ms = fromMs; ; ms += step) {
     const t = Math.min(ms, toMs);
     const sample = sgp4(rec, (t - epoch) / 60_000) as Sample;
-    if (sample && sample.position && Number.isFinite(sample.position.x)) {
+    if (sample?.position && Number.isFinite(sample.position.x)) {
       const gmst = gstime(new Date(t));
       const place = eciToGeodetic(sample.position, gmst);
       const ecf = eciToEcf(sample.position, gmst);
@@ -722,7 +722,7 @@ export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepS
 export function groundTrackState(set: ElementSet, ms: number): GroundTrackState | undefined {
   const rec = json2satrec(set as never);
   const sample = sgp4(rec, (ms - utcMs(set.EPOCH)) / 60_000) as { position: { x: number; y: number; z: number } | false; velocity: { x: number; y: number; z: number } | false } | null;
-  if (!sample || !sample.position || !sample.velocity || !Number.isFinite(sample.position.x)) return undefined;
+  if (!sample?.position || !sample.velocity || !Number.isFinite(sample.position.x)) return undefined;
   const { position: p, velocity: v } = sample;
   return trackStateOf([p.x, p.y, p.z], [v.x, v.y, v.z], ms);
 }

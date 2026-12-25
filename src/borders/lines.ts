@@ -260,7 +260,7 @@ export function codesNear(boxes: ReadonlyMap<string, readonly [number, number, n
   /** The cosine of the nearest distance from the place to a meridian `apart` degrees away, between two latitudes: the nearest point is where sin(lat) sin(lat0) + cos(lat) cos(lat0) cos(apart) is largest, clamped between them. */
   const nearestOnMeridian = (apart: number, south: number, north: number): number => {
     const best = Math.atan2(sin0, cos0 * Math.cos(apart * RAD)) / RAD;
-    const at = Math.max(south, Math.min(north, best > 90 ? 90 : best < -90 ? -90 : best)) * RAD;
+    const at = Math.max(south, Math.min(north, Math.max(-90, Math.min(90, best)))) * RAD;
     return sin0 * Math.sin(at) + cos0 * Math.cos(at) * Math.cos(apart * RAD);
   };
   const found: string[] = [];

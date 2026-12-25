@@ -48,7 +48,7 @@ test("a satellite is over the ground it should be over: longitude and latitude a
     lon -= 360 * Math.round(lon / 360);
     const rec = json2satrec(group.sets[index] as never);
     const p = sgp4(rec, (ms - ISS_EPOCH) / 60_000);
-    assert.ok(p && p.position);
+    assert.ok(p?.position);
     const geo = eciToGeodetic(p.position, gstime(new Date(ms)));
     let reference = (geo.longitude * 180) / Math.PI;
     reference -= 360 * Math.round(reference / 360);
@@ -243,7 +243,7 @@ test("a streak ends where SGP4 puts the satellite and starts where it was one fr
   const sets = [base, { ...base, NORAD_CAT_ID: 2, INCLINATION: 98.2, RA_OF_ASC_NODE: 40, MEAN_MOTION: 14.9, ECCENTRICITY: 0.001 }, { ...base, NORAD_CAT_ID: 3, INCLINATION: 140, RA_OF_ASC_NODE: 200, MEAN_MOTION: 13, ECCENTRICITY: 0.001 }];
   const group = createSatellites(sets);
   const km = 6371;
-  const ms = Date.parse(base.EPOCH + "Z") + 3_600_000;
+  const ms = Date.parse(`${base.EPOCH}Z`) + 3_600_000;
   const here = new Float64Array(6);
   const there = new Float64Array(6);
   const positions = new Float32Array(group.count * 3);

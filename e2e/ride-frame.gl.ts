@@ -49,7 +49,7 @@ async function change<T>(page: Page, act: (el: HTMLElement, arg: T) => void, arg
   return statsOf(page);
 }
 let moment = 0;
-const step = (page: Page): Promise<Stats> => change(page, (el, t) => Reflect.set(el, "time", t), T0 + (moment += 1) * 1000);
+const step = (page: Page): Promise<Stats> => change(page, (el, t) => Reflect.set(el, "time", t), T0 + ++moment * 1000);
 
 test("the defaults and a page-set share and seat are both in the box: 0.22 and 0.86 along the way it goes, then 0.4 and 1", async ({ page }) => {
   await open(page);

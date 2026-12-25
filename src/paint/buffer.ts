@@ -329,7 +329,7 @@ const scratch = new Float64Array(6);
 /** The ground under the painted satellite at `ms`, or null when it cannot be placed. */
 export function paintedGround(groups: Iterable<[string, { satellites: Satellites }]>, id: string, ms: number): (LonLat & { heightKm: number }) | null {
   const found = findPainted(groups, id);
-  if (!found || !found.satellites.exact(found.index, ms, scratch)) return null;
+  if (!found?.satellites.exact(found.index, ms, scratch)) return null;
   return groundUnder(scratch[0]!, scratch[1]!, scratch[2]!, ms);
 }
 

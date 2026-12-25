@@ -278,7 +278,10 @@ test("3b. the book's remove, enableSource and ownOnly do the same for what a vie
   const day = mine("mine");
   const reads = { count: 0 };
   const sets: ElementSet[] = [element(25544, "2026-11-10T00:00:00")];
-  const records: ElementRecordSource = { kind: "records", info: info("rocks"), records: () => ((reads.count += 1), sets) };
+  const records: ElementRecordSource = { kind: "records", info: info("rocks"), records: () => {
+    reads.count += 1;
+    return sets;
+  } };
   const remove = book.addSource(day.source);
   book.addSource(records);
   await book.ready();

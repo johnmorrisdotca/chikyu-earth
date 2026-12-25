@@ -123,7 +123,10 @@ test("a month of trail from a cold start follows the orbit: samples at most a th
   const times: number[] = [];
   const paint = createPaintState();
   paint.set({ id: "25544", length: "1m" });
-  paint.step(T0 + 40 * DAY, (ms) => (times.push(ms), orbit(ms)), PERIOD);
+  paint.step(T0 + 40 * DAY, (ms) => {
+    times.push(ms);
+    return orbit(ms);
+  }, PERIOD);
   assert.ok(times.length <= 4001, String(times.length));
   assert.ok(times.every((t, i) => i === 0 || Math.abs(t - times[i - 1]!) <= PERIOD / 3 + 1), "no line is a chord across the orbit");
   assert.ok(paint.pixels > 1000);

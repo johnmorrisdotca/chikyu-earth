@@ -34,7 +34,9 @@ const statsOf = (page: Page): Promise<Stats> => page.locator(SPACE).evaluate((el
 const inPage = <T, A>(page: Page, fn: (api: Api, arg: A) => T, arg: A): Promise<T> =>
   page.locator(SPACE).evaluate((el, [source, value]) => (new Function(`return (${source as string})`)() as (e: unknown, a: unknown) => unknown)(el, value) as never, [fn.toString(), arg] as const) as Promise<T>;
 const logOf = (page: Page): Promise<Entry[]> => page.evaluate(() => (Reflect.get(window, "__log") as Entry[]).slice());
-const clearLog = (page: Page): Promise<void> => page.evaluate(() => void ((Reflect.get(window, "__log") as unknown[]).length = 0));
+const clearLog = (page: Page): Promise<void> => page.evaluate(() => {
+    (Reflect.get(window, "__log") as unknown[]).length = 0;
+  });
 
 async function open(page: Page): Promise<void> {
   await page.addInitScript(COUNT_SCRIPT);

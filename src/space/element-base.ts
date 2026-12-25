@@ -12,7 +12,7 @@ import { readCloudFade } from "../realistic/cloud-fade.ts";
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel, type BodyLabelSettings } from "../realistic/body-label.ts";
 import { SKY_ATTRIBUTES, SKY_STYLE } from "../sky/host.ts";
 import type { SkyKeepClear } from "../sky/keep-clear.ts";
-import { type KeepOut } from "../cities/keep-out.ts";
+import type { KeepOut } from "../cities/keep-out.ts";
 import type { SkyLabelStyle } from "../sky/style.ts";
 import { cleanPlaces, readPlaceGroups, readPlaceLayers, type Place, type PlaceLook, type PlaceView } from "../markers/places.ts";
 import { readHereCity } from "../markers/here-city.ts";

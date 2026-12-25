@@ -277,7 +277,7 @@ function nameList(names: readonly string[], lang: Lang): string {
   const shown = names.slice(0, 3);
   const more = names.length - shown.length;
   if (lang === "ja") return shown.join("、") + (more > 0 ? ` ほか ${more}` : "");
-  return shown.length === 1 ? shown[0]! : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)!}` + (more > 0 ? ` (and ${more} more)` : "");
+  return shown.length === 1 ? shown[0]! : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)!}${more > 0 ? ` (and ${more} more)` : ""}`;
 }
 
 /**

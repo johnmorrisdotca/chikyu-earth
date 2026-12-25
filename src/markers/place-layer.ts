@@ -493,7 +493,7 @@ export function createPlaceLayer(box: HTMLElement): PlaceLayer {
     lateItems = [];
     lateOwners = [];
     earlyLabels = 0;
-    if (sprites && sprites.shapes.some((v) => v !== 0)) {
+    if (sprites?.shapes.some((v) => v !== 0)) {
       sprites.shapes.fill(0);
       sprites.shapesVersion += 1;
     }

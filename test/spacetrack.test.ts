@@ -11,7 +11,7 @@ import { madeUp } from "./madeup-elements.ts";
 const RECORDED = JSON.parse(readFileSync(new URL("./recorded/spacetrack-gp-2026-11-08.json", import.meta.url), "utf8")) as Record<string, string>[];
 const LOGIN = { user: "made-up-user", password: "made-up-password" };
 const NOW = Date.parse("2026-11-08T12:00:00Z");
-const hoursAgo = (hours: number): string => new Date(NOW - hours * 3_600_000).toISOString().slice(0, 16) + "Z";
+const hoursAgo = (hours: number): string => `${new Date(NOW - hours * 3_600_000).toISOString().slice(0, 16)}Z`;
 
 interface Made {
   send: Send;
@@ -34,7 +34,9 @@ function madeUpSpaceTrack(options: { loginBody?: string; loginStatus?: number; f
     const ids = /NORAD_CAT_ID\/([\d,]+)\//.exec(url)![1]!.split(",");
     return reply(200, JSON.stringify(ids.map((id, index) => ({ ...RECORDED[index % RECORDED.length]!, NORAD_CAT_ID: id, OBJECT_NAME: `MADE-UP ${id}`, EPOCH: "2026-11-08T04:00:00.000000" }))));
   };
-  return { send, seen, pause: async () => void (pauses += 1), pauses: () => pauses };
+  return { send, seen, pause: async () => {
+    pauses += 1;
+  }, pauses: () => pauses };
 }
 
 /** Group files as CelesTrak's round leaves them, each retrieved `hours` ago. */

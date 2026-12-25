@@ -80,7 +80,7 @@ const statedMeanMotion = (nm: number, eccentricity: number, inclination: number)
   const d1 = (0.75 * constants.j2 * (3 * cos * cos - 1)) / (Math.sqrt(flat) * flat);
   let stated = nm;
   for (let round = 0; round < 6; round += 1) {
-    const ak = Math.pow(constants.xke / stated, 2 / 3);
+    const ak = (constants.xke / stated) ** (2 / 3);
     const del = d1 / (ak * ak);
     const adel = ak * (1 - del * del - del * (1 / 3 + (134 * del * del) / 81));
     stated = nm * (1 + d1 / (adel * adel));
@@ -143,7 +143,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
     try {
       const rec = json2satrec(set as never);
       const start = sgp4(rec, 0) as Sample;
-      if (!start || !start.position || !start.velocity || rec.error !== 0) {
+      if (!start?.position || !start.velocity || rec.error !== 0) {
         refuse("SGP4 could not start from these elements");
         continue;
       }
@@ -221,7 +221,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
     if (rec.bstar === 0) return { rec, startMs: epoch, dx: 0, dy: 0, dz: 0 };
     const startMs = Math.round(epoch + (after ? maxAgeMs : -maxAgeMs));
     const last = sgp4(rec, (startMs - epoch) / 60_000) as Sample;
-    if (!last || !last.position || !Number.isFinite(last.position.x)) return null;
+    if (!last?.position || !Number.isFinite(last.position.x)) return null;
     const mean = last.meanElements;
     const change = mean.nm / rec.no;
     if (!(change <= STEADY_MOST_CHANGE && change >= 1 / STEADY_MOST_CHANGE)) return null;
@@ -240,7 +240,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
         MEAN_MOTION_DDOT: 0,
       } as never);
       const first = sgp4(held, 0) as Sample;
-      if (!first || !first.position || held.error !== 0 || !Number.isFinite(first.position.x)) return null;
+      if (!first?.position || held.error !== 0 || !Number.isFinite(first.position.x)) return null;
       return { rec: held, startMs, dx: last.position.x - first.position.x, dy: last.position.y - first.position.y, dz: last.position.z - first.position.z };
     } catch {
       return null;
@@ -251,11 +251,12 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
     const away = ms - epochs[i]!;
     if (!steady || Math.abs(away) <= maxAgeMs) return sgp4(recs[i]!, away / 60_000) as Sample;
     const made = away > 0 ? steadyAfter : steadyBefore;
-    const held = made[i] === undefined ? (made[i] = makeSteady(i, away > 0)) : made[i]!;
+    if (made[i] === undefined) made[i] = makeSteady(i, away > 0);
+    const held = made[i]!;
     if (held === null) return null;
     const result = sgp4(held.rec, (ms - held.startMs) / 60_000) as Sample;
     const fade = 1 - Math.abs(ms - held.startMs) / STEADY_FADE_MS;
-    if (fade > 0 && result && result.position) {
+    if (fade > 0 && result?.position) {
       result.position.x += held.dx * fade;
       result.position.y += held.dy * fade;
       result.position.z += held.dz * fade;
@@ -297,7 +298,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
       }
       propagations += 1;
       const result = carried(i, ms);
-      const p = result && result.position;
+      const p = result?.position;
       if (!p || !Number.isFinite(p.x) || (isFar(i, ms) && tooLow(p.x / EARTH_RADIUS_KM, p.y / EARTH_RADIUS_KM, p.z / EARTH_RADIUS_KM))) {
         ok[i] = 0;
         continue;
@@ -340,7 +341,7 @@ export function createSatellites(sets: readonly ElementSet[], options: Satellite
     if (epochs[index] === undefined || !usableAt(index, ms)) return false;
     propagations += 1;
     const result = carried(index, ms);
-    if (!result || !result.position || !result.velocity || !Number.isFinite(result.position.x)) return false;
+    if (!result?.position || !result.velocity || !Number.isFinite(result.position.x)) return false;
     if (isFar(index, ms) && tooLow(result.position.x / EARTH_RADIUS_KM, result.position.y / EARTH_RADIUS_KM, result.position.z / EARTH_RADIUS_KM)) return false;
     out[0] = result.position.x / EARTH_RADIUS_KM;
     out[1] = result.position.z / EARTH_RADIUS_KM;

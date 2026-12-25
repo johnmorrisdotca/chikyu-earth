@@ -321,7 +321,8 @@ export class ChikyuPasses extends HTMLElement {
     const address = this.getAttribute("elements-src");
     if (!address || address === this.#loaded) return;
     this.#loaded = address;
-    const turn = (this.#fetch += 1);
+    this.#fetch += 1;
+    const turn = this.#fetch;
     this.#waiting = true;
     // one polite request when the element comes into the page: fetchElements keeps the answer and leaves a source that failed alone, and nothing here asks again
     void fetchElements(address).then(

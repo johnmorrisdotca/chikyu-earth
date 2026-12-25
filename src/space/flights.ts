@@ -75,7 +75,8 @@ export function createFlights<M extends Move>(element: HTMLElement) {
   return {
     /** Notes a new ask; the answer says, later, whether it is still the latest. */
     ask(): () => boolean {
-      const mine = (asks += 1);
+      asks += 1;
+      const mine = asks;
       return () => mine === asks;
     },
     get current(): (M & { finish(reason: Reason): void }) | null {

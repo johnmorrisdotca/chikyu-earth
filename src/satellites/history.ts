@@ -244,7 +244,7 @@ export function createSatelliteHistory(sets: readonly ElementSet[], options: His
     try {
       const rec = json2satrec(set as never);
       const start = sgp4(rec, 0);
-      if (!start || !start.position || rec.error !== 0) {
+      if (!start?.position || rec.error !== 0) {
         refused.push({ noradId: set.NORAD_CAT_ID, epoch: set.EPOCH, reason: "SGP4 could not start from these elements" });
         continue;
       }
@@ -331,7 +331,7 @@ export function createSatelliteHistory(sets: readonly ElementSet[], options: His
     const m = describe(ms);
     if (!placedStatus(m.status)) return m.status;
     const g = groupFor(m.setIndex);
-    if (!g || !g.exact(0, ms, out)) return "unplaceable";
+    if (!g?.exact(0, ms, out)) return "unplaceable";
     return m.status;
   };
   const period = (ms: number): number => {
@@ -375,7 +375,8 @@ export function createSatelliteHistory(sets: readonly ElementSet[], options: His
       return valid === path.length / 3 ? path : path.slice(0, valid * 3);
     },
     get group() {
-      return (group ??= createHistoryGroup(history, { count, list, nearest, groupFor, describe }));
+      group ??= createHistoryGroup(history, { count, list, nearest, groupFor, describe });
+      return group;
     },
   };
   let group: Satellites | undefined;
@@ -561,7 +562,7 @@ export function altitudeSeries(sets: readonly ElementSet[]): AltitudePoint[] {
       let used = 0;
       for (let k = 0; k < SAMPLES; k += 1) {
         const result = sgp4(rec, (k / SAMPLES - 0.5) * periodMin);
-        if (!result || !result.position || !Number.isFinite(result.position.x)) continue;
+        if (!result?.position || !Number.isFinite(result.position.x)) continue;
         sum += Math.hypot(result.position.x, result.position.y, result.position.z);
         used += 1;
       }

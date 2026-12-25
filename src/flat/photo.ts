@@ -316,7 +316,8 @@ export function paintPhoto(ctx: CanvasRenderingContext2D, view: FlatView, pictur
   lines?.();
   if (!sun) return true;
   const weights = nightWeights(sun.lon, sun.lat);
-  const mask = (pictures.mask ??= Object.assign(document.createElement("canvas"), { width: MASK_COLS, height: MASK_ROWS }));
+  pictures.mask ??= Object.assign(document.createElement("canvas"), { width: MASK_COLS, height: MASK_ROWS });
+  const mask = pictures.mask;
   const maskCtx = mask.getContext("2d")!;
   const image = maskCtx.createImageData(MASK_COLS, MASK_ROWS);
   const fill = (alpha: Uint8ClampedArray, rgb: readonly [number, number, number]): ImageData => {
@@ -337,7 +338,8 @@ export function paintPhoto(ctx: CanvasRenderingContext2D, view: FlatView, pictur
   lay(ctx);
   const night = pictures.night;
   if (!night) return true;
-  const scratch = (pictures.scratch ??= document.createElement("canvas"));
+  pictures.scratch ??= document.createElement("canvas");
+  const scratch = pictures.scratch;
   const target = ctx.canvas;
   if (scratch.width !== target.width || scratch.height !== target.height) {
     scratch.width = target.width;

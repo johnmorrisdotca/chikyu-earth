@@ -238,7 +238,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
     if (!others) return;
     for (let i = 0; i < others.length; i += 1) {
       const o = others[i]!;
-      const one = (ext[i] ??= { l: 0, t: 0, r: 0, b: 0 });
+      ext[i] ??= { l: 0, t: 0, r: 0, b: 0 };
+      const one = ext[i]!;
       one.l = o.left;
       one.t = o.top;
       one.r = o.left + o.width;
@@ -388,7 +389,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
     for (const figure of lines.figures) {
       if (figure.end <= figure.start || x < figure.left || x > figure.right || y < figure.top || y > figure.bottom) continue;
       const index = lines.figures.indexOf(figure);
-      const area = areaInHull((hulls[index] ??= hullOf(lines.segments, figure.start, figure.end)), x, y);
+      hulls[index] ??= hullOf(lines.segments, figure.start, figure.end);
+      const area = areaInHull(hulls[index]!, x, y);
       if (area >= 0 && area < smallest) {
         smallest = area;
         nearest = figure.abbreviation;
@@ -484,7 +486,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
   let takenStale = true;
   /** Notes a box among those taken, reusing the objects of the pool. */
   const take = (l: number, t: number, r: number, b: number, abbreviation: string | null): void => {
-    const one = (taken[takenN] ??= { l: 0, t: 0, r: 0, b: 0 });
+    taken[takenN] ??= { l: 0, t: 0, r: 0, b: 0 };
+    const one = taken[takenN]!;
     one.l = l;
     one.t = t;
     one.r = r;
@@ -499,7 +502,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
     if (typeof MutationObserver !== "undefined" && !otherWatch) {
       otherWatch = new MutationObserver((records) => {
         for (const record of records) {
-          if (record.target === canvas || record.target === live || (box && box.contains(record.target))) continue;
+          if (record.target === canvas || record.target === live || box?.contains(record.target)) continue;
           otherStale = true;
           later();
           return;
@@ -512,7 +515,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       if ((el as HTMLElement).hidden) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 && rect.height <= 0) continue;
-      const one = (otherBoxes[otherN] ??= { l: 0, t: 0, r: 0, b: 0 });
+      otherBoxes[otherN] ??= { l: 0, t: 0, r: 0, b: 0 };
+      const one = otherBoxes[otherN]!;
       one.l = rect.left - own.left;
       one.t = rect.top - own.top;
       one.r = rect.right - own.left;
@@ -765,7 +769,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       kept.push({ l: rect.left, t: rect.top, r: rect.right, b: rect.bottom });
       // the boxes of the names that stayed, from the picture's top left, for the constellations' names to keep off
       if (own) {
-        const one = (starBoxes[starN] ??= { l: 0, t: 0, r: 0, b: 0 });
+        starBoxes[starN] ??= { l: 0, t: 0, r: 0, b: 0 };
+        const one = starBoxes[starN]!;
         one.l = rect.left - own.left;
         one.t = rect.top - own.top;
         one.r = rect.right - own.left;

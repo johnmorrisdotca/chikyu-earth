@@ -222,10 +222,11 @@ export function earthTiles(base: string, options: EarthTilesOptions = {}): Earth
     },
     async levels(layer) {
       // read once: a folder that cannot be read is not asked again by this source, so a view at rest sends nothing
-      const asked = (manifest ??= get(`${folder}manifest.json`, { mode: "cors" }).then(
+      manifest ??= get(`${folder}manifest.json`, { mode: "cors" }).then(
         async (response) => (response.ok ? parseManifest(await response.json().catch(() => undefined))?.layers : undefined),
         () => undefined,
-      ));
+      );
+      const asked = manifest;
       const layers = await asked;
       // an answer that was no folder is not kept: the next view of it (a changed source, a new element) asks again, and a view at rest never does
       if (layers === undefined && manifest === asked) manifest = undefined;
