@@ -5,9 +5,6 @@ import type { SatelliteRef } from "../satellites/types.ts";
 import type { SatelliteState } from "./satellite-layer.ts";
 import { capPaths, hitRadius, MAX_PATHS, readPathHit, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
 
-/** The attributes the paths add to an element. */
-export const PATH_ATTRIBUTES = ["selected-path", "path-light", "path-hit", "path-priority"] as const;
-
 /** Which comes first under a pointer: a satellite's `dots` (the default), or `paths` (a path of the page's, unless the dot is of a satellite whose path is listed or that is chosen). Anything else is `dots`. */
 export type PathPriority = "dots" | "paths";
 export const readPathPriority = (value: string | null): PathPriority => (value === "paths" ? "paths" : "dots");

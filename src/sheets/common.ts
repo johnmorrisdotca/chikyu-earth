@@ -63,12 +63,6 @@ export function wrap(text: string, maxMm: number, sizeMm: number): string[] {
 
 export const text = (x: number, y: number, size: number, body: string, extra = ""): string => `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" font-weight="700" fill="#000"${extra}>${esc(body)}</text>`;
 
-/** Lines of words one under the other, left aligned at `x`, the first baseline at `y`; the height they take is `lines * 1.3 * size`. */
-export function paragraph(words: string, x: number, y: number, widthMm: number, sizeMm: number, extra = ""): { markup: string; height: number } {
-  const lines = wrap(words, widthMm, sizeMm);
-  return { markup: lines.map((line, i) => text(x, y + sizeMm * 1.3 * i, sizeMm, line, extra)).join(""), height: lines.length * sizeMm * 1.3 };
-}
-
 export const svgOpen = (width: number, height: number, label: string, id: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(width)} ${n(height)}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(label)}" data-chikyu-sheet="${esc(id)}" font-family="inherit"><title>${esc(label)}</title>`;
 
 /** Lines of words at the foot of a page: the last baseline sits `0.55` of a line above the edge, so the letters that hang below it still fit the room in a font taller than the sheet's own. */
