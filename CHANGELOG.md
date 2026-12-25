@@ -30,6 +30,11 @@
 - Element sets given by property are no longer replaced by an `elements-src` answer that arrives later.
 - A very large `utc-offset` no longer leaves the pass list empty.
 - A satellite group whose id has a colon is named in full, and the chosen satellite is still named after the space view is put back.
+- `paths` and `pathStyles` read as set while a satellite view is out of the page, and `pathHit` reads its attribute there.
+- Markers stay on the realistic Earth when it is moved.
+- A clock started at "now" and held, or running faster, keeps its moment when a view is moved.
+- A `follow` set before the space view is on the page takes effect.
+- The flat map ends a drag when it leaves the page, and its clock no longer jumps by the time it was out.
 
 ## 0.79.2 - 2026-12-24
 

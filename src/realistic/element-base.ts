@@ -16,8 +16,8 @@ import type { SatelliteInfo, SatelliteRef, Satellites } from "../satellites/type
 import { MAX_ORBIT_GROUP, readStreakMax, type SatelliteStyle } from "../space/satellite-layer.ts";
 import { applySatelliteFocus, satelliteEmphasis, satelliteGroupRows, shellRadiusOf, zoomForOrthographicShell, type SatelliteOthers } from "../space/satellite-focus.ts";
 import { claimPress } from "../sky/claim.ts";
-import { bindPaths, emptyPathStats, pointerOf, readPathPriority, type PathControls, type PathStats } from "../space/path-controls.ts";
-import { styleTable, type PathHit, type PathRequest, type PathStyle } from "../space/paths.ts";
+import { bindPaths, emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "../space/path-controls.ts";
+import { readPathHit, styleTable, type PathHit, type PathRequest, type PathStyle } from "../space/paths.ts";
 import { bindSatelliteHover, hoverPathOn, hoverStyleOf, namesOnHover as namesHoverOn, type SatelliteHover } from "../space/satellite-hover.ts";
 import type { AuroraStatus } from "../aurora/forecast.ts";
 import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
@@ -276,8 +276,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #hover: SatelliteHover | undefined;
   #pathControls: PathControls | undefined;
   #pick: string | null = null;
-  /** Paths and looks set while there is nothing to hand them to yet. */
-  #early: ((controls: PathControls) => void)[] = [];
   #reach: string | null = null;
   /** The page has set a `speed` since the element came into the page: for a reader who prefers reduced motion, that is the Play that lets meteors start. */
   #played = false;
@@ -301,7 +299,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
 
   connectedCallback(): void {
     upgradeProperties(this);
-    if (this.#mode === "now") this.#model.time = Date.now();
+    // moved in the page, a clock the reader held or set faster keeps its moment
+    if (this.#mode === "now" && (this.speed === 1 || !this.#stage)) this.#model.time = Date.now();
     this.#last = performance.now();
     this.#applyBodyLabel();
     this.#door.book.ownOnly(this.getAttribute("data") === "own");
@@ -315,6 +314,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     root.innerHTML = `<div id="stage"></div><div id="places"></div><p id="place-live" role="status"></p><div id="overlay"></div><div id="notes"><p id="air-note" hidden></p><p id="meteor-note" hidden></p><p id="finer-credit" hidden></p><p id="aurora-note" role="status" hidden></p></div>`;
     adoptStyles(root, STYLE, this.nonce);
+    // the same box as before, with what the page put on it (markers)
+    if (this.#overlay) root.getElementById("overlay")!.replaceWith(this.#overlay);
     this.#stage = root.getElementById("stage")!;
     this.#overlay = root.getElementById("overlay")!;
     this.#note = root.getElementById("meteor-note")!;
@@ -502,7 +503,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
       pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
       riding: () => false,
     });
-    for (const set of this.#early.splice(0)) set(this.#pathControls);
     this.#pathControls.sync();
     this.#startTick();
     document.addEventListener("visibilitychange", this.#onVisible);
@@ -1947,15 +1947,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   setPaths(list: readonly PathRequest[]): void {
-    if (this.#pathControls) this.#pathControls.setPaths(list);
-    else {
-      const kept = [...list];
-      this.#early.push((controls) => controls.setPaths(kept));
-    }
+    setPathList(this.#model.satellites, list);
+    this.#gate?.soon();
   }
   /** The paths in use, as set (the last 16). Setting it is `setPaths`. */
   get paths(): PathRequest[] {
-    return this.#pathControls?.paths ?? [];
+    return pathList(this.#model.satellites);
   }
   set paths(list: readonly PathRequest[]) {
     this.setPaths(list);
@@ -1977,12 +1974,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   setPathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>, replace = false): void {
-    if (this.#pathControls) this.#pathControls.setStyles(table, replace);
-    else this.#early.push((controls) => controls.setStyles(table, replace));
+    setPathTable(this.#model.satellites, table, replace);
+    this.#gate?.soon();
   }
   /** The table of looks in use, whole: the built-in ones with the page's own over them. A copy. */
   get pathStyles(): Record<string, PathStyle> {
-    return this.#pathControls?.styles ?? styleTable({});
+    return styleTable(this.#model.satellites.paths.overrides);
   }
   set pathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>) {
     this.setPathStyles(table, true);
@@ -2013,7 +2010,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * The test covers the page's paths and the chosen satellite's own orbit, not the part of an orbit the Earth hides, and a satellite's dot under the pointer comes first. In a ride from a satellite the test is off unless the attribute is set.
    */
   get pathHit(): number {
-    return this.#pathControls?.hit ?? 8;
+    return readPathHit(this.getAttribute("path-hit"));
   }
   set pathHit(value: number) {
     if (Number.isFinite(value) && value >= 0) this.setAttribute("path-hit", String(value));

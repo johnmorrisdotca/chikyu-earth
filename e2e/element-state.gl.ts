@@ -99,3 +99,119 @@ for (const [address, tag] of [["/chikyu-earth/?look=realistic", "chikyu-earth-re
     expect(states.filter((state) => state !== "loading" && state !== "live")).toEqual([]);
   });
 }
+
+for (const [address, tag] of [["/chikyu-earth/?look=realistic", "chikyu-earth-realistic"], ["/chikyu-earth/?look=space", "chikyu-space"]] as const) {
+  test(`${tag}: paths, their looks and the hit width read as set while the element is out of the page`, async ({ page }) => {
+    await page.goto(address);
+    await page.waitForFunction((name) => customElements.get(name), tag);
+    const read = await page.evaluate((name) => {
+      const el = document.createElement(name) as HTMLElement & { paths: unknown; pathStyles: Record<string, { color?: string } | undefined>; pathHit: number };
+      const now = () => [el.paths, el.pathStyles["mine"]?.color, el.pathHit];
+      el.paths = [{ id: 25544 }];
+      el.pathStyles = { mine: { color: "#123456" } };
+      el.pathHit = 20;
+      const before = now();
+      document.body.append(el);
+      el.remove();
+      return { before, after: now() };
+    }, tag);
+    const set = [[{ id: 25544 }], "#123456", 20];
+    expect(read).toEqual({ before: set, after: set });
+  });
+
+  test(`${tag}: a clock held or running fast keeps its moment when the element is moved`, async ({ page }) => {
+    await page.goto(address);
+    await page.waitForFunction((name) => customElements.get(name), tag);
+    const read = await page.evaluate(async (name) => {
+      const later = () => new Promise((done) => setTimeout(done, 1200));
+      const held = document.createElement(name) as HTMLElement & { time: number; speed: number };
+      const fast = document.createElement(name) as HTMLElement & { time: number; speed: number };
+      held.setAttribute("speed", "0");
+      fast.setAttribute("speed", "1000");
+      document.body.append(held, fast);
+      const first = held.time;
+      await later();
+      document.body.append(held, fast);
+      const out = { heldMoved: held.time - first, fastAhead: fast.time - Date.now() };
+      held.remove();
+      fast.remove();
+      return out;
+    }, tag);
+    expect(read.heldMoved).toBe(0);
+    expect(read.fastAhead).toBeGreaterThan(500_000);
+  });
+}
+
+test("markers put on the realistic Earth are still on it after it is moved", async ({ page }) => {
+  await page.goto("/chikyu-earth/?look=realistic");
+  await page.waitForFunction(() => customElements.get("chikyu-earth-realistic"));
+  const kept = await page.evaluate(() => {
+    const el = document.createElement("chikyu-earth-realistic") as HTMLElement & { overlay: { overlayRoot: HTMLElement } };
+    document.body.append(el);
+    const mark = document.createElement("i");
+    el.overlay.overlayRoot.append(mark);
+    el.remove();
+    document.body.append(el);
+    const out = mark.isConnected && el.overlay.overlayRoot.contains(mark);
+    el.remove();
+    return out;
+  });
+  expect(kept).toBe(true);
+});
+
+test("a follow set before the space view is on the page turns its camera with the Earth", async ({ page }) => {
+  // with less motion asked for there is no ease to lose
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/chikyu-earth/?look=space");
+  await page.waitForFunction(() => customElements.get("chikyu-space"));
+  await page.evaluate(() => {
+    const el = document.createElement("chikyu-space") as HTMLElement & { follow: number; speed: number };
+    el.id = "early";
+    // an hour a second: the Earth turns fifteen degrees in each
+    el.speed = 3600;
+    el.follow = 1;
+    document.body.prepend(el);
+    window.scrollTo(0, 0);
+  });
+  await page.locator("#early[data-state=live]").waitFor({ timeout: 60_000 });
+  const at = () => page.evaluate(() => (document.getElementById("early") as HTMLElement & { stats: { camera: { position: number[] } } }).stats.camera.position);
+  const turned = (a: number[], b: number[]) => (Math.acos(Math.min(1, a.reduce((sum, n, i) => sum + n * b[i]!, 0) / Math.hypot(...a) / Math.hypot(...b))) * 180) / Math.PI;
+  await page.waitForTimeout(500);
+  const first = await at();
+  await expect.poll(async () => turned(first, await at()), { timeout: 10_000 }).toBeGreaterThan(5);
+});
+
+test("the flat map lets a drag go when it leaves the page, and its clock stands still out of it", async ({ page }) => {
+  await page.goto("/chikyu-earth/flat.html");
+  await page.waitForFunction(() => customElements.get("chikyu-flat"));
+  await page.evaluate(() => {
+    const el = document.createElement("chikyu-flat");
+    el.id = "moved";
+    el.style.width = "600px";
+    document.body.prepend(el);
+    window.scrollTo(0, 0);
+  });
+  const map = page.locator("#moved canvas.dots");
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    const el = document.getElementById("moved")!;
+    el.remove();
+    Reflect.set(window, "__moved", el);
+  });
+  await page.mouse.up();
+  await page.evaluate(() => document.body.prepend(Reflect.get(window, "__moved") as HTMLElement));
+  await page.mouse.move(box.x + 300, box.y + 100, { steps: 4 });
+  expect(await page.evaluate(() => (document.getElementById("moved") as HTMLElement & { center: number }).center)).toBe(0);
+  const moved = await page.evaluate(async (at) => {
+    const el = document.getElementById("moved") as HTMLElement & { time: number; speed: number };
+    el.time = at;
+    el.speed = 100;
+    el.remove();
+    const left = el.time;
+    await new Promise((done) => setTimeout(done, 1000));
+    return el.time - left;
+  }, AT);
+  expect(moved).toBe(0);
+});

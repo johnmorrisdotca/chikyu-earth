@@ -642,9 +642,9 @@ export interface GroundPoint {
  * @param set - The satellite's elements.
  * @param fromMs - The first moment, milliseconds since the Unix epoch.
  * @param toMs - The last moment.
- * @throws {TypeError} When either moment is not a time.
  * @param stepSeconds - Seconds between points (10 by default).
  * @returns The points, in time order; a moment SGP4 gives no place for is left out.
+ * @throws {TypeError} When either moment is not a time.
  *
  * @example
  * ```ts

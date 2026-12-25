@@ -630,6 +630,9 @@ export class ChikyuFlat extends HTMLElement {
     // the pictures are let go with the element, and fetched again if it comes back
     this.#photo?.dispose();
     this.#photo = null;
+    // a drag under way ends with it: the canvas hears no release out of the page
+    this.#pointers.clear();
+    this.#drag = null;
   }
 
   attributeChangedCallback(name: string): void {
@@ -824,7 +827,7 @@ export class ChikyuFlat extends HTMLElement {
     if (this.#paused || this.#speed === 0) {
       // held: the moment stays
     } else if (this.#speed === 1 && this.#mode === "now") this.#time = Date.now();
-    else this.#time += (now - this.#last) * this.#speed;
+    else if (this.#connected) this.#time += (now - this.#last) * this.#speed;
     this.#last = now;
   }
 

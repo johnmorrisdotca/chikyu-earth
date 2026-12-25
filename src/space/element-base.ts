@@ -58,8 +58,8 @@ import { AU_IN_EARTH_RADII, EARTH_RADIUS_KM, frameAt, type PlanetName } from "./
 import { MAX_ORBIT_GROUP, readStreakMax, type SatelliteScreen, type SatelliteStyle } from "./satellite-layer.ts";
 import { applySatelliteFocus, satelliteEmphasis, satelliteGroupRows, shellRadiusOf, zoomForPerspectiveShell, type SatelliteOthers } from "./satellite-focus.ts";
 import { claimPress } from "../sky/claim.ts";
-import { bindPaths, emptyPathStats, pointerOf, readPathPriority, type PathControls, type PathStats } from "./path-controls.ts";
-import { styleTable, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
+import { bindPaths, emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "./path-controls.ts";
+import { readPathHit, styleTable, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
 import { bindSatelliteHover, hoverPathOn, hoverStyleOf, namesOnHover as namesHoverOn, type SatelliteHover } from "./satellite-hover.ts";
 import { clampFollow, retargetFollow } from "./follow.ts";
 import { COMPASS_HTML, COMPASS_STYLE, createCompass, readCompass, readCompassOffset, readCompassPlace, type Compass, type CompassOffset, type CompassPlace } from "./compass.ts";
@@ -481,8 +481,6 @@ export class ChikyuSpace extends HTMLElement {
   #hover: SatelliteHover | undefined;
   #pathControls: PathControls | undefined;
   #pick: string | null = null;
-  /** Paths and looks set while there is nothing to hand them to yet. */
-  #early: ((controls: PathControls) => void)[] = [];
   /** The ease of `follow` from one share to the next, if one is running. */
   #followTimer: ReturnType<typeof setTimeout> | undefined;
   #focusBeforeRide: BodyName = "Earth";
@@ -528,6 +526,8 @@ export class ChikyuSpace extends HTMLElement {
   connectedCallback(): void {
     upgradeProperties(this);
     document.fonts?.addEventListener?.("loadingdone", this.#onFonts);
+    // moved in the page, a clock the reader held or set faster keeps its moment
+    if (this.#mode === "now" && (this.#speed === 1 || !this.#stage)) this.#model.time = Date.now();
     this.#model.stepMs = Math.max(1000, Math.abs(this.#speed) * 1000);
     this.#model.speed = this.#speed;
     if (!this.hasAttribute("role")) {
@@ -683,7 +683,6 @@ export class ChikyuSpace extends HTMLElement {
         this.dispatchEvent(new CustomEvent("chikyu-ready"));
       } else if (this.#state === "loading") this.#set("unavailable");
     });
-    if (this.#mode === "now") this.#model.time = Date.now();
     this.#last = performance.now();
     this.#schedule();
     this.addEventListener("pointerdown", this.#down);
@@ -709,7 +708,6 @@ export class ChikyuSpace extends HTMLElement {
       pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
       riding: () => this.#model.ride !== null,
     });
-    for (const set of this.#early.splice(0)) set(this.#pathControls);
     this.#pathControls.sync();
     // before the shared hands (which hear it after this): a plain wheel in an immersive view zooms
     this.addEventListener("wheel", this.#wheel, { capture: true, passive: false });
@@ -748,8 +746,11 @@ export class ChikyuSpace extends HTMLElement {
     window.removeEventListener("pointerup", this.#up, true);
     clearTimeout(this.#timer);
     this.#timer = undefined;
-    clearTimeout(this.#followTimer);
-    this.#followTimer = undefined;
+    if (this.#followTimer !== undefined) {
+      clearTimeout(this.#followTimer);
+      this.#followTimer = undefined;
+      this.#applyFollow(this.follow);
+    }
     this.#gate?.cancel();
     this.#view?.dispose();
     this.#view = undefined;
@@ -1813,7 +1814,7 @@ export class ChikyuSpace extends HTMLElement {
     }
     const to = clampFollow(next);
     const from = this.#model.follow;
-    const seconds = prefersLessMotion() ? 0 : this.followEase;
+    const seconds = prefersLessMotion() || !this.isConnected ? 0 : this.followEase;
     if (!(seconds > 0) || to === from) {
       this.#applyFollow(to);
       return;
@@ -2894,15 +2895,12 @@ export class ChikyuSpace extends HTMLElement {
    * ```
    */
   setPaths(list: readonly PathRequest[]): void {
-    if (this.#pathControls) this.#pathControls.setPaths(list);
-    else {
-      const kept = [...list];
-      this.#early.push((controls) => controls.setPaths(kept));
-    }
+    setPathList(this.#model.satellites, list);
+    this.#gate?.request();
   }
   /** The paths in use, as set (the last 16). Setting it is `setPaths`. */
   get paths(): PathRequest[] {
-    return this.#pathControls?.paths ?? [];
+    return pathList(this.#model.satellites);
   }
   set paths(list: readonly PathRequest[]) {
     this.setPaths(list);
@@ -2924,12 +2922,12 @@ export class ChikyuSpace extends HTMLElement {
    * ```
    */
   setPathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>, replace = false): void {
-    if (this.#pathControls) this.#pathControls.setStyles(table, replace);
-    else this.#early.push((controls) => controls.setStyles(table, replace));
+    setPathTable(this.#model.satellites, table, replace);
+    this.#gate?.request();
   }
   /** The table of looks in use, whole: the built-in ones with the page's own over them. A copy. */
   get pathStyles(): Record<string, PathStyle> {
-    return this.#pathControls?.styles ?? styleTable({});
+    return styleTable(this.#model.satellites.paths.overrides);
   }
   set pathStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>) {
     this.setPathStyles(table, true);
@@ -2960,7 +2958,7 @@ export class ChikyuSpace extends HTMLElement {
    * The test covers the page's paths and the chosen satellite's own orbit, not the part of an orbit the Earth hides, and a satellite's dot under the pointer comes first. In a ride from a satellite the test is off unless the attribute is set.
    */
   get pathHit(): number {
-    return this.#pathControls?.hit ?? 8;
+    return readPathHit(this.getAttribute("path-hit"));
   }
   set pathHit(value: number) {
     if (Number.isFinite(value) && value >= 0) this.setAttribute("path-hit", String(value));

@@ -3,7 +3,7 @@
 import { TRACK_SHADOW, TRACK_SUNLIT } from "../flat/colours.ts";
 import type { SatelliteRef } from "../satellites/types.ts";
 import type { SatelliteState } from "./satellite-layer.ts";
-import { capPaths, hitRadius, MAX_PATHS, readPathHit, styleTable, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
+import { capPaths, hitRadius, MAX_PATHS, readPathHit, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
 
 /** The attributes the paths add to an element. */
 export const PATH_ATTRIBUTES = ["selected-path", "path-light", "path-hit", "path-priority"] as const;
@@ -46,19 +46,30 @@ export interface PathStats {
 }
 
 export interface PathControls {
-  setPaths(list: readonly PathRequest[]): void;
-  readonly paths: PathRequest[];
-  setStyles(table: Readonly<Record<string, Partial<PathStyle> | null>>, replace?: boolean): void;
-  readonly styles: Record<string, PathStyle>;
   /** Read `selected-path` and `path-hit` again. */
   sync(): void;
   readonly selectedOn: boolean;
-  readonly hit: number;
   at(x: number, y: number, radiusPx?: number, pointer?: PathHit["pointer"]): PathHit | null;
   /** A press that was not a drag, at a point of the element: sends `chikyu-path-click` and answers `true` when a path was under it and no dot was. */
   press(x: number, y: number, pointer: PathHit["pointer"]): boolean;
   stats(): PathStats;
   stop(): void;
+}
+
+/** The page's paths are part of the satellite state, so they are set and read whether or not the element is in a page. */
+export function setPathList(state: SatelliteState, list: readonly PathRequest[]): void {
+  state.paths.requests = list.filter((one) => one && (typeof one.id === "number" || typeof one.id === "string")).map((one) => ({ id: one.id, ...(one.style === undefined ? {} : { style: typeof one.style === "string" ? one.style : { ...one.style } }) }));
+  state.paths.version += 1;
+}
+export const pathList = (state: SatelliteState): PathRequest[] => capPaths(state.paths.requests).kept.map((one) => ({ ...one }));
+export function setPathTable(state: SatelliteState, table: Readonly<Record<string, Partial<PathStyle> | null>>, replace: boolean): void {
+  const next: Record<string, Partial<PathStyle> | null> = replace ? {} : { ...state.paths.overrides };
+  for (const [name, style] of Object.entries(table)) {
+    if (style === null) delete next[name];
+    else next[name] = { ...style };
+  }
+  state.paths.overrides = next;
+  state.paths.version += 1;
 }
 
 export const pointerOf = (event: PointerEvent): PathHit["pointer"] => (event.pointerType === "touch" ? "touch" : event.pointerType === "pen" ? "pen" : "mouse");
@@ -124,27 +135,6 @@ export function bindPaths(host: PathHost): PathControls {
   element.addEventListener("pointercancel", leave);
 
   return {
-    setPaths(list) {
-      state.paths.requests = list.filter((one) => one && (typeof one.id === "number" || typeof one.id === "string")).map((one) => ({ id: one.id, ...(one.style === undefined ? {} : { style: typeof one.style === "string" ? one.style : { ...one.style } }) }));
-      state.paths.version += 1;
-      host.request();
-    },
-    get paths() {
-      return capPaths(state.paths.requests).kept.map((one) => ({ ...one }));
-    },
-    setStyles(table, replace = false) {
-      const next: Record<string, Partial<PathStyle> | null> = replace ? {} : { ...state.paths.overrides };
-      for (const [name, style] of Object.entries(table)) {
-        if (style === null) delete next[name];
-        else next[name] = { ...style };
-      }
-      state.paths.overrides = next;
-      state.paths.version += 1;
-      host.request();
-    },
-    get styles() {
-      return styleTable(state.paths.overrides);
-    },
     sync() {
       const on = element.getAttribute("selected-path") !== "off";
       // the chosen orbit in sunlight and in the Earth's shadow: `path-light="off"` keeps it one colour; the colours are the page's `--chikyu-path-sun` and `--chikyu-path-shadow`
@@ -162,9 +152,6 @@ export function bindPaths(host: PathHost): PathControls {
     },
     get selectedOn() {
       return state.paths.selectedOn;
-    },
-    get hit() {
-      return readPathHit(element.getAttribute("path-hit"));
     },
     at,
     press(x, y, pointer) {
