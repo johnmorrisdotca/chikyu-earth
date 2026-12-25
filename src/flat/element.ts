@@ -1,7 +1,7 @@
 // <chikyu-flat>: satellites on a flat map of the world. A canvas for the map (land, day and night) and a canvas for the dots, the places calculated in the browser by SGP4 (satellite.js, an optional peer) from the elements the page passes in.
 // Nothing runs on a timer when the clock is held, and nothing is drawn at rest, out of view or in a hidden tab. This file registers nothing: `@johnmorrisdotca/chikyu-earth/flat/define` does.
 import { upgradeProperties } from "../upgrade.ts";
-import { geoCircle, geoEquirectangular, geoGraticule10, geoPath } from "d3-geo";
+import { geoCircle, geoEquirectangular, geoPath } from "d3-geo";
 import { adoptStyles } from "../adopt.ts";
 import { footprintAngle, BEAM_ELEVATION } from "../beam/geometry.ts";
 import { orbitShape } from "../catalogue/orbit.ts";
@@ -18,12 +18,15 @@ import { createSatellites } from "../satellites/track.ts";
 import type { ElementSet, Satellites } from "../satellites/types.ts";
 import { GROUP_COLOURS, PLANE_COLOURS, SPARE_COLOUR, TRACK_SHADOW, TRACK_SUNLIT } from "./colours.ts";
 import { clusterPlanes, groupFacts, type GroupFacts, type Plane, type PlaneClusters } from "./facts.ts";
-import { FLATTENED, MAX_ZOOM, clampView, pixelsPerDegree, projectFlat, wrapLongitude, zoomAbout, type FlatView } from "./geometry.ts";
+import { FLATTENED, MAX_ZOOM, clampView, pixelsPerDegree, wrapLongitude, zoomAbout, type FlatView } from "./geometry.ts";
 import { trackStateOfScene, type GroundTrackState } from "./track-state.ts";
 import { airportLine, placeAirports, type Airport, type PlacedAirport } from "./airports.ts";
 import { pointText, placeOver } from "./marks.ts";
-import { PhotoPictures, paintPhoto, readLook, type FlatLook } from "./photo.ts";
+import { PhotoPictures, readLook, type FlatLook } from "./photo.ts";
 import { say, type FlatLang } from "./words.ts";
+import { fillLegend, type LegendEntry } from "./legend.ts";
+import { drawAirportMarks, drawGround, drawHome, drawSun, type MarkSpot } from "./map-picture.ts";
+import { CSS } from "./style.ts";
 
 const RAD = Math.PI / 180;
 /** The most satellites whose footprints are drawn at once when none is chosen. */
@@ -152,12 +155,6 @@ interface Ref {
 /** The marks the map paints into its own picture, which have names and can be pressed. */
 type Mark = "sun" | "home";
 /** Where a mark was painted at the last draw: each copy of the world it shows in, and the place on the Earth. */
-interface MarkSpot {
-  xs: number[];
-  y: number;
-  lon: number;
-  lat: number;
-}
 const sameRef = (a: Ref | null, b: Ref | null): boolean => a === b || (a !== null && b !== null && a.g === b.g && a.i === b.i);
 
 const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -173,76 +170,6 @@ const readTime = (value: string | null): number | "now" => {
 const FETCHED = ["elements-src", "airports", "look"];
 const prefersLessMotion = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hidden = (): boolean => typeof document !== "undefined" && document.visibilityState === "hidden";
-
-const CSS = `
-:host{display:flex;flex-direction:column;gap:8px;color:inherit;font:inherit;container-type:inline-size;min-width:0}
-:host([hidden]){display:none}
-*{box-sizing:border-box}
-.bar{display:grid;gap:6px}
-.bar:empty{display:none}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
-.chips>*{flex:none}
-@container (min-width:600px){.chips{flex-wrap:wrap;overflow:visible}}
-.gap{flex:1 1 0}
-.pair{display:inline-flex;gap:0}
-.pair button:first-child{border-radius:var(--chikyu-flat-button-radius,999px) 0 0 var(--chikyu-flat-button-radius,999px)}
-.pair button:last-child{border-radius:0 var(--chikyu-flat-button-radius,999px) var(--chikyu-flat-button-radius,999px) 0;margin-left:-1px}
-button{font:inherit;color:inherit;background:transparent;border:var(--chikyu-flat-button-border,1px solid color-mix(in srgb,currentColor 35%,transparent));border-radius:var(--chikyu-flat-button-radius,999px);padding:var(--chikyu-flat-button-padding,3px 12px);min-height:var(--chikyu-flat-button-min-height,32px);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-button[aria-pressed="true"]{background:color-mix(in srgb,currentColor 14%,transparent);border-color:currentColor}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible{outline:3px solid #6cd0ff;outline-offset:2px}
-@media (pointer:coarse){button{min-height:var(--chikyu-flat-button-min-height,44px);padding:var(--chikyu-flat-button-padding,6px 14px)}}
-.chip .swatch{width:10px;height:10px;border-radius:50%;background:var(--c,#9aa5b1);flex:none}
-.chip .n{opacity:.7;font-variant-numeric:tabular-nums;font-size:.85em}
-.stage{position:relative;flex:1 1 auto;min-height:0;aspect-ratio:var(--chikyu-flat-aspect,2/1);overflow:hidden;border-radius:var(--chikyu-flat-radius,10px);background:var(--chikyu-flat-sea,#0b1830)}
-@container (max-width:599px){.stage{aspect-ratio:var(--chikyu-flat-aspect-narrow,4/3)}}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.dots{outline:none;cursor:grab;touch-action:pan-y}
-.dots[data-zoomed]{touch-action:none}
-.dots:focus-visible{outline:3px solid #6cd0ff;outline-offset:-3px}
-.ring{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
-.ring.hov{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:1px}
-.ring[hidden],.tip[hidden]{display:none}
-.tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(8,14,28,.94);color:#fff;padding:4px 8px;border-radius:6px;font-size:var(--chikyu-flat-tip-font-size,.85em);line-height:1.3;white-space:nowrap;border:1px solid rgba(255,255,255,.3)}
-.key{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:3px 8px;border-radius:6px;background:rgba(8,14,28,.82);color:#fff;font-size:var(--chikyu-flat-key-font-size,.8em);line-height:1.3;pointer-events:none;max-width:calc(100% - 16px)}
-.key[hidden]{display:none}
-.key span{display:inline-flex;align-items:center;gap:6px}
-.key i{display:inline-block;width:18px;height:0;border-top:3px solid var(--k,#fff);border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-button.mark{position:absolute;left:0;top:0;width:26px;height:26px;min-height:0;margin:-13px 0 0 -13px;padding:0;border:0;border-radius:50%;background:transparent;pointer-events:none}
-button.mark[hidden]{display:none}
-button.mark:focus-visible{outline:3px solid #6cd0ff;outline-offset:0}
-.legend{font-size:var(--chikyu-flat-key-font-size,.85em);line-height:1.3;padding-left:var(--chikyu-flat-key-inset,0)}
-.legend[hidden],.legend ul[hidden]{display:none}
-.legend button{min-height:var(--chikyu-flat-button-min-height,28px);padding:var(--chikyu-flat-button-padding,1px 10px);font-size:inherit}
-@media (pointer:coarse){.legend button{min-height:var(--chikyu-flat-button-min-height,40px)}}
-.legend ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}
-.legend li{display:inline-flex;align-items:center;gap:6px}
-.g{display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;width:30px;height:20px;border-radius:4px;background:var(--chikyu-flat-sea,#0b1830)}
-.g i{display:block;width:7px;height:7px;border-radius:50%;background:var(--c,#9aa5b1)}
-.g.sun::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffd54f;box-shadow:0 0 0 1px rgba(0,0,0,.55)}
-.g.home::before{content:"";width:8px;height:8px;background:#fff;box-shadow:0 0 0 2px #0b1830;transform:rotate(45deg)}
-.g.sat i{width:6px;height:6px}
-.g.airport::before{content:"";width:8px;height:8px;box-sizing:border-box;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #040812}
-.g.faint::before{content:"";width:7px;height:7px;border-radius:50%;background:#9aa5b1;opacity:.45}
-.g.chosen::before{content:"";width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000}
-.g.footprint::before{content:"";width:16px;height:16px;box-sizing:border-box;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(255,255,255,.12)}
-.g.line i{width:20px;height:0;border-radius:2px;background:none;border-top:3px solid var(--c)}
-.g.nasa::before{content:"NASA";font-size:.6em;letter-spacing:.04em;color:#fff}
-.g.day{background:linear-gradient(90deg,#4a73a8,#8fb4e6)}
-.g.night{background:linear-gradient(90deg,#1b2f4d,#030812)}
-.g.night-photo{background:radial-gradient(circle at 70% 55%,#ffd98a 0 1px,transparent 2px),radial-gradient(circle at 40% 40%,#ffe9b8 0 1px,transparent 2px),linear-gradient(90deg,#41648f,#02060f)}
-button.credit{position:absolute;right:8px;bottom:8px;display:block;margin:0;padding:2px 8px;min-height:0;border:0;border-radius:6px;background:rgba(8,14,28,.72);color:#fff;font-size:.7em;line-height:1.3;max-width:calc(100% - 16px);text-align:right;cursor:pointer}
-button.credit .full,button.credit[data-open] .short{display:none}
-button.credit[data-open] .full{display:inline}
-@container (min-width:600px){button.credit{cursor:default}button.credit .short{display:none}button.credit .full{display:inline}}
-@media (pointer:coarse){button.credit{min-height:28px;padding:4px 10px}}
-.credit[hidden]{display:none}
-.msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;color:#cfe0f5;pointer-events:none}
-.msg:empty{display:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-`;
 
 /**
  * The `<chikyu-flat>` custom element: satellites on a flat map of the world, where SGP4 puts them at the time shown. Import `@johnmorrisdotca/chikyu-earth/flat/define` to register the tag. It needs `satellite.js` (an optional peer).
@@ -964,105 +891,11 @@ export class ChikyuFlat extends HTMLElement {
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
     ctx.setTransform(this.#dpr, 0, 0, this.#dpr, 0, 0);
-    ctx.fillStyle = c.sea;
-    ctx.fillRect(0, 0, v.width, v.height);
-    const projection = this.#projection();
-    const path = geoPath(projection, ctx);
-    if (photo) {
-      // NASA's picture on the map, the borders thin and pale on it, then the night (the darkening and the city lights) over both
-      paintPhoto(ctx, v, photo, shade ? sun : null, this.getAttribute("borders") === "off" ? null : () => {
-        ctx.beginPath();
-        path(COUNTRIES as never);
-        ctx.strokeStyle = "rgba(255,255,255,0.32)";
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
-      });
-    } else {
-      ctx.beginPath();
-      path(geoGraticule10());
-      ctx.strokeStyle = c.grid;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.beginPath();
-      path(COUNTRIES as never);
-      ctx.fillStyle = c.land;
-      ctx.fill();
-      ctx.strokeStyle = c.line;
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-    }
-    if (shade) {
-      if (!photo) {
-        // the day side a little lighter, and the night side from the sunset line towards midnight in four bands, each darker
-        ctx.beginPath();
-        path(geoCircle().center([sun.lon, sun.lat]).radius(90).precision(2)());
-        ctx.fillStyle = c.day;
-        ctx.fill();
-        const anti: [number, number] = [wrapLongitude(sun.lon + 180), -sun.lat];
-        ctx.fillStyle = c.night;
-        for (const radius of [90, 96, 102, 108]) {
-          ctx.beginPath();
-          path(geoCircle().center(anti).radius(radius).precision(2)());
-          ctx.fill();
-        }
-      }
-      // the sunrise and sunset line: 90 degrees from the point under the Sun, drawn as a line (not as the edge of a shape, which would be closed along the map's sides)
-      ctx.beginPath();
-      path({ type: "LineString", coordinates: geoCircle().center([sun.lon, sun.lat]).radius(90).precision(2)().coordinates[0]! });
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3.4;
-      ctx.strokeStyle = "rgba(0,0,0,.4)";
-      ctx.stroke();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = c.terminator;
-      ctx.globalAlpha = photo ? 0.75 : 0.95;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = c.night;
-      const at = projectFlat(v, sun.lon, sun.lat);
-      const spot: MarkSpot = { xs: [], y: at.y, lon: sun.lon, lat: sun.lat };
-      for (const x of [at.x, at.x - 360 * pixelsPerDegree(v), at.x + 360 * pixelsPerDegree(v)]) {
-        if (x < -8 || x > v.width + 8) continue;
-        spot.xs.push(x);
-        ctx.beginPath();
-        ctx.arc(x, at.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffd54f";
-        ctx.fill();
-        // over a photo the dot has a dark edge and a pale ring round it, so it reads on cloud, desert and sea
-        ctx.lineWidth = photo ? 2 : 1;
-        ctx.strokeStyle = photo ? "rgba(0,0,0,.75)" : "rgba(0,0,0,.5)";
-        ctx.stroke();
-        if (photo) {
-          ctx.beginPath();
-          ctx.arc(x, at.y, 6.8, 0, Math.PI * 2);
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = "rgba(255,255,255,.85)";
-          ctx.stroke();
-        }
-        ctx.fillStyle = c.night;
-      }
-      if (spot.xs.length > 0) this.#markAt.sun = spot;
-    }
+    const borders = this.getAttribute("borders") !== "off";
+    drawGround(ctx, v, this.#projection(), c, photo, shade ? sun : null, borders);
+    if (shade) this.#markAt.sun = drawSun(ctx, v, sun, c.night, photo !== null);
     this.#drawAirports(ctx, v);
-    if (home) {
-      const at = projectFlat(v, home.lon, home.lat);
-      const wrap = 360 * pixelsPerDegree(v);
-      const spot: MarkSpot = { xs: [], y: at.y, lon: home.lon, lat: home.lat };
-      for (const x of [at.x, at.x - wrap, at.x + wrap]) {
-        if (x < -10 || x > v.width + 10) continue;
-        spot.xs.push(x);
-        ctx.save();
-        ctx.translate(x, at.y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#0b1830";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-4.5, -4.5, 9, 9);
-        ctx.fillRect(-4.5, -4.5, 9, 9);
-        ctx.restore();
-      }
-      if (spot.xs.length > 0) this.#markAt.home = spot;
-    }
+    if (home) this.#markAt.home = drawHome(ctx, v, home);
     this.#placeMarkButtons();
     this.#syncLegend();
   }
@@ -1094,29 +927,7 @@ export class ChikyuFlat extends HTMLElement {
     if (!this.#airports || !this.#airportRows) return;
     const placed = placeAirports(v, this.#airportRows);
     this.#airportAt = placed;
-    const codes = v.zoom >= 4;
-    const dark = this.#look === "photo" && this.#photo?.day != null;
-    ctx.save();
-    ctx.lineJoin = "round";
-    ctx.font = "600 10px system-ui, sans-serif";
-    ctx.textBaseline = "middle";
-    for (const one of placed) {
-      ctx.beginPath();
-      ctx.arc(one.x, one.y, one.airport.tier === 1 ? 3 : 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = dark ? "rgba(0,0,0,.85)" : "rgba(4,8,18,.9)";
-      ctx.stroke();
-      if (codes) {
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "rgba(4,8,18,.8)";
-        ctx.strokeText(one.airport.iata, one.x + 6, one.y);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(one.airport.iata, one.x + 6, one.y);
-      }
-    }
-    ctx.restore();
+    drawAirportMarks(ctx, placed, v.zoom >= 4, this.#look === "photo" && this.#photo?.day != null);
   }
 
   /** The airport drawn nearest to a point, within `reach` pixels. */
@@ -1570,7 +1381,7 @@ export class ChikyuFlat extends HTMLElement {
     const shown = this.#shownGroups();
     const byPlane = this.#byPlane(shown);
     const chosen = this.#selected !== null;
-    const entries: { glyph: string; text: string; colours?: string[] }[] = [];
+    const entries: LegendEntry[] = [];
     if (shade) entries.push({ glyph: "sun", text: say(lang, "keySun") });
     if (this.#home()) entries.push({ glyph: "home", text: say(lang, "keyHome") });
     if (this.#airports) entries.push({ glyph: "airport", text: say(lang, "keyAirport") });
@@ -1587,33 +1398,7 @@ export class ChikyuFlat extends HTMLElement {
     const key = JSON.stringify([lang, open, entries]);
     if (key === this.#legendKey) return;
     this.#legendKey = key;
-    const d = box.ownerDocument;
-    const toggle = d.createElement("button");
-    toggle.type = "button";
-    toggle.setAttribute("part", "button");
-    toggle.dataset["act"] = "key";
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-controls", "legend-list");
-    toggle.setAttribute("aria-label", say(lang, open ? "keyHide" : "keyShow"));
-    toggle.textContent = `${say(lang, "key")} ${open ? "▾" : "▸"}`;
-    const list = d.createElement("ul");
-    list.id = "legend-list";
-    list.setAttribute("aria-label", say(lang, "keyMarks"));
-    list.hidden = !open;
-    for (const entry of entries) {
-      const item = d.createElement("li");
-      const glyph = d.createElement("span");
-      glyph.className = `g ${entry.glyph}`;
-      glyph.setAttribute("aria-hidden", "true");
-      for (const colour of entry.colours ?? []) {
-        const dot = d.createElement("i");
-        dot.style.setProperty("--c", colour);
-        glyph.append(dot);
-      }
-      item.append(glyph, entry.text);
-      list.append(item);
-    }
-    box.replaceChildren(toggle, list);
+    fillLegend(box, lang, open, entries);
     box.lang = lang;
   }
 
