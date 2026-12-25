@@ -598,7 +598,7 @@ export interface PathPoint {
 export function passPath(set: ElementSet, observer: Observer, pass: SatellitePass, stepSeconds = 5): PathPoint[] {
   const w = watcher(set, observer);
   const out: PathPoint[] = [];
-  const step = Math.max(1, stepSeconds) * 1000;
+  const step = Math.max(1, Number.isNaN(stepSeconds) ? 5 : stepSeconds) * 1000;
   for (let ms = pass.start.ms; ; ms += step) {
     const t = Math.min(ms, pass.end.ms);
     const at = w.look(t);

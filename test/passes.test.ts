@@ -293,3 +293,9 @@ test("a span without an end is refused, a pass table for no moment is empty, and
   }
   assert.deepEqual(groundTrack(set, FROM, FROM + 60_000, NaN), groundTrack(set, FROM, FROM + 60_000));
 });
+
+test("a path with a step that is not a number takes the default step", () => {
+  const place = { latitude: 51.5074, longitude: -0.1278, heightM: 10 };
+  const pass = findPasses(setOf(25544), place, { from: FROM, to: TO }, { all: true })[0]!;
+  assert.deepEqual(passPath(setOf(25544), place, pass, Number.NaN), passPath(setOf(25544), place, pass));
+});
