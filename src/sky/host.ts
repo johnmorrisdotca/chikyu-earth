@@ -981,7 +981,8 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
   /** Lays the names and lines out for the last frame, and draws them. */
   function compute(): void {
     const frame = last;
-    if (!frame || !module) return;
+    // a load that ends after `dispose` must not watch or listen again
+    if (!frame || !module || gone.signal.aborted) return;
     if (usedLang !== undefined && options.language() !== usedLang) configure();
     const discs = frame.discs;
     covered = frame.covered ?? (discs.length === 0 ? undefined : (x, y) => discs.some((d) => (x - d.x) * (x - d.x) + (y - d.y) * (y - d.y) <= d.radius * d.radius));

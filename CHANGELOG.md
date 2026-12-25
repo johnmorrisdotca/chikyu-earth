@@ -13,6 +13,7 @@
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer.
 - `closeApproach` also throws a `TypeError` for a span without an end, and states its uncertainty for a moment before the elements' epoch as it does after it (it stated 1 km).
 - `nearest` and `within` answer a direction in the sky in degrees when no `by` is given (they returned nothing).
+- A globe taken away while the star names are still loading no longer lays them out, watches or listens after its removal.
 - `passPath` takes its default step when the step is not a number (it ran without end).
 - `chikyu-passes` keeps the keyboard's focus and the list's scroll when a pass is pressed.
 - `markers.update` reaches a label already on screen, and nothing is drawn or claimed after `detach()`.

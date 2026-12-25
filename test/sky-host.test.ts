@@ -366,3 +366,22 @@ test("a host that is let go takes its listeners off the element", async () => {
   host.dispose();
   assert.deepEqual([...live.values()].filter((count) => count !== 0), []);
 });
+
+test("a host disposed of while hoshi-stars is loading draws nothing when the load ends", async () => {
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const host = createSkyHost({
+    root,
+    attribute: (name) => (name === "star-names" ? "12" : null),
+    language: () => "en",
+    onError: (error) => assert.fail(String(error)),
+    loadFont: () => held,
+  });
+  host.frame(frame);
+  await wait(100);
+  host.dispose();
+  release();
+  await wait(100);
+  assert.equal(host.stats.renders, 0);
+  assert.equal(host.stats.names, 0);
+});
