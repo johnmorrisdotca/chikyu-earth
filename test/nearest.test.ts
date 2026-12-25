@@ -112,3 +112,24 @@ test("the closest approach is found between the samples, not only at one", () =>
   // the uncertainty is the elements' age (about 1 km each at their epoch), not how far the samples were apart
   assert.ok(found.uncertaintyKm >= 1 && found.uncertaintyKm < 5, String(found.uncertaintyKm));
 });
+
+const recordedIss = (): ElementSet => (JSON.parse(readFileSync(new URL("./recorded/passes-elements-2026-11-09.json", import.meta.url), "utf8")) as { sets: ElementSet[] }).sets.find((set) => set.NORAD_CAT_ID === 25544)!;
+
+test("a direction in the sky is answered in degrees when no `by` is given", () => {
+  const iss = recordedIss();
+  const found = nearest(createSatellites([iss]), { azimuth: 0, elevation: 90, observer: { lon: 0, lat: 0 } }, { date: Date.parse(`${iss.EPOCH}Z`) });
+  assert.equal(found.length, 1);
+  assert.ok(Number.isFinite(found[0]!.angle));
+  assert.equal(found[0]!.distance, undefined);
+});
+
+test("a close approach refuses a span without an end, and dates the uncertainty either side of the epoch", () => {
+  const iss = recordedIss();
+  const group = createSatellites([iss, { ...iss, NORAD_CAT_ID: 2, MEAN_ANOMALY: (iss.MEAN_ANOMALY + 1) % 360 }]);
+  const epoch = Date.parse(`${iss.EPOCH}Z`);
+  assert.throws(() => closeApproach(group, 0, 1, epoch, Number.POSITIVE_INFINITY), TypeError);
+  assert.throws(() => closeApproach(group, 0, 1, Number.NEGATIVE_INFINITY, epoch), TypeError);
+  assert.equal(closeApproach(group, 0, 1, epoch, Number.NaN), null);
+  const before = closeApproach(group, 0, 1, epoch - 10 * 86_400_000, epoch - 10 * 86_400_000 + 60_000)!;
+  assert.ok(before.uncertaintyKm > 15, String(before.uncertaintyKm));
+});

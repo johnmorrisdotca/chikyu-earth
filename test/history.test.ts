@@ -202,3 +202,7 @@ test("altitudeSeries gives the mean height at each set's epoch, oldest first, an
   assert.equal(series[2]!.noradId, 25544);
   assert.deepEqual(altitudeSeries([]), []);
 });
+
+test("a moment that is not a number is not placed", () => {
+  assert.equal(createSatelliteHistory([iss]).describe(Number.NaN).status, "unplaceable");
+});

@@ -319,7 +319,7 @@ export function createSatelliteHistory(sets: readonly ElementSet[], options: His
     const epochMs = i < 0 ? 0 : epochs[i]!;
     const distanceDays = i < 0 ? 0 : Math.abs(ms - epochMs) / DAY_MS;
     let status: HistoryStatus;
-    if (i < 0) status = "unplaceable";
+    if (i < 0 || Number.isNaN(ms)) status = "unplaceable";
     else if (ms < launchAt) status = "before-launch";
     else if (ms > decayAt) status = "decayed";
     else if (ms > epochs[count - 1]!) status = "predicted";
@@ -452,7 +452,6 @@ function createHistoryGroup(history: SatelliteHistory, inner: Inner): Satellites
     estimated: () => dimmed[0] === 2 && shown[0] === 1,
     setStep(ms) {
       step = ms;
-      for (let i = 0; i < inner.count; i += 1) inner.groupFor(i)?.setStep(ms);
     },
     at(ms, out) {
       const m = choose(ms);

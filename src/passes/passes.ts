@@ -3,13 +3,12 @@
 import { ecfToLookAngles, eciToEcf, eciToGeodetic, geodeticToEcf, gstime, json2satrec, sgp4 } from "satellite.js";
 import { inEarthShadow, trackStateOf, type GroundTrackState } from "../flat/track-state.ts";
 import { subsolarPoint } from "../realistic/sun.ts";
-import { DEFAULT_DIM_AFTER_DAYS, DEFAULT_MAX_AGE_DAYS } from "../satellites/limits.ts";
+import { DEFAULT_DIM_AFTER_DAYS, DEFAULT_MAX_AGE_DAYS, LAST_DATE_MS } from "../satellites/limits.ts";
 import type { ElementSet } from "../satellites/types.ts";
 import { magnitude, STANDARD_MAGNITUDES } from "./magnitudes.ts";
 
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
-const LAST_DATE_MS = 8.64e15;
 /** The Earth's equatorial radius, kilometres (WGS84): the radius of the shadow's cylinder. */
 const EARTH_RADIUS_KM = 6378.137;
 /** The Sun's altitude at sunrise and sunset, degrees: its upper edge on the horizon, with the usual refraction. Below it begins civil twilight. */

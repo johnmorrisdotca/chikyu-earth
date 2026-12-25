@@ -35,3 +35,6 @@ export const DEFAULT_DIM_AFTER_DAYS = 14;
  * ```
  */
 export const MAX_SATELLITE_SPEED = 60;
+
+/** The last moment a `Date` can hold, milliseconds: a span that reaches further has no end. */
+export const LAST_DATE_MS = 8.64e15;

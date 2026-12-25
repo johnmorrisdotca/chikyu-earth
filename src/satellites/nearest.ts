@@ -2,13 +2,14 @@
 // The Earth-fixed frame is the same turn `groundUnder` uses (src/paint/math.ts): the view's x, y, z, then Greenwich sidereal time.
 import { greenwichSidereal } from "../realistic/sun.ts";
 import type { GeoPoint } from "../types.ts";
+import { LAST_DATE_MS } from "./limits.ts";
 import type { Satellites } from "./types.ts";
 
 /** The sphere the positions use, kilometres, the same one `groundUnder` uses. */
 const EARTH_KM = 6371;
 const RAD = Math.PI / 180;
 /** A rough uncertainty: 1 km at the epoch, and 1 km more for each day the elements have aged. Not a published covariance. */
-const uncertaintyOf = (ageDays: number): number => 1 + Math.max(0, ageDays);
+const uncertaintyOf = (ageDays: number): number => 1 + Math.abs(ageDays);
 
 /**
  * How many neighbours `nearest` returns when `count` is left out.
@@ -181,7 +182,8 @@ const scoreOf = (placed: Placed, target: NearestTarget, by: "sky" | "space", obs
 };
 
 function rank(rows: Placed[], target: NearestTarget, options: NearestOptions): Neighbour[] {
-  const by = options.by ?? "space";
+  // a direction has no distance, so it is always answered as an angle
+  const by = "azimuth" in target ? "sky" : (options.by ?? "space");
   const count = options.count ?? NEAREST_COUNT;
   const self = "satellite" in target ? rows.find((row) => row.index === target.satellite) : undefined;
   const hits: Neighbour[] = [];
@@ -255,6 +257,7 @@ export function within(group: Satellites, target: NearestTarget, radius: number,
  * @param to - The end.
  * @param stepMs - The sample step, at least 1000.
  * @returns The closest moment, or null when either satellite cannot be placed.
+ * @throws {TypeError} when the span has no end (`from` or `to` is past the last date).
  *
  * @example
  * ```ts
@@ -265,6 +268,7 @@ export function within(group: Satellites, target: NearestTarget, radius: number,
  * ```
  */
 export function closeApproach(group: Satellites, a: number, b: number, from: number, to: number, stepMs = 60_000): { at: number; kilometres: number; uncertaintyKm: number } | null {
+  if (Math.abs(from) > LAST_DATE_MS || Math.abs(to) > LAST_DATE_MS) throw new TypeError("closeApproach needs a span with an end: `from` and `to` in milliseconds since the Unix epoch");
   const step = Math.max(1000, stepMs);
   const bufA = new Float64Array(6);
   const bufB = new Float64Array(6);
