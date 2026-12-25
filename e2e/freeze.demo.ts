@@ -518,6 +518,7 @@ test("the planets: the Sun, planets, Pluto and moons painted, the looks switched
     for (const [name, look] of [["Shaded", "realistic"], ["Painted", "painted"], ["Plain", "plain"], ["Painted", "painted"]] as const) {
       await pick(name);
       await expect.poll(async () => (await bodies()).look, { timeout: 15_000 }).toBe(look);
+      if (look === "plain") await expect.poll(async () => (await bodies()).moons, { timeout: 15_000, message: "the plain look keeps no painted moon" }).toBe(0);
       await page.waitForTimeout(500);
     }
     await page.waitForTimeout(1500);

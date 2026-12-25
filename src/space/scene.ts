@@ -1443,6 +1443,15 @@ export function createSpaceItem(model: SpaceModel, deps: SpaceDeps): Item3D<Thre
             const p = planets.get(name)!;
             p.slot.drawing?.update?.({ toSun: p.toSun, ms: model.time, radiusPx: px[name], view: bodyView });
           }
+          // the plain look paints no moon: those painted under the look before are let go
+          if (lookNow() === "plain" && moonSlots.size > 0) {
+            for (const held of moonSlots.values()) empty(held.slot);
+            moonSlots.clear();
+            model.painted.held = 0;
+            model.painted.moons = 0;
+            tally();
+            deps.onBodies?.();
+          }
           if (painter.moons && lookNow() !== "plain") {
             const now = performance.now();
             const seen = new Set<string>();
