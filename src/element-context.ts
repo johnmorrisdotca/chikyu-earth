@@ -16,3 +16,17 @@ export function writeNote(note: HTMLElement, text: string, lang: "en" | "ja", hi
   if (note.lang !== lang) note.lang = lang;
   if (note.hidden !== hidden) note.hidden = hidden;
 }
+
+/** The least time between two `chikyu-timechange` events while time runs: a few a second at most, however fast the picture is drawn. */
+const TIME_EVENT_MS = 250;
+
+/** Tells the page the moment shown: at most four times a second while time runs (`running`, and not from a hidden tab), and once, at once, when it holds. */
+export function createTimeTeller(element: Element): (running: boolean, time: number) => void {
+  let told = -Infinity;
+  return (running, time) => {
+    const now = performance.now();
+    if (running && (now - told < TIME_EVENT_MS || document.visibilityState === "hidden")) return;
+    told = running ? now : -Infinity;
+    element.dispatchEvent(new CustomEvent("chikyu-timechange", { detail: { time, running } }));
+  };
+}

@@ -4,7 +4,7 @@ import { upgradeProperties } from "../upgrade.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { carryControls, wrapYaw, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
-import { languageOf, tellError, writeNote } from "../element-context.ts";
+import { languageOf, tellError, writeNote, createTimeTeller } from "../element-context.ts";
 import type { GeoPoint } from "../types.ts";
 import { airFor, readAirThickness } from "../realistic/air.ts";
 import { readCamera, readCentre, readLight, readTime } from "../realistic/attributes.ts";
@@ -58,12 +58,15 @@ import { trailOrbits } from "./trail.ts";
 import { createFlights, HANDS, planDescent, type Move } from "./flights.ts";
 import { flyAim, flyAt, flyDistance, flyLonLat, flyStill, planFly, type FlyPhase, type FlyPoint } from "./fly.ts";
 import { AU_IN_EARTH_RADII, EARTH_RADIUS_KM, frameAt, type PlanetName } from "./ephemeris.ts";
-import { MAX_ORBIT_GROUP, readStreakMax, type SatelliteScreen, type SatelliteStyle } from "./satellite-layer.ts";
-import { applySatelliteFocus, satelliteEmphasis, satelliteGroupRows, shellRadiusOf, zoomForPerspectiveShell, type SatelliteOthers } from "./satellite-focus.ts";
+import { readStreakMax, type SatelliteScreen, type SatelliteStyle } from "./satellite-layer.ts";
+import { bindSatellitePointer } from "./satellite-pointer.ts";
+import { estimateOf, fastestDrawn, putGroup, readEstimateFar, refIn, satelliteFigures, satellitesDrawn, setEstimateFar, takeGroup } from "./satellite-groups.ts";
+import { viewBarOf } from "../view-bar.ts";
+import { applySatelliteFocus, satelliteGroupRows, shellRadiusOf, zoomForPerspectiveShell, type SatelliteOthers } from "./satellite-focus.ts";
 import { claimPress } from "../sky/claim.ts";
-import { bindPaths, emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "./path-controls.ts";
+import { emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "./path-controls.ts";
 import { readPathHit, styleTable, type PathHit, type PathRequest, type PathStyle } from "./paths.ts";
-import { bindSatelliteHover, hoverPathOn, hoverStyleOf, namesOnHover as namesHoverOn, type SatelliteHover } from "./satellite-hover.ts";
+import { hoverPathOn, namesOnHover as namesHoverOn, type SatelliteHover } from "./satellite-hover.ts";
 import { clampFollow, retargetFollow } from "./follow.ts";
 import { COMPASS_HTML, COMPASS_STYLE, createCompass, readCompass, readCompassOffset, readCompassPlace, type Compass, type CompassOffset, type CompassPlace } from "./compass.ts";
 import type { RideUp } from "./north-up.ts";
@@ -323,10 +326,7 @@ const readNumber = (value: string | null, fallback: number, min: number, max: nu
 const EARTH_RATE = 360 / 86_164.0905;
 /** The fastest a satellite orbits, degrees a second (a low orbit: 88 minutes). */
 const SATELLITE_RATE = 360 / (88 * 60);
-const SATELLITE_COLORS = ["#ffd54f", "#7fd4ff", "#ff8fa3", "#9ef0a8"];
 const REAL_TIME_TICK_MS = 60_000;
-/** The least time between two `chikyu-timechange` events while time runs: a few a second at most, however fast the picture is drawn. */
-const TIME_EVENT_MS = 250;
 /**
  * Tilt to the poles. The zoom is the camera's distance: a millionth of Fit takes in the whole solar system (the views of the planets and their distances need that much), and 2.5 times is as close as the Earth's 4096 pixel picture and the body textures stay sharp.
  * Riding at a body looking at the Earth, the zoom only changes the camera's field of view: 0.5 to 40.
@@ -450,7 +450,7 @@ export class ChikyuSpace extends HTMLElement {
   #state: SpaceState = "loading";
   #timer: ReturnType<typeof setTimeout> | undefined;
   #last = 0;
-  #announced = -Infinity;
+  #announce = createTimeTeller(this);
   #pool = new Map<BodyName, HTMLElement>();
   #places: Record<BodyName, BodyPlace | null> | undefined;
   #chosenLabel: HTMLElement | undefined;
@@ -602,29 +602,9 @@ export class ChikyuSpace extends HTMLElement {
     this.#last = performance.now();
     this.#schedule();
     this.addEventListener("pointerdown", this.#down);
-    this.#hover = bindSatelliteHover({
-      element: this,
-      state: this.#model.satellites,
-      pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
-      place: (ref) => this.placeSatellite(ref),
-      name: (ref) => this.satelliteInfo(ref)?.name,
-      selected: () => this.selectedSatellite,
-      request: () => this.#gate?.request(),
-      labelParent: () => this.#labelBox ?? null,
-      pathOn: () => hoverPathOn(this.getAttribute("hover-path"), this.getAttribute("names-on-hover")),
-      namesOn: () => namesHoverOn(this.getAttribute("names-on-hover")),
-      style: () => hoverStyleOf(this),
-    });
-    this.#hover.sync();
-    this.#pathControls = bindPaths({
-      element: this,
-      state: this.#model.satellites,
-      request: () => this.#gate?.request(),
-      pathAt: (x, y, radius) => this.#model.pathAt?.(x, y, radius) ?? null,
-      pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
-      riding: () => this.#model.ride !== null,
-    });
-    this.#pathControls.sync();
+    const pointer = bindSatellitePointer({ element: this, model: this.#model, request: () => this.#gate?.request(), labelParent: () => this.#labelBox ?? null, riding: () => this.#model.ride !== null });
+    this.#hover = pointer.hover;
+    this.#pathControls = pointer.paths;
     // before the shared hands (which hear it after this): a plain wheel in an immersive view zooms
     this.addEventListener("wheel", this.#wheel, { capture: true, passive: false });
     this.addEventListener("keydown", this.#faceKey);
@@ -1129,7 +1109,7 @@ export class ChikyuSpace extends HTMLElement {
       phase: options.phase,
       to,
       held,
-      bar: this.#bar(),
+      bar: viewBarOf(this),
       heightKm: () => this.#heightKm(),
       show: (point, final) => this.#flyView(point, final, this.#model.lookBase!, lifts),
       goesOn: () => this.#model.lookBase !== null && this.#model.lookBase !== undefined && !this.#model.ride,
@@ -1609,7 +1589,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#last = performance.now();
     this.#schedule();
     this.#gate?.request();
-    if (this.#speed === 0 && was !== 0) this.#announce(false);
+    if (this.#speed === 0 && was !== 0) this.#announce(false, this.#model.time);
   }
 
   get scale(): ScaleMode {
@@ -1721,15 +1701,9 @@ export class ChikyuSpace extends HTMLElement {
    * The controls that are driving this view: a `<kazoku-view-controls for="...">` bound to it (it is then the only input, and its controller holds the yaw and tilt), else the element's built-in controls.
    */
   #controls(): { set(view: { yaw: number; tilt: number; zoom: number }, final: boolean, why: string): void } | undefined {
-    const bar = this.#bar();
+    const bar = viewBarOf(this);
     const held = bar ? (Reflect.get(bar, "controller") as { set(view: unknown, final: boolean, why: string): void } | undefined) : undefined;
     return held ?? this.#hands?.controller;
-  }
-
-  /** The `<kazoku-view-controls for="...">` bound to this view, when there is one. */
-  #bar(): Element | null {
-    if (!this.hasAttribute("data-kazoku-bar") || !this.id) return null;
-    return (this.getRootNode() as Document | ShadowRoot).querySelector?.(`kazoku-view-controls[for="${CSS.escape(this.id)}"]`) ?? null;
   }
 
   /** The body the camera looks at: at zoom 1 it fills the view; the yaw and tilt turn the camera round it. */
@@ -2338,28 +2312,13 @@ export class ChikyuSpace extends HTMLElement {
   }
 
   setSatellites(group: string, satellites: Satellites | null, style: Partial<SatelliteStyle> = {}): void {
-    const groups = this.#model.satellites.groups;
     if (satellites === null) {
-      groups.delete(group);
-      if (this.#model.satellites.selected?.group === group) this.#model.satellites.selected = null;
-      if (this.#model.satellites.focus?.name === group) {
-        this.#model.satellites.focus = null;
+      if (takeGroup(this.#model.satellites, group)) {
         this.#restoreFocusView();
         this.dispatchEvent(new CustomEvent("chikyu-satellite-focus", { detail: { group: null, count: 0 }, bubbles: true, composed: true }));
       }
-      if (this.#model.satellites.hover.ref?.group === group) {
-        this.#model.satellites.hover.ref = null;
-        this.#model.satellites.hover.fade = 0;
-      }
     } else {
-      const was = groups.get(group);
-      groups.set(group, {
-        satellites,
-        color: style.color ?? was?.color ?? SATELLITE_COLORS[groups.size % SATELLITE_COLORS.length]!,
-        size: style.size ?? was?.size ?? 3,
-        orbits: (style.orbits ?? was?.orbits ?? false) && satellites.count <= MAX_ORBIT_GROUP,
-        visible: was?.visible ?? true,
-      });
+      putGroup(this.#model.satellites, group, satellites, style);
       if (typeof this.hasAttribute === "function" && this.hasAttribute("estimate-far")) satellites.estimateFar = this.estimateFar;
     }
     // a group's index may now be a different satellite, so a cached name for that ref is no longer its name
@@ -2536,8 +2495,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /** Mark one satellite: a larger ring round it, its orbit drawn, and its name beside it. `null` lets it go. */
   selectSatellite(ref: SatelliteRef | null): void {
-    const found = ref ? this.#model.satellites.groups.get(ref.group) : undefined;
-    this.#model.satellites.selected = ref && found && ref.index >= 0 && ref.index < found.satellites.count ? { group: ref.group, index: ref.index } : null;
+    this.#model.satellites.selected = refIn(this.#model.satellites, ref);
     if (this.#chosenLabel) this.#chosenLabel.hidden = true;
     this.#gate?.request();
   }
@@ -2561,23 +2519,15 @@ export class ChikyuSpace extends HTMLElement {
    * ```
    */
   get estimateFar(): boolean | "steady" {
-    const value = this.getAttribute("estimate-far");
-    if (value === null || value === "off") return false;
-    return value.trim().toLowerCase() === "steady" ? "steady" : true;
+    return readEstimateFar(this.getAttribute("estimate-far"));
   }
   set estimateFar(value: boolean | "steady") {
     if (value === "steady") this.setAttribute("estimate-far", "steady");
     else if (value) this.setAttribute("estimate-far", "");
     else this.removeAttribute("estimate-far");
   }
-  /** What an event says of a satellite's place: whether it is an estimate, and how far the moment shown is from its elements' own, in days. */
-  #estimateOf(ref: SatelliteRef): { estimated: boolean; estimatedDays: number } {
-    const info = this.#model.satellites.groups.get(ref.group)?.satellites.info(ref.index, this.#model.time);
-    return { estimated: info?.estimated ?? false, estimatedDays: info?.estimatedDays ?? 0 };
-  }
   #applyEstimate(): void {
-    const on = this.estimateFar;
-    for (const group of this.#model.satellites.groups.values()) group.satellites.estimateFar = on;
+    setEstimateFar(this.#model.satellites, this.estimateFar);
     this.#gate?.request();
   }
 
@@ -2794,13 +2744,13 @@ export class ChikyuSpace extends HTMLElement {
     for (const m of marks) {
       const key = `${m.ref.group}:${m.ref.index}`;
       now.set(key, m.visible);
-      if (this.#markSeen.get(key) !== m.visible && (this.#markSeen.has(key) || m.visible)) this.dispatchEvent(new CustomEvent("chikyu-satellite-visibility", { detail: { ref: m.ref, visible: m.visible, ...this.#estimateOf(m.ref) }, bubbles: true, composed: true }));
+      if (this.#markSeen.get(key) !== m.visible && (this.#markSeen.has(key) || m.visible)) this.dispatchEvent(new CustomEvent("chikyu-satellite-visibility", { detail: { ref: m.ref, visible: m.visible, ...estimateOf(this.#model.satellites, m.ref, this.#model.time) }, bubbles: true, composed: true }));
     }
     for (const [key, was] of this.#markSeen) {
       if (!now.has(key) && was) {
         const at = key.lastIndexOf(":");
         const [group, index] = [key.slice(0, at), key.slice(at + 1)];
-        this.dispatchEvent(new CustomEvent("chikyu-satellite-visibility", { detail: { ref: { group: group!, index: Number(index) }, visible: false, ...this.#estimateOf({ group: group!, index: Number(index) }) }, bubbles: true, composed: true }));
+        this.dispatchEvent(new CustomEvent("chikyu-satellite-visibility", { detail: { ref: { group: group!, index: Number(index) }, visible: false, ...estimateOf(this.#model.satellites, { group: group!, index: Number(index) }, this.#model.time) }, bubbles: true, composed: true }));
       }
     }
     this.#markSeen = now;
@@ -2967,17 +2917,7 @@ export class ChikyuSpace extends HTMLElement {
 
   #satelliteStats(): SatelliteStats {
     const drawn = this.#model.satellites.drawn;
-    let propagations = 0;
-    let lastBatchMs = 0;
-    let maxBatchMs = 0;
-    for (const group of this.#model.satellites.groups.values()) {
-      propagations += group.satellites.propagations;
-      lastBatchMs = Math.max(lastBatchMs, group.satellites.timing.lastBatchMs);
-      maxBatchMs = Math.max(maxBatchMs, group.satellites.timing.maxBatchMs);
-    }
-    let epochMs = 0;
-    for (const group of this.#model.satellites.groups.values()) epochMs = Math.max(epochMs, group.satellites.newestEpochMs);
-    return { groups: this.#model.satellites.groups.size, placed: drawn.placed, segments: drawn.segments, tooFast: drawn.tooFast, dotScale: drawn.dotScale, longestStreakPx: drawn.longestStreakPx, streakCapPx: drawn.streakCapPx, weight: drawn.weight, fade: drawn.fade, earthPx: drawn.earthPx, epochMs, propagations, lastBatchMs, maxBatchMs, updateMs: drawn.updateMs, maxUpdateMs: drawn.maxUpdateMs, averageUpdateMs: drawn.updates ? drawn.totalMs / drawn.updates : 0, updates: drawn.updates, selectedRing: drawn.selectedRing, hoverPath: drawn.hoverPath, hoverOpacity: drawn.hoverOpacity, selectedOpacity: drawn.selectedOpacity, orbitLines: drawn.orbitLines, estimated: drawn.estimated, trailPoints: drawn.trailPoints, trailBuilds: drawn.trailBuilds };
+    return { ...satelliteFigures(this.#model.satellites), trailPoints: drawn.trailPoints, trailBuilds: drawn.trailBuilds };
   }
 
   // --- the game clock ----------------------------------------------------------------------------------------------------------------------------
@@ -2987,16 +2927,9 @@ export class ChikyuSpace extends HTMLElement {
     return Number.isFinite(value) ? value : 1;
   }
 
-  /** Is anything shown that moves faster than the Earth turns: a group of satellites, including above the interpolation limit where they are drawn as streaks? */
-  #satellitesMoving(): boolean {
-    for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn && group.satellites.count > 0) return true;
-    return false;
-  }
-
   /** The fastest a satellite shown moves, in Earth radii for each second of game time: the fastest the groups report between their two SGP4 moments, or, before they have any (and above the interpolation limit, where they do not), a low orbit's. */
   #satelliteRate(): number {
-    let most = 0;
-    for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn) most = Math.max(most, group.satellites.fastest);
+    const most = fastestDrawn(this.#model.satellites);
     return most > 0 && Math.abs(this.#speed) <= SMOOTH_UP_TO ? most : SATELLITE_RATE * RAD;
   }
 
@@ -3009,7 +2942,7 @@ export class ChikyuSpace extends HTMLElement {
     clearTimeout(this.#timer);
     this.#timer = undefined;
     if (!this.isConnected || this.#speed === 0) return;
-    const satellites = this.#satellitesMoving();
+    const satellites = satellitesDrawn(this.#model.satellites);
     const riding = this.#model.ride !== null;
     const speed = Math.abs(this.#speed);
     const radius = this.#model.drawn?.radiusPx ?? 200;
@@ -3031,20 +2964,12 @@ export class ChikyuSpace extends HTMLElement {
     this.#last = now;
   }
 
-  /** Tell the page the moment shown: at most four times a second while time runs (`running`, and not from a hidden tab), and once, at once, when it holds. */
-  #announce(running: boolean): void {
-    const now = performance.now();
-    if (running && (now - this.#announced < TIME_EVENT_MS || document.visibilityState === "hidden")) return;
-    this.#announced = running ? now : -Infinity;
-    this.dispatchEvent(new CustomEvent("chikyu-timechange", { detail: { time: this.#model.time, running } }));
-  }
-
   #tick = (): void => {
     this.#advance(performance.now());
     this.#gate?.request();
     this.#schedule();
     this.dispatchEvent(new CustomEvent("chikyu-time", { detail: { time: this.#model.time } }));
-    this.#announce(this.#speed !== 0);
+    this.#announce(this.#speed !== 0, this.#model.time);
   };
 
   // --- labels --------------------------------------------------------------------------------------------------------------------------------------
@@ -3122,7 +3047,7 @@ export class ChikyuSpace extends HTMLElement {
     const satellite = this.#model.pick?.(x, y, 12);
     if (satellite) {
       claimPress(event);
-      this.dispatchEvent(new CustomEvent("chikyu-satellite-click", { detail: { ...satellite, info: this.satelliteInfo(satellite), ...this.#estimateOf(satellite) }, bubbles: true, composed: true }));
+      this.dispatchEvent(new CustomEvent("chikyu-satellite-click", { detail: { ...satellite, info: this.satelliteInfo(satellite), ...estimateOf(this.#model.satellites, satellite, this.#model.time) }, bubbles: true, composed: true }));
       return;
     }
     const place = this.#placeHost.layer?.pick(x, y);

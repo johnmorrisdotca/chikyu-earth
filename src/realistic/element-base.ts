@@ -4,7 +4,7 @@
 import { upgradeProperties } from "../upgrade.ts";
 import { carryControls, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
-import { languageOf, tellError, writeNote } from "../element-context.ts";
+import { languageOf, tellError, writeNote, createTimeTeller } from "../element-context.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
 import type { GeoPoint, GlobeView } from "../types.ts";
 import { airFor, readAirThickness } from "./air.ts";
@@ -15,12 +15,15 @@ import { cameraCentre, type CameraMode, createEarthItem, discRadius, lookAt, new
 
 import { createPaintState, paintedGround, paintedPeriod, type PaintSpec } from "../paint/buffer.ts";
 import type { SatelliteInfo, SatelliteRef, Satellites } from "../satellites/types.ts";
-import { MAX_ORBIT_GROUP, readStreakMax, type SatelliteStyle } from "../space/satellite-layer.ts";
-import { applySatelliteFocus, satelliteEmphasis, satelliteGroupRows, shellRadiusOf, zoomForOrthographicShell, type SatelliteOthers } from "../space/satellite-focus.ts";
+import { readStreakMax, type SatelliteStyle } from "../space/satellite-layer.ts";
+import { bindSatellitePointer } from "../space/satellite-pointer.ts";
+import { estimateOf, fastestDrawn, putGroup, readEstimateFar, refIn, satelliteFigures, satellitesDrawn, setEstimateFar, takeGroup } from "../space/satellite-groups.ts";
+import { viewBarOf } from "../view-bar.ts";
+import { applySatelliteFocus, satelliteGroupRows, shellRadiusOf, zoomForOrthographicShell, type SatelliteOthers } from "../space/satellite-focus.ts";
 import { claimPress } from "../sky/claim.ts";
-import { bindPaths, emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "../space/path-controls.ts";
+import { emptyPathStats, pathList, pointerOf, readPathPriority, setPathList, setPathTable, type PathControls, type PathStats } from "../space/path-controls.ts";
 import { readPathHit, styleTable, type PathHit, type PathRequest, type PathStyle } from "../space/paths.ts";
-import { bindSatelliteHover, hoverPathOn, hoverStyleOf, namesOnHover as namesHoverOn, type SatelliteHover } from "../space/satellite-hover.ts";
+import { hoverPathOn, namesOnHover as namesHoverOn, type SatelliteHover } from "../space/satellite-hover.ts";
 import type { AuroraStatus } from "../aurora/forecast.ts";
 import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
 import { readMeteorStrength } from "../meteors/strength.ts";
@@ -93,8 +96,6 @@ const RAD = Math.PI / 180;
 /** The Sun and the clouds are re-placed this often at real time: 15 degrees an hour is 0.25 degree a minute. */
 const LIVE_TICK_MS = 60_000;
 const MIN_TICK_MS = 1000;
-/** The least time between two `chikyu-timechange` events while time runs: a few a second at most, however fast the picture is drawn. */
-const TIME_EVENT_MS = 250;
 /** How fast the Sun moves round the Earth, degrees a second of real time (the light, the night side and the clouds' drift all follow it). */
 const SUN_RATE = 360 / 86_400;
 /** Tilt to the poles; zoom from a tenth of Fit, which leaves the whole Earth small in the view, to 5 times: the package's own pictures are sharp to about 5 times. */
@@ -106,7 +107,6 @@ type Flight = Move & { why: "fly" | "place"; box: { width: number; height: numbe
 const readDrift = (value: string | null): number => (value !== null && Number.isFinite(Number(value)) ? Number(value) : 0);
 /** The fastest a satellite orbits, degrees a second (a low orbit: 88 minutes). */
 const SATELLITE_RATE = 360 / (88 * 60);
-const SATELLITE_COLORS = ["#ffd54f", "#7fd4ff", "#ff8fa3", "#9ef0a8"];
 type SatelliteStats = { groups: number; placed: number; segments: number; tooFast: boolean; dotScale: number; longestStreakPx: number; streakCapPx: number; weight: number; fade: number; earthPx: number; epochMs: number; propagations: number; lastBatchMs: number; maxBatchMs: number; updateMs: number; maxUpdateMs: number; averageUpdateMs: number; updates: number; selectedRing: boolean; hoverPath: boolean; hoverOpacity: number; selectedOpacity: number; orbitLines: number; estimated: number };
 
 const readRatio = (value: string | null): number | undefined => {
@@ -175,7 +175,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #speed: number | null = null;
   /** The page's own clock, in milliseconds, at the last step. */
   #last = 0;
-  #announced = -Infinity;
+  #announce = createTimeTeller(this);
   /** The finer imagery (NASA's tile service), one source while the attributes stay the same. Off unless `tiles-finer="gibs"`. */
   #finerHold = createFinerHolder(() => new Date(this.#model.time), () => this.#gate?.soon());
   #finerNote: HTMLElement | undefined;
@@ -365,29 +365,9 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.setView(state, info.final);
       },
     });
-    this.#hover = bindSatelliteHover({
-      element: this,
-      state: this.#model.satellites,
-      pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
-      place: (ref) => this.placeSatellite(ref),
-      name: (ref) => this.satelliteInfo(ref)?.name,
-      selected: () => this.selectedSatellite,
-      request: () => this.#gate?.soon(),
-      labelParent: () => this.#overlay ?? null,
-      pathOn: () => hoverPathOn(this.getAttribute("hover-path"), this.getAttribute("names-on-hover")),
-      namesOn: () => namesHoverOn(this.getAttribute("names-on-hover")),
-      style: () => hoverStyleOf(this),
-    });
-    this.#hover.sync();
-    this.#pathControls = bindPaths({
-      element: this,
-      state: this.#model.satellites,
-      request: () => this.#gate?.soon(),
-      pathAt: (x, y, radius) => this.#model.pathAt?.(x, y, radius) ?? null,
-      pick: (x, y) => this.#model.pick?.(x, y, 12) ?? null,
-      riding: () => false,
-    });
-    this.#pathControls.sync();
+    const pointer = bindSatellitePointer({ element: this, model: this.#model, request: () => this.#gate?.soon(), labelParent: () => this.#overlay ?? null, riding: () => false });
+    this.#hover = pointer.hover;
+    this.#pathControls = pointer.paths;
     this.#startTick();
     document.addEventListener("visibilitychange", this.#onVisible);
     this.#auroraHost.connect(root.getElementById("aurora-note")!);
@@ -772,15 +752,9 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return discHeightKm(box.width, box.height, zoom);
   }
 
-  /** The `<kazoku-view-controls for="...">` bound to this view, when there is one. */
-  #bar(): Element | null {
-    if (!this.hasAttribute("data-kazoku-bar") || !this.id) return null;
-    return (this.getRootNode() as Document | ShadowRoot).querySelector?.(`kazoku-view-controls[for="${CSS.escape(this.id)}"]`) ?? null;
-  }
-
   /** The controls that drive the view: the bound bar's, else the element's built-in controls. */
   #controls(): (ViewController & { limits?: { zoomMin: number; zoomMax: number }; pause?(): void }) | undefined {
-    const bar = this.#bar();
+    const bar = viewBarOf(this);
     return (bar ? (Reflect.get(bar, "controller") as ViewController | undefined) : undefined) ?? this.#hands?.controller;
   }
 
@@ -815,7 +789,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       held,
       why: options.why,
       box,
-      bar: this.#bar(),
+      bar: viewBarOf(this),
       heightKm: () => this.#heightKm(this.#model.view.zoom, box),
       show: (point, final) => this.#flyView(point, final, move),
       goesOn: () => true,
@@ -1302,7 +1276,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return {
       state: this.#state,
       tiers: { ...this.#tiers },
-      satellites: this.#satelliteStats(),
+      satellites: satelliteFigures(this.#model.satellites),
       pace: { ...this.#pace },
       lightFade: { mix: this.#model.lightFade.mix, fading: this.#model.lightFade.fading },
       cloudFade: this.#model.cloudShown,
@@ -1431,28 +1405,13 @@ export class ChikyuEarthRealistic extends HTMLElement {
   }
 
   setSatellites(group: string, satellites: Satellites | null, style: Partial<SatelliteStyle> = {}): void {
-    const groups = this.#model.satellites.groups;
     if (satellites === null) {
-      groups.delete(group);
-      if (this.#model.satellites.selected?.group === group) this.#model.satellites.selected = null;
-      if (this.#model.satellites.focus?.name === group) {
-        this.#model.satellites.focus = null;
+      if (takeGroup(this.#model.satellites, group)) {
         this.#restoreFocusView();
         this.dispatchEvent(new CustomEvent("chikyu-satellite-focus", { detail: { group: null, count: 0 }, bubbles: true, composed: true }));
       }
-      if (this.#model.satellites.hover.ref?.group === group) {
-        this.#model.satellites.hover.ref = null;
-        this.#model.satellites.hover.fade = 0;
-      }
     } else {
-      const was = groups.get(group);
-      groups.set(group, {
-        satellites,
-        color: style.color ?? was?.color ?? SATELLITE_COLORS[groups.size % SATELLITE_COLORS.length]!,
-        size: style.size ?? was?.size ?? 3,
-        orbits: (style.orbits ?? was?.orbits ?? false) && satellites.count <= MAX_ORBIT_GROUP,
-        visible: was?.visible ?? true,
-      });
+      putGroup(this.#model.satellites, group, satellites, style);
       if (typeof this.hasAttribute === "function" && this.hasAttribute("estimate-far")) satellites.estimateFar = this.estimateFar;
     }
     this.#last = performance.now();
@@ -1520,8 +1479,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
 
   /** Hand a camera to the controls that are driving the view, or to the view itself when those are not there yet. */
   #applyCamera(view: GlobeView): void {
-    const bar = this.hasAttribute("data-kazoku-bar") && this.id ? (this.getRootNode() as Document | ShadowRoot).querySelector?.(`kazoku-view-controls[for="${CSS.escape(this.id)}"]`) : null;
-    const controls = (bar ? (Reflect.get(bar, "controller") as { set(next: GlobeView, final: boolean, why: string): void } | undefined) : undefined) ?? this.#hands?.controller;
+    const controls = this.#controls();
     if (controls) controls.set(view, true, "satellites");
     else this.setView(view, true);
   }
@@ -1549,8 +1507,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
 
   /** Mark one satellite: a larger ring round it and its orbit drawn. `null` lets it go. */
   selectSatellite(ref: SatelliteRef | null): void {
-    const found = ref ? this.#model.satellites.groups.get(ref.group) : undefined;
-    this.#model.satellites.selected = ref && found && ref.index >= 0 && ref.index < found.satellites.count ? { group: ref.group, index: ref.index } : null;
+    this.#model.satellites.selected = refIn(this.#model.satellites, ref);
     this.#gate?.soon();
   }
 
@@ -1580,23 +1537,15 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   get estimateFar(): boolean | "steady" {
-    const value = this.getAttribute("estimate-far");
-    if (value === null || value === "off") return false;
-    return value.trim().toLowerCase() === "steady" ? "steady" : true;
+    return readEstimateFar(this.getAttribute("estimate-far"));
   }
   set estimateFar(value: boolean | "steady") {
     if (value === "steady") this.setAttribute("estimate-far", "steady");
     else if (value) this.setAttribute("estimate-far", "");
     else this.removeAttribute("estimate-far");
   }
-  /** What an event says of a satellite's place: whether it is an estimate, and how far the moment shown is from its elements' own, in days. */
-  #estimateOf(ref: SatelliteRef): { estimated: boolean; estimatedDays: number } {
-    const info = this.#model.satellites.groups.get(ref.group)?.satellites.info(ref.index, this.#model.time);
-    return { estimated: info?.estimated ?? false, estimatedDays: info?.estimatedDays ?? 0 };
-  }
   #applyEstimate(): void {
-    const on = this.estimateFar;
-    for (const group of this.#model.satellites.groups.values()) group.satellites.estimateFar = on;
+    setEstimateFar(this.#model.satellites, this.estimateFar);
     this.#gate?.soon();
   }
 
@@ -1729,21 +1678,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return this.#model.satellites.groups.get(ref.group)?.satellites.info(ref.index, this.#model.time);
   }
 
-  #satelliteStats(): SatelliteStats {
-    const drawn = this.#model.satellites.drawn;
-    let propagations = 0;
-    let lastBatchMs = 0;
-    let maxBatchMs = 0;
-    for (const group of this.#model.satellites.groups.values()) {
-      propagations += group.satellites.propagations;
-      lastBatchMs = Math.max(lastBatchMs, group.satellites.timing.lastBatchMs);
-      maxBatchMs = Math.max(maxBatchMs, group.satellites.timing.maxBatchMs);
-    }
-    let epochMs = 0;
-    for (const group of this.#model.satellites.groups.values()) epochMs = Math.max(epochMs, group.satellites.newestEpochMs);
-    return { groups: this.#model.satellites.groups.size, placed: drawn.placed, segments: drawn.segments, tooFast: drawn.tooFast, dotScale: drawn.dotScale, longestStreakPx: drawn.longestStreakPx, streakCapPx: drawn.streakCapPx, weight: drawn.weight, fade: drawn.fade, earthPx: drawn.earthPx, epochMs, propagations, lastBatchMs, maxBatchMs, updateMs: drawn.updateMs, maxUpdateMs: drawn.maxUpdateMs, averageUpdateMs: drawn.updates ? drawn.totalMs / drawn.updates : 0, updates: drawn.updates, selectedRing: drawn.selectedRing, hoverPath: drawn.hoverPath, hoverOpacity: drawn.hoverOpacity, selectedOpacity: drawn.selectedOpacity, orbitLines: drawn.orbitLines, estimated: drawn.estimated };
-  }
-
   // A press that does not turn the view (under 6 pixels) on a satellite tells the page, which chooses it with `selectSatellite` if it likes.
   #downX = 0;
   #downY = 0;
@@ -1764,7 +1698,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     const satellite = this.#model.pick?.(event.clientX - rect.left, event.clientY - rect.top, 12);
     if (satellite) {
       claimPress(event);
-      this.dispatchEvent(new CustomEvent("chikyu-satellite-click", { detail: { ...satellite, info: this.satelliteInfo(satellite), ...this.#estimateOf(satellite) }, bubbles: true, composed: true }));
+      this.dispatchEvent(new CustomEvent("chikyu-satellite-click", { detail: { ...satellite, info: this.satelliteInfo(satellite), ...estimateOf(this.#model.satellites, satellite, this.#model.time) }, bubbles: true, composed: true }));
       return;
     }
     const place = this.#placeHost.layer?.pick(event.clientX - rect.left, event.clientY - rect.top);
@@ -1790,8 +1724,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
 
   /** The fastest a satellite shown moves, in Earth radii for each second of game time: the fastest the groups report between their two SGP4 moments, or, before they have any (and above the interpolation limit, where they do not), a low orbit's. */
   #satelliteRate(): number {
-    let most = 0;
-    for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn) most = Math.max(most, group.satellites.fastest);
+    const most = fastestDrawn(this.#model.satellites);
     return most > 0 && Math.abs(this.speed) <= SMOOTH_UP_TO ? most : SATELLITE_RATE * RAD;
   }
 
@@ -1804,7 +1737,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     const seconds = Number(this.getAttribute("live-seconds"));
     const live = Number.isFinite(seconds) && seconds > 0 ? Math.max(MIN_TICK_MS, seconds * 1000) : LIVE_TICK_MS;
     const speed = Math.abs(this.speed);
-    const satellites = this.#satellitesMoving();
+    const satellites = satellitesDrawn(this.#model.satellites);
     const radius = this.#model.drawn?.radius ?? 200;
     const pixelsPerSecond = Math.max(SUN_RATE * RAD * speed * radius, satellites ? this.#satelliteRate() * speed * radius : 0);
     const nav = navigator as Navigator & { deviceMemory?: number };
@@ -1816,20 +1749,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return wait;
   }
 
-  /** Is anything shown that moves faster than the Earth turns: a group of satellites, including above the interpolation limit where they are drawn as streaks? */
-  #satellitesMoving(): boolean {
-    for (const [name, group] of this.#model.satellites.groups) if (satelliteEmphasis(name, group.visible, this.#model.satellites.focus).drawn && group.satellites.count > 0) return true;
-    return false;
-  }
-
-  /** Tell the page the moment shown: at most four times a second while time runs (`running`, and not from a hidden tab), and once, at once, when it holds. */
-  #announce(running: boolean): void {
-    const now = performance.now();
-    if (running && (now - this.#announced < TIME_EVENT_MS || document.visibilityState === "hidden")) return;
-    this.#announced = running ? now : -Infinity;
-    this.dispatchEvent(new CustomEvent("chikyu-timechange", { detail: { time: this.#model.time, running } }));
-  }
-
   /** While the clock runs the Sun and the clouds are put right at the pace `#wait` gives, and nothing runs at all while it holds. */
   #startTick(): void {
     clearTimeout(this.#tick);
@@ -1838,7 +1757,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     // the clock was running and now holds: told once, so a page's date box stops following it
     if (this.#running && !go) {
       this.#running = false;
-      this.#announce(false);
+      this.#announce(false, this.#model.time);
     }
     if (!go) return;
     this.#running = true;
@@ -1849,7 +1768,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#advance(performance.now());
     this.#tick = setTimeout(this.#onTick, this.#wait());
     this.#gate?.soon();
-    this.#announce(true);
+    this.#announce(true, this.#model.time);
   };
 
   /** Back in a shown tab: the moment is brought up to date, and drawn. */
@@ -1857,7 +1776,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     if (document.visibilityState === "hidden" || !this.#running) return;
     this.#advance(performance.now());
     this.#gate?.soon();
-    this.#announce(true);
+    this.#announce(true, this.#model.time);
   };
 
   #take = (): void => {
