@@ -35,11 +35,9 @@ import { SKY_ATTRIBUTES, SKY_STYLE } from "../sky/host.ts";
 import type { SkyKeepClear } from "../sky/keep-clear.ts";
 import { type KeepOut } from "../cities/keep-out.ts";
 import type { SkyLabelStyle } from "../sky/style.ts";
-import { cleanPlaces, orthoView, readPlaceGroups, readPlaceLayers, readPlaces, type Place, type PlaceLook } from "../markers/places.ts";
+import { cleanPlaces, orthoView, readPlaceGroups, readPlaceLayers, type Place, type PlaceLook } from "../markers/places.ts";
 import { readHereCity } from "../markers/here-city.ts";
-import { createHereCity, type HereCityHost } from "../markers/here-city-host.ts";
-import { bindPlaceKeys, type PlaceKeys } from "../markers/place-keys.ts";
-import { createPlaceLayer, PLACE_STYLE, placeClick, placesLostNotice, readPlaceLook, type PlaceLayer } from "../markers/place-layer.ts";
+import { PLACE_STYLE, placeClick, readPlaceLook } from "../markers/place-layer.ts";
 import { aimAt, findPlace, PLACE_GLIDE_MS } from "../markers/go-to-place.ts";
 import { descentFloorKm, FLY_HEIGHT_KM, FLY_MIN_KM, flyAim, flyAt, flyLonLat, flyStateAt, flyStill, planFly, type FlyPhase, type FlyPlan, type FlyPoint } from "../space/fly.ts";
 import type { FlyEnd, FlyHeld, FlyOptions } from "../space/element-base.ts";
@@ -58,6 +56,7 @@ import { REGION_NAMES_ATTRIBUTES, REGION_NAMES_STYLE } from "../region-names/hos
 import { SEA_NAMES_ATTRIBUTES, readSeaNames } from "../sea-names/geometry.ts";
 import { SEA_NAMES_STYLE, type SeaNamesStats } from "../sea-names/host.ts";
 
+import { createPlaceHost } from "./place-host.ts";
 import { createNameLayers } from "./name-layers.ts";
 import { createGate, frameCap, smallDevice, type Gate } from "./gate.ts";
 import { framesPerSecond, readSmoothFps, smoothCap, SMOOTH_UP_TO, waitFor, watchLowBattery } from "./pace.ts";
@@ -199,20 +198,14 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #stage: HTMLElement | undefined;
   #overlay: HTMLElement | undefined;
   #pose: OverlayPose | null = null;
+  #placeHost = createPlaceHost(this, () => this.#gate?.soon());
   #layers = createNameLayers(this, {
-    places: () => this.#placeLayer,
+    places: () => this.#placeHost.layer,
     taken: () => [...this.#claims.values()].flat(),
     takenNames: () => [...this.#claimedNames.values()].flat(),
   });
   #listeners = new Set<(pose: OverlayPose) => void>();
-  #placeLayer: PlaceLayer | undefined;
-  #placeKeys: PlaceKeys | undefined;
   #ownRole = false;
-  /** The nearest city's name on a `here` marker (`here-city`), loaded only when that is on. */
-  #here: HereCityHost | undefined;
-  /** Whether the page has been told that places in view were left undrawn. */
-  #placesLost = { told: false };
-  #placeList: Place[] = [];
   /** The fly-to moving now (`flyTo`, and `goToPlace`'s turn), or null. */
   #flight: Flight | null = null;
   /** Counts the asks for a move, so one that is still finding its floor knows a later one took over. */
@@ -264,15 +257,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#airNote = root.getElementById("air-note")!;
     this.#finerNote = root.getElementById("finer-credit")!;
     this.#layers.connectSky(root);
-    this.#placeLayer = createPlaceLayer(root.getElementById("places")!);
-    this.#here = this.#openHereCity();
-    this.#placeList = readPlaces(this.getAttribute("places"));
-    this.#placeLayer.set(this.#here.named(this.#placeList));
-    this.#placeLayer.look = readPlaceLook(this.getAttribute("places-look"));
-    this.#placeLayer.grouping = readPlaceGroups(this.getAttribute("place-groups"));
-    this.#placeLayer.layers = readPlaceLayers(this.getAttribute("place-layers"));
-    this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => languageOf(this), this.#ownRole);
-    this.#placeKeys.sync(this.#placeList.length);
+    this.#placeHost.connect(root, this.#ownRole);
     Object.assign(this.#model.borders, readBorders(this.getAttribute("borders")));
     this.#model.borders.onError = tellError(this, "chikyu-borders-unavailable");
     this.#model.grid.on = readGrid(this.getAttribute("grid"));
@@ -326,13 +311,13 @@ export class ChikyuEarthRealistic extends HTMLElement {
       ahead: () => this.#flyAhead(),
       onSky: (sky) => this.#layers.sky?.frame(sky),
       onLabelError: tellError(this, "chikyu-body-label-unavailable"),
-      placeSprites: () => this.#placeLayer?.sprites ?? null,
+      placeSprites: () => this.#placeHost.layer?.sprites ?? null,
       onPose: (pose) => {
         if (this.#hands) this.#hands.controller.grabRadius = discRadius(pose.width, pose.height, 1);
         // the places first, then the markers (they keep off what the places take), then the cities', countries', stars' and constellations' names
-        if (this.#placeLayer && (this.#placeList.length > 0 || this.#placeLayer.stats.shown > 0)) {
-          this.#placeLayer.frame(orthoView(pose), this.#layers.keepOutBoxes, [], this.#model.light === "lit" ? null : subsolarPoint(this.#model.time));
-          this.#notePlacesLost();
+        if (this.#placeHost.layer && (this.#placeHost.list.length > 0 || this.#placeHost.layer.stats.shown > 0)) {
+          this.#placeHost.layer.frame(orthoView(pose), this.#layers.keepOutBoxes, [], this.#model.light === "lit" ? null : subsolarPoint(this.#model.time));
+          this.#placeHost.noteLost();
         }
         this.#pose = { ...pose, transform: "" };
         this.#posing = true;
@@ -343,7 +328,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
         }
         this.#cityFrame();
       },
-      onPlaceRings: (drawn) => this.#ringsDrawn(drawn),
+      onPlaceRings: (drawn) => this.#placeHost.ringsDrawn(drawn),
       onSatellitesError: tellError(this, "chikyu-satellites-unavailable"),
       onHover: (place) => this.#hover?.follow(place),
       paint: {
@@ -438,16 +423,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#taken?.release();
     this.#taken = undefined;
     this.#layers.disconnect();
-    this.#here?.dispose();
-    this.#here = undefined;
-    this.#placeKeys?.stop();
-    this.#placeKeys = undefined;
-    this.#placeLayer?.dispose();
-    this.#placeLayer = undefined;
+    this.#placeHost.disconnect();
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
     this.#layers.attributeChanged(name);
+    this.#placeHost.attributeChanged(name, value);
     if (name === "center") this.centre = readCentre(value) ?? { lon: 0, lat: 0 };
     else if (name === "time") this.time = readTime(value);
     else if (name === "speed") this.#setSpeed(readSpeed(value));
@@ -485,26 +466,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.#auroraHost.sync();
         this.#applyBodyLabel();
         this.#layers.refresh();
-        this.#here?.refresh();
+        this.#placeHost.refresh();
         this.#showFinerCredit();
       }
     } else if ((BODY_LABEL_ATTRIBUTES as readonly string[]).includes(name)) this.#applyBodyLabel();
-    else if (name === "places") {
-      this.#placeList = readPlaces(value);
-      this.#applyPlaces();
-    } else if (name === "here-city") {
-      this.#here?.setLimit(readHereCity(value));
-      this.#applyPlaces();
-    } else if (name === "places-look" && this.#placeLayer) {
-      this.#placeLayer.look = readPlaceLook(value);
-      this.#gate?.soon();
-    } else if (name === "place-groups" && this.#placeLayer) {
-      this.#placeLayer.grouping = readPlaceGroups(value);
-      this.#gate?.soon();
-    } else if (name === "place-layers" && this.#placeLayer) {
-      this.#placeLayer.layers = readPlaceLayers(value);
-      this.#gate?.soon();
-    } else if (name === "route") {
+    else if (name === "route") {
       if (applyRoute(this.#model.route, readRoute(value))) this.#gate?.soon();
     }
     else if (name === "borders") {
@@ -651,7 +617,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   }
   set keepOut(value: readonly KeepOut[] | null) {
     this.#layers.keepOut = value;
-    if (this.#placeList.length > 0) this.#gate?.soon();
+    if (this.#placeHost.list.length > 0) this.#gate?.soon();
   }
 
   /**
@@ -676,7 +642,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * names). A press on a place sends `chikyu-place-click` with `detail: { id, kind, layer, label, lon, lat, x, y }`. With the element focused, `P` and `Shift`+`P` move between the places in the picture from the left (a ring shows which, and its name is said in a live region, in English or Japanese), `Enter` sends the same event and `Escape` lets go.
    */
   get places(): Place[] {
-    return this.#placeList.map((place) => ({ ...place }));
+    return this.#placeHost.list.map((place) => ({ ...place }));
   }
   set places(value: readonly Place[]) {
     const clean = cleanPlaces(value);
@@ -713,28 +679,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
     }
   }
 
-  /** The cities for `here-city`, asked for only when the attribute is on. */
-  #openHereCity(): HereCityHost {
-    const host = createHereCity({
-      language: () => languageOf(this),
-      onChange: () => {
-        if (this.isConnected) this.#applyPlaces();
-      },
-      onError: tellError(this, "chikyu-here-city-unavailable"),
-    });
-    host.setLimit(readHereCity(this.getAttribute("here-city")));
-    return host;
-  }
-
-  /** Hand the places to the layer, with a here marker's city name when one is known, and draw once. */
-  #applyPlaces(): void {
-    const layer = this.#placeLayer;
-    if (!layer) return;
-    layer.set(this.#here?.named(this.#placeList) ?? this.#placeList);
-    this.#placeKeys?.sync(this.#placeList.length);
-    this.#gate?.soon();
-  }
-
   /**
    * A route between two places (the attribute `route`, `lon,lat,lon,lat`). Null, the default, draws none. The line is the WGS84 geodesic, split at the date line, and it turns with the Earth.
    * Setting the property writes the attribute. Nothing is drawn again at rest: the line is drawn with the picture, and only when the route or the view changes.
@@ -764,7 +708,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * @returns The place, once the turn has started; `undefined` when there is no such place.
    */
   async goToPlace(text: string, options: { smooth?: boolean; signal?: AbortSignal } = {}): Promise<Place | undefined> {
-    const place = findPlace(this.#placeList, text);
+    const place = findPlace(this.#placeHost.list, text);
     if (!place) return undefined;
     this.#flyAsks += 1;
     if (!options.signal?.aborted) this.#startFlight(place, { phase: "across", heightKm: null, acrossMs: PLACE_GLIDE_MS, smooth: options.smooth !== false, held: null, why: "place", ...(options.signal ? { signal: options.signal } : {}) });
@@ -981,7 +925,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   get placeGroups(): boolean {
-    return this.#placeLayer?.grouping ?? readPlaceGroups(this.getAttribute("place-groups"));
+    return this.#placeHost.layer?.grouping ?? readPlaceGroups(this.getAttribute("place-groups"));
   }
   set placeGroups(value: boolean) {
     if (value) this.removeAttribute("place-groups");
@@ -1005,7 +949,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   get placeLayers(): Record<string, boolean> {
-    return { ...(this.#placeLayer?.layers ?? readPlaceLayers(this.getAttribute("place-layers"))) };
+    return { ...(this.#placeHost.layer?.layers ?? readPlaceLayers(this.getAttribute("place-layers"))) };
   }
   set placeLayers(value: Readonly<Record<string, boolean>>) {
     const names = Object.keys(value);
@@ -1031,23 +975,9 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.placeLayers = { ...this.placeLayers, [name]: shown };
   }
 
-  /** The picture said whether it can draw the rings of the places that are not markers of their own. Without `Points` the places' layer draws them itself. */
-  #ringsDrawn(drawn: boolean): void {
-    if (!this.#placeLayer || this.#placeLayer.ringsInPicture === drawn) return;
-    this.#placeLayer.ringsInPicture = drawn;
-    this.#gate?.soon();
-  }
-
-  /** Tell the page once when places in view had no room among the fallback circles. Missing `Points` alone leaves them drawn, so it says nothing. */
-  #notePlacesLost(): void {
-    const notice = placesLostNotice(this.#placesLost, this.#placeLayer?.stats.omitted ?? 0);
-    if (!notice) return;
-    this.dispatchEvent(new CustomEvent("chikyu-places-unavailable", { detail: notice }));
-  }
-
   /** How the places are drawn (the attribute `places-look`): `beam` (a light rising out of the ground with a ring at its foot, the default), `pin` (a thin stick with a round head) or `ring` (only the ring on the ground). */
   get placesLook(): PlaceLook {
-    return this.#placeLayer?.look ?? readPlaceLook(this.getAttribute("places-look"));
+    return this.#placeHost.layer?.look ?? readPlaceLook(this.getAttribute("places-look"));
   }
   set placesLook(value: PlaceLook) {
     this.setAttribute("places-look", value);
@@ -1258,7 +1188,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.#listeners.add(listener);
         return () => this.#listeners.delete(listener);
       },
-      taken: () => this.#placeLayer?.boxes ?? [],
+      taken: () => this.#placeHost.layer?.boxes ?? [],
       claim: (owner, boxes, names) => {
         if (boxes.length === 0) {
           this.#claims.delete(owner);
@@ -1445,8 +1375,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
       meteors: { on: this.#model.meteors.on, strength: this.#model.meteors.strength, ...this.#model.meteors.drawn },
       bodyLabel: { on: this.#model.bodyLabel.settings !== null, text: this.#model.bodyLabel.text, ...this.#model.bodyLabel.drawn },
       sky: layers.sky,
-      places: { ...(this.#placeLayer?.stats ?? { places: 0, hidden: 0, shown: 0, labels: 0, renders: 0, marks: 0, groups: 0, sprites: 0, dots: 0, omitted: 0 }) },
-      hereCity: this.#here?.stats ?? { on: false, maxKm: 0, loaded: false, pending: false },
+      places: { ...(this.#placeHost.layer?.stats ?? { places: 0, hidden: 0, shown: 0, labels: 0, renders: 0, marks: 0, groups: 0, sprites: 0, dots: 0, omitted: 0 }) },
+      hereCity: this.#placeHost.hereStats,
       cityNames: layers.cityNames,
       borders: { ...this.#model.borders.stats, shown: { ...this.#model.borders.stats.shown }, loaded: [...this.#model.borders.stats.loaded] },
       grid: { ...this.#model.grid.stats },
@@ -1882,7 +1812,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #downX = 0;
   #downY = 0;
   #down = (event: PointerEvent): void => {
-    if (event.button !== 0 || (this.#model.satellites.groups.size === 0 && this.#placeList.length === 0)) return;
+    if (event.button !== 0 || (this.#model.satellites.groups.size === 0 && this.#placeHost.list.length === 0)) return;
     this.#downX = event.clientX;
     this.#downY = event.clientY;
     window.addEventListener("pointerup", this.#up, { capture: true, once: true });
@@ -1901,7 +1831,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       this.dispatchEvent(new CustomEvent("chikyu-satellite-click", { detail: { ...satellite, info: this.satelliteInfo(satellite), ...this.#estimateOf(satellite) }, bubbles: true, composed: true }));
       return;
     }
-    const place = this.#placeLayer?.pick(event.clientX - rect.left, event.clientY - rect.top);
+    const place = this.#placeHost.layer?.pick(event.clientX - rect.left, event.clientY - rect.top);
     if (place) {
       claimPress(event);
       this.dispatchEvent(new CustomEvent("chikyu-place-click", { detail: placeClick(place, event.clientX - rect.left, event.clientY - rect.top), bubbles: true, composed: true }));
