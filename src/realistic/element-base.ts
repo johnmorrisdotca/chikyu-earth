@@ -30,10 +30,10 @@ import { createDoorHost, type DoorHost } from "../door/host.ts";
 import { createFinerHolder, GIBS_ID } from "../door/gibs.ts";
 import { folderSource } from "../door/map.ts";
 import { ownCredit } from "../door/own.ts";
-import { BODY_LABEL_ATTRIBUTES, bodyLabelText, loadMicromaJP, readBodyLabel, type BodyLabelSettings } from "./body-label.ts";
-import { createSkyHost, SKY_ATTRIBUTES, SKY_STYLE, type SkyHost } from "../sky/host.ts";
+import { BODY_LABEL_ATTRIBUTES, bodyLabelText, readBodyLabel, type BodyLabelSettings } from "./body-label.ts";
+import { SKY_ATTRIBUTES, SKY_STYLE } from "../sky/host.ts";
 import type { SkyKeepClear } from "../sky/keep-clear.ts";
-import { keepOutBoxes, readKeepOut, type KeepOut, type NameBox } from "../cities/keep-out.ts";
+import { type KeepOut } from "../cities/keep-out.ts";
 import type { SkyLabelStyle } from "../sky/style.ts";
 import { cleanPlaces, orthoView, readPlaceGroups, readPlaceLayers, readPlaces, type Place, type PlaceLook } from "../markers/places.ts";
 import { readHereCity } from "../markers/here-city.ts";
@@ -44,20 +44,21 @@ import { aimAt, findPlace, PLACE_GLIDE_MS } from "../markers/go-to-place.ts";
 import { descentFloorKm, FLY_HEIGHT_KM, FLY_MIN_KM, flyAim, flyAt, flyLonLat, flyStateAt, flyStill, planFly, type FlyPhase, type FlyPlan, type FlyPoint } from "../space/fly.ts";
 import type { FlyEnd, FlyHeld, FlyOptions } from "../space/element-base.ts";
 import { subsolarPoint } from "./sun.ts";
-import { CITY_NAMES_ATTRIBUTES, CITY_NAMES_STYLE, createCityHost, type CityHost, type CityNamesStyle } from "../cities/host.ts";
+import { CITY_NAMES_ATTRIBUTES, CITY_NAMES_STYLE, type CityNamesStyle } from "../cities/host.ts";
 import { project } from "../markers/project.ts";
-import { BORDER_ATTRIBUTES, BORDER_REGIONS_RADIUS, readBorders, type BorderSets } from "../borders/lines.ts";
+import { BORDER_ATTRIBUTES, readBorders, type BorderSets } from "../borders/lines.ts";
 import type { BorderData, BorderStats } from "../borders/layer.ts";
 import { GRID_ATTRIBUTES, readGrid } from "../grid/lines.ts";
 import { readRoute, routeLeg, routeText, type RouteLeg } from "../route.ts";
 import { applyRoute } from "../route/layer.ts";
 import type { GridStats } from "../grid/layer.ts";
-import { COUNTRY_NAMES_ATTRIBUTES, type CountryFrame } from "../country-names/geometry.ts";
-import { COUNTRY_NAMES_STYLE, createCountryHost, type CountryHost, type CountryNamesStats, type CountryNamesStyle } from "../country-names/host.ts";
-import { REGION_LAYER, REGION_NAMES_ATTRIBUTES, REGION_NAMES_STYLE, regionShapes } from "../region-names/host.ts";
+import { COUNTRY_NAMES_ATTRIBUTES } from "../country-names/geometry.ts";
+import { COUNTRY_NAMES_STYLE, type CountryNamesStats, type CountryNamesStyle } from "../country-names/host.ts";
+import { REGION_NAMES_ATTRIBUTES, REGION_NAMES_STYLE } from "../region-names/host.ts";
 import { SEA_NAMES_ATTRIBUTES, readSeaNames } from "../sea-names/geometry.ts";
-import { SEA_NAMES_STYLE, createSeaHost, type SeaHost, type SeaNamesStats } from "../sea-names/host.ts";
+import { SEA_NAMES_STYLE, type SeaNamesStats } from "../sea-names/host.ts";
 
+import { createNameLayers } from "./name-layers.ts";
 import { createGate, frameCap, smallDevice, type Gate } from "./gate.ts";
 import { framesPerSecond, readSmoothFps, smoothCap, SMOOTH_UP_TO, waitFor, watchLowBattery } from "./pace.ts";
 import { setSharedRenderer, setThreeLoader, takeRenderer } from "./shared.ts";
@@ -198,15 +199,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
   #stage: HTMLElement | undefined;
   #overlay: HTMLElement | undefined;
   #pose: OverlayPose | null = null;
-  /** The names of cities on the Earth (`city-names`), and the look of the names. */
-  #cities: CityHost | undefined;
-  #citiesStyle: CityNamesStyle = {};
-  /** The names of the countries on the Earth (`country-names`), and the look of the names. */
-  #countries: CountryHost | undefined;
-  /** The names of the regions on the Earth (`region-names`), shown while the regions are. */
-  #regions: CountryHost | undefined;
-  #seas: SeaHost | undefined;
-  #countriesStyle: CountryNamesStyle = {};
+  #layers = createNameLayers(this, {
+    places: () => this.#placeLayer,
+    taken: () => [...this.#claims.values()].flat(),
+    takenNames: () => [...this.#claimedNames.values()].flat(),
+  });
   #listeners = new Set<(pose: OverlayPose) => void>();
   #placeLayer: PlaceLayer | undefined;
   #placeKeys: PlaceKeys | undefined;
@@ -228,18 +225,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** The name and the faint orbit while the pointer rests on a satellite. */
   #hover: SatelliteHover | undefined;
   #pathControls: PathControls | undefined;
-  #pick: string | null = null;
   #reach: string | null = null;
   /** The page has set a `speed` since the element came into the page: for a reader who prefers reduced motion, that is the Play that lets meteors start. */
   #played = false;
   #note: HTMLElement | undefined;
-  /** The names of the stars and the constellation lines (`star-names`, `constellation-lines`), and the look of the names. */
-  #sky: SkyHost | undefined;
-  #skyStyle: Partial<SkyLabelStyle> = {};
-  #keepClear: SkyKeepClear[] = [];
-  /** The rectangles the Earth's own names are kept out of (`keepOut`), and the same as boxes for the layers. */
-  #keepOut: KeepOut[] = [];
-  #keepOutBoxes: NameBox[] = [];
   #airNote: HTMLElement | undefined;
   #onContext = (state: "lost" | "restored" | "unavailable"): void => {
     if (state === "unavailable") this.#fail("WebGL is not available");
@@ -274,17 +263,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#note = root.getElementById("meteor-note")!;
     this.#airNote = root.getElementById("air-note")!;
     this.#finerNote = root.getElementById("finer-credit")!;
-    this.#sky = createSkyHost({
-      root,
-      attribute: (name) => this.getAttribute(name),
-      language: () => languageOf(this),
-      onError: tellError(this, "chikyu-sky-unavailable"),
-      loadFont: loadMicromaJP,
-      taken: () => this.#boxesBeforeSky(),
-    });
-    this.#sky.setStyle(this.#skyStyle);
-    this.#sky.setKeepClear(this.#keepClear);
-    if (this.#pick !== null) this.#sky.pick(this.#pick);
+    this.#layers.connectSky(root);
     this.#placeLayer = createPlaceLayer(root.getElementById("places")!);
     this.#here = this.#openHereCity();
     this.#placeList = readPlaces(this.getAttribute("places"));
@@ -294,39 +273,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#placeLayer.layers = readPlaceLayers(this.getAttribute("place-layers"));
     this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => languageOf(this), this.#ownRole);
     this.#placeKeys.sync(this.#placeList.length);
-    this.#cities = createCityHost({
-      root,
-      attribute: (name) => this.getAttribute(name),
-      language: () => languageOf(this),
-      onError: tellError(this, "chikyu-city-names-unavailable"),
-      onLayout: () => this.#relayNames(false, true),
-    });
-    this.#cities.setStyle(this.#citiesStyle);
-    if (this.#keepOut.length > 0) this.#cities.setKeepOut(this.#keepOut);
     Object.assign(this.#model.borders, readBorders(this.getAttribute("borders")));
     this.#model.borders.onError = tellError(this, "chikyu-borders-unavailable");
     this.#model.grid.on = readGrid(this.getAttribute("grid"));
     this.#model.grid.onError = tellError(this, "chikyu-grid-unavailable");
-    this.#countries = createCountryHost({
-      root,
-      attribute: (name) => this.getAttribute(name),
-      language: () => languageOf(this),
-      onError: tellError(this, "chikyu-country-names-unavailable"),
-    });
-    this.#countries.setStyle(this.#countriesStyle);
-    this.#regions = createCountryHost({
-      root,
-      attribute: (name) => this.getAttribute(name),
-      language: () => languageOf(this),
-      onError: () => undefined,
-      layer: REGION_LAYER,
-    });
-    this.#model.borders.onRegions = (_code, shapes) => this.#regions?.add(regionShapes(shapes));
-    this.#seas = createSeaHost({
-      root,
-      attribute: (name) => this.getAttribute(name),
-      language: () => languageOf(this),
-    });
+    this.#layers.connect(root, this.#model.borders);
     this.#played = false;
     this.#model.meteors.on = this.#meteorsAsked();
     this.#model.meteors.strength = readMeteorStrength(this.getAttribute("meteors-strength"));
@@ -373,14 +324,14 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.#door.announce();
       },
       ahead: () => this.#flyAhead(),
-      onSky: (sky) => this.#sky?.frame(sky),
+      onSky: (sky) => this.#layers.sky?.frame(sky),
       onLabelError: tellError(this, "chikyu-body-label-unavailable"),
       placeSprites: () => this.#placeLayer?.sprites ?? null,
       onPose: (pose) => {
         if (this.#hands) this.#hands.controller.grabRadius = discRadius(pose.width, pose.height, 1);
         // the places first, then the markers (they keep off what the places take), then the cities', countries', stars' and constellations' names
         if (this.#placeLayer && (this.#placeList.length > 0 || this.#placeLayer.stats.shown > 0)) {
-          this.#placeLayer.frame(orthoView(pose), this.#keepOutBoxes, [], this.#model.light === "lit" ? null : subsolarPoint(this.#model.time));
+          this.#placeLayer.frame(orthoView(pose), this.#layers.keepOutBoxes, [], this.#model.light === "lit" ? null : subsolarPoint(this.#model.time));
           this.#notePlacesLost();
         }
         this.#pose = { ...pose, transform: "" };
@@ -486,26 +437,17 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#view = undefined;
     this.#taken?.release();
     this.#taken = undefined;
-    if (this.#sky?.stats.loaded) this.#pick = this.#sky.picked;
-    this.#sky?.dispose();
-    this.#sky = undefined;
+    this.#layers.disconnect();
     this.#here?.dispose();
     this.#here = undefined;
     this.#placeKeys?.stop();
     this.#placeKeys = undefined;
     this.#placeLayer?.dispose();
     this.#placeLayer = undefined;
-    this.#cities?.dispose();
-    this.#cities = undefined;
-    this.#countries?.dispose();
-    this.#countries = undefined;
-    this.#regions?.dispose();
-    this.#regions = undefined;
-    this.#seas?.dispose();
-    this.#seas = undefined;
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
+    this.#layers.attributeChanged(name);
     if (name === "center") this.centre = readCentre(value) ?? { lon: 0, lat: 0 };
     else if (name === "time") this.time = readTime(value);
     else if (name === "speed") this.#setSpeed(readSpeed(value));
@@ -542,16 +484,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
       if (name === "lang") {
         this.#auroraHost.sync();
         this.#applyBodyLabel();
-        this.#sky?.refresh();
-        this.#cities?.refresh();
-        this.#seas?.refresh();
-        this.#countries?.refresh();
-        this.#regions?.refresh();
+        this.#layers.refresh();
         this.#here?.refresh();
         this.#showFinerCredit();
       }
     } else if ((BODY_LABEL_ATTRIBUTES as readonly string[]).includes(name)) this.#applyBodyLabel();
-    else if ((SKY_ATTRIBUTES as readonly string[]).includes(name)) this.#sky?.refresh();
     else if (name === "places") {
       this.#placeList = readPlaces(value);
       this.#applyPlaces();
@@ -570,23 +507,12 @@ export class ChikyuEarthRealistic extends HTMLElement {
     } else if (name === "route") {
       if (applyRoute(this.#model.route, readRoute(value))) this.#gate?.soon();
     }
-    else if ((CITY_NAMES_ATTRIBUTES as readonly string[]).includes(name)) this.#cities?.refresh();
-    else if ((SEA_NAMES_ATTRIBUTES as readonly string[]).includes(name)) {
-      this.#seas?.refresh();
-      this.#seaFrame();
-      this.#countryFrame();
-      this.#regionFrame();
-    }
     else if (name === "borders") {
       Object.assign(this.#model.borders, readBorders(value));
       this.#gate?.soon();
     } else if (name === "grid") {
       this.#model.grid.on = readGrid(value);
       this.#gate?.soon();
-    } else if ((COUNTRY_NAMES_ATTRIBUTES as readonly string[]).includes(name)) this.#countries?.refresh();
-    else if ((REGION_NAMES_ATTRIBUTES as readonly string[]).includes(name)) {
-      this.#regions?.refresh();
-      this.#regionFrame();
     }
     else if (name === "satellite-tint") {
       this.#model.satellites.orbitTint = value === "orbit";
@@ -688,11 +614,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * page's language and never overlap. Nothing is redrawn at rest. `chikyu-sky-unavailable` is sent when hoshi-stars is not there. The property is the look of the names, a partial `SkyLabelStyle` (font, size, case, ring, leader and the rest).
    */
   get skyStyle(): Partial<SkyLabelStyle> {
-    return { ...this.#skyStyle };
+    return this.#layers.skyStyle;
   }
   set skyStyle(value: Partial<SkyLabelStyle>) {
-    this.#skyStyle = { ...value };
-    this.#sky?.setStyle(this.#skyStyle);
+    this.#layers.skyStyle = value;
   }
 
   /**
@@ -702,11 +627,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * Picking needs `constellation-lines`. `constellation-culture` (`iau` by default, `western`, `japanese` or `chinese`; each is fetched only when asked for, and the value is exactly what the page sets) makes the figures, the pick and the names those of that sky culture. The attribute `constellation-names` (off by default) writes the name of every figure in view at the middle of the part of it that is on the picture, quieter than the star names and clear of them, of the Earth, the Moon, the Sun, the places and satellites named, and of the places kept clear (`keepClear`).
    */
   get constellation(): string | null {
-    return this.#sky ? this.#sky.picked : this.#pick;
+    return this.#layers.pick;
   }
   set constellation(value: string | null) {
-    this.#pick = value;
-    this.#sky?.pick(value);
+    this.#layers.pick = value;
   }
 
   /**
@@ -723,12 +647,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * ```
    */
   get keepOut(): KeepOut[] {
-    return this.#keepOut.map((one) => ({ ...one }));
+    return this.#layers.keepOut;
   }
   set keepOut(value: readonly KeepOut[] | null) {
-    this.#keepOut = readKeepOut(value);
-    this.#keepOutBoxes = keepOutBoxes(this.#keepOut);
-    this.#cities?.setKeepOut(this.#keepOut);
+    this.#layers.keepOut = value;
     if (this.#placeList.length > 0) this.#gate?.soon();
   }
 
@@ -738,11 +660,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * page that moves its text without resizing it sets the property again. The attribute `keep-clear` takes a CSS selector for the same (`keep-clear=".hero h1, .hero .lead"`). Nothing is redrawn at rest.
    */
   get keepClear(): SkyKeepClear[] {
-    return [...this.#keepClear];
+    return this.#layers.keepClear;
   }
   set keepClear(value: readonly SkyKeepClear[] | null) {
-    this.#keepClear = value ? [...value] : [];
-    this.#sky?.setKeepClear(this.#keepClear);
+    this.#layers.keepClear = value;
   }
 
   /**
@@ -1136,11 +1057,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * The look of the names of cities (`city-names`): font, size, weight, colour, the outline round the text, and the dot's colour and size. Any of them may be left out; the Earth's size, the language and the data are not set here.
    */
   get cityNamesStyle(): CityNamesStyle {
-    return { ...this.#citiesStyle };
+    return this.#layers.citiesStyle;
   }
   set cityNamesStyle(value: CityNamesStyle) {
-    this.#citiesStyle = { ...value };
-    this.#cities?.setStyle(this.#citiesStyle);
+    this.#layers.citiesStyle = value;
   }
 
   /** Whether the meridians and parallels are drawn (the attribute `grid`). Setting it writes the attribute, or removes it. */
@@ -1157,11 +1077,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
    * language and the data are not set here.
    */
   get countryNamesStyle(): CountryNamesStyle {
-    return { ...this.#countriesStyle };
+    return this.#layers.countriesStyle;
   }
   set countryNamesStyle(value: CountryNamesStyle) {
-    this.#countriesStyle = { ...value };
-    this.#countries?.setStyle(this.#countriesStyle);
+    this.#layers.countriesStyle = value;
   }
 
   /**
@@ -1213,7 +1132,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** Tells the names of cities, then of countries, where the Earth is in the picture just drawn (the orthographic view the markers share); the countries' names keep clear of the places' and the cities'. */
   #cityFrame(): void {
     const pose = this.#pose;
-    if (!this.#cities || !pose) return;
+    if (!pose) return;
     const frame = {
       width: pose.width,
       height: pose.height,
@@ -1226,68 +1145,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
         return at.z;
       },
     };
-    this.#nameFrame = frame;
-    this.#relayNames(true, false);
-  }
-
-  /**
-   * Lays the names that come after the places and the markers out on the last frame, in the order of the layers: the cities' names clear of the places' names, rings and marks and of the markers' labels; the countries' names clear of those and the cities'; the stars' and constellations'
-   * names clear of all of them. `cities` says whether the cities are laid out again (a new frame), or only what follows them (the cities told that they changed); `sky` says whether the stars' names are laid out again, which a draw does itself after the names.
-   */
-  #relayNames(cities: boolean, sky: boolean): void {
-    if (cities && this.#nameFrame) this.#cities?.frame(this.#nameFrame, this.#boxesBeforeCities());
-    this.#placeLayer?.late(() => [...(this.#cities?.boxes ?? []), ...[...this.#claimedNames.values()].flat()]);
-    this.#seaFrame();
-    this.#countryFrame();
-    this.#regionFrame();
-    if (sky) this.#sky?.relayout();
-  }
-
-  /** What the cities' names keep off: what the places layer takes (names, rings, marks) and the markers' labels (a city is named beside its own dot, which a marker may sit on, so the marks are not kept clear of). The list is refilled, not made again. */
-  #beforeCities: { left: number; top: number; width: number; height: number }[] = [];
-  #boxesBeforeCities(): readonly { left: number; top: number; width: number; height: number }[] {
-    const out = this.#beforeCities;
-    out.length = 0;
-    out.push(...(this.#placeLayer?.earlyBoxes ?? []));
-    for (const boxes of this.#claimedNames.values()) out.push(...boxes);
-    return out;
-  }
-
-  /** What the stars' and constellations' names keep off: everything before them, the cities' names last. The list is refilled, not made again. */
-  #beforeSky: { left: number; top: number; width: number; height: number }[] = [];
-  #boxesBeforeSky(): readonly { left: number; top: number; width: number; height: number }[] {
-    const out = this.#beforeSky;
-    out.length = 0;
-    out.push(...(this.#placeLayer?.boxes ?? []));
-    for (const boxes of this.#claims.values()) out.push(...boxes);
-    out.push(...(this.#cities?.boxes ?? []), ...(this.#seas?.boxes ?? []));
-    return out;
-  }
-
-  /** The frame the names were last laid out on. */
-  #nameFrame: CountryFrame | null = null;
-
-  /** Lays the ocean, sea and continent names out on the last frame, clear of the places' and the cities' names. A city that was placed first keeps the space. */
-  #seaFrame(): void {
-    const seas = this.#seas;
-    if (!seas || !this.#nameFrame) return;
-    seas.frame(this.#nameFrame, seas.stats.on ? [...(this.#placeLayer?.boxes ?? []), ...(this.#cities?.boxes ?? []), ...[...this.#claims.values()].flat(), ...this.#keepOutBoxes] : []);
-  }
-
-  /** Lays the countries' names out on the last frame, clear of the places', the cities' and the sea names as they are now. */
-  #countryFrame(): void {
-    const countries = this.#countries;
-    if (!countries || !this.#nameFrame) return;
-    countries.frame(this.#nameFrame, countries.stats.on ? [...(this.#placeLayer?.boxes ?? []), ...(this.#cities?.boxes ?? []), ...(this.#seas?.boxes ?? []), ...[...this.#claims.values()].flat(), ...this.#keepOutBoxes] : []);
-  }
-
-  /** Lays the regions' names out on the last frame, while the regions' borders are drawn, clear of the places', the cities', the seas' and the countries' names as they are now. */
-  #regionFrame(): void {
-    const regions = this.#regions;
-    if (!regions || !this.#nameFrame) return;
-    // the regions are showing when they are switched on and the Earth is large enough: read here, not from what the last draw reported, which the layer sets after the names are laid out
-    const showing = this.#model.borders.regions && this.#nameFrame.radius >= BORDER_REGIONS_RADIUS;
-    regions.frame(showing ? this.#nameFrame : null, regions.stats.on && showing ? [...(this.#placeLayer?.boxes ?? []), ...(this.#cities?.boxes ?? []), ...(this.#seas?.boxes ?? []), ...(this.#countries?.boxes ?? []), ...[...this.#claims.values()].flat(), ...this.#keepOutBoxes] : []);
+    this.#layers.frame(frame);
   }
 
   /** Puts the name's settings and text right from the attributes (`body-label` and its family, `lang`). */
@@ -1410,7 +1268,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
           this.#claimedNames.set(owner, names ?? boxes);
         }
         // laid out again only when the overlay changed between draws: at a draw the names are laid out after it anyway
-        if (!this.#posing) this.#relayNames(true, true);
+        if (!this.#posing) this.#layers.relayout(true, true);
       },
     };
   }
@@ -1569,6 +1427,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     fly: { flying: boolean; phase: "across" | "down" | null; heightKm: number; held: FlyHeld; moves: number; redirects: number };
   } {
     const stats = this.#taken?.renderer.stats;
+    const layers = this.#layers.stats;
     return {
       state: this.#state,
       tiers: { ...this.#tiers },
@@ -1585,16 +1444,16 @@ export class ChikyuEarthRealistic extends HTMLElement {
       aurora: this.#auroraHost.status,
       meteors: { on: this.#model.meteors.on, strength: this.#model.meteors.strength, ...this.#model.meteors.drawn },
       bodyLabel: { on: this.#model.bodyLabel.settings !== null, text: this.#model.bodyLabel.text, ...this.#model.bodyLabel.drawn },
-      sky: this.#sky?.stats ?? { on: false, loaded: false, names: 0, figures: 0, picked: null, pick: null, hover: null, constellations: 0, culture: "iau", renders: 0, lang: "", stars: [] },
+      sky: layers.sky,
       places: { ...(this.#placeLayer?.stats ?? { places: 0, hidden: 0, shown: 0, labels: 0, renders: 0, marks: 0, groups: 0, sprites: 0, dots: 0, omitted: 0 }) },
       hereCity: this.#here?.stats ?? { on: false, maxKm: 0, loaded: false, pending: false },
-      cityNames: this.#cities?.stats ?? { on: false, max: 0, radius: 0, tiers: [], cities: 0, names: 0, renders: 0 },
+      cityNames: layers.cityNames,
       borders: { ...this.#model.borders.stats, shown: { ...this.#model.borders.stats.shown }, loaded: [...this.#model.borders.stats.loaded] },
       grid: { ...this.#model.grid.stats },
       route: { ...this.#model.route.stats },
-      countryNames: this.#countries?.stats ?? { on: false, max: 0, countries: 0, names: 0, renders: 0, failed: false },
-      regionNames: this.#regions?.stats ?? { on: false, max: 0, countries: 0, names: 0, renders: 0, failed: false },
-      seaNames: this.#seas?.stats ?? { on: false, radius: 0, names: 0, renders: 0 },
+      countryNames: layers.countryNames,
+      regionNames: layers.regionNames,
+      seaNames: layers.seaNames,
       fly: {
         flying: this.#flight !== null,
         phase: this.#flight ? (this.#flight.phase === "across" || performance.now() < this.#flight.plan.across ? "across" : "down") : null,
