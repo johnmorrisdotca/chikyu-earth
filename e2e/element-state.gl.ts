@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 const AT = Date.UTC(2026, 0, 2);
 const CASES: [string, string, Record<string, unknown>][] = [
   ["/chikyu-earth/?look=realistic", "chikyu-earth-realistic", { time: AT, clouds: false, lights: false }],
-  ["/chikyu-earth/?look=space", "chikyu-space", { time: AT, speed: 100, labels: false, orbits: false }],
-  ["/chikyu-earth/flat.html", "chikyu-flat", { time: AT, speed: 100, paused: true }],
+  ["/chikyu-earth/?look=space", "chikyu-space", { speed: 0, time: AT, labels: false, orbits: false }],
+  ["/chikyu-earth/flat.html", "chikyu-flat", { paused: true, time: AT, speed: 100 }],
 ];
 
 for (const [address, tag, values] of CASES) {
