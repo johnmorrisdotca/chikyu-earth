@@ -13,6 +13,7 @@
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer.
 - `closeApproach` also throws a `TypeError` for a span without an end, and states its uncertainty for a moment before the elements' epoch as it does after it (it stated 1 km).
 - `nearest` and `within` answer a direction in the sky in degrees when no `by` is given (they returned nothing).
+- `markers.update` reaches a label already on screen, and nothing is drawn or claimed after `detach()`.
 - `history.describe(NaN)` answers `unplaceable`, and setting a history group's step no longer starts every element set.
 - `findPasses` throws a `TypeError` for a span without an end, and `groundTrack` for a first or last moment that is not a time; before, they ran without end or threw late. A pass table for `NaN` is empty.
 - The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once.

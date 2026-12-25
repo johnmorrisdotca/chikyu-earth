@@ -49,6 +49,10 @@ class Node extends EventTarget {
     this.attributes.set(name, value);
   }
 
+  getAttribute(name: string) {
+    return this.attributes.get(name) ?? null;
+  }
+
   removeAttribute(name: string) {
     this.attributes.delete(name);
   }
@@ -165,4 +169,27 @@ test("a click identifies a cluster or a marker at scaled coordinates, and a drag
   globe.dispatchEvent(pointer("pointerdown", 160, 125));
   win.dispatchEvent(pointer("pointerup", 160, 125));
   expect(picks).toHaveLength(2);
+});
+
+const labels = (root: Node) => root.children.find((child) => child.className === "cm-labels")!.children;
+
+test("a new label or description reaches a label already on screen", async () => {
+  const { root, draw, markers } = setup();
+  markers.add({ id: "a", label: "Old", lon: 0, lat: 0 });
+  await Promise.resolve();
+  draw(pose);
+  markers.update("a", { label: "New", description: "A new place" });
+  await Promise.resolve();
+  expect(labels(root)[0]!.textContent).toBe("New");
+  expect(labels(root)[0]!.attributes.get("aria-label")).toBe("A new place");
+});
+
+test("markers changed round `detach` draw nothing and claim no room", async () => {
+  const { draw, claim, markers } = setup();
+  draw(pose);
+  markers.add({ id: "a", label: "A", lon: 0, lat: 0 });
+  markers.detach();
+  markers.add({ id: "b", label: "B", lon: 1, lat: 0 });
+  await Promise.resolve();
+  expect(claim).toHaveBeenLastCalledWith(markers, []);
 });

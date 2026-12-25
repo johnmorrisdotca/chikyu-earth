@@ -281,7 +281,7 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
   };
 
   const render = (pose: OverlayPose | null = last): void => {
-    if (!pose || !ctx) return;
+    if (detached || !pose || !ctx) return;
     last = pose;
     renders += 1;
     stats.renders = renders;
@@ -364,11 +364,12 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
         pool[k] = button;
         labelBox.append(button);
       }
-      if (button.dataset["id"] !== m.id) {
-        button.dataset["id"] = m.id;
-        button.textContent = m.label ?? "";
-        button.setAttribute("aria-label", m.description ?? m.label ?? m.id);
-      }
+      // written only when it changes: a screen reader hears a rewritten button again
+      const text = m.label ?? "";
+      const spoken = m.description ?? m.label ?? m.id;
+      button.dataset["id"] = m.id;
+      if (button.textContent !== text) button.textContent = text;
+      if (button.getAttribute("aria-label") !== spoken) button.setAttribute("aria-label", spoken);
       if (k >= shown) button.hidden = false;
       button.style.transform = `translate(${Math.round(p.left)}px,${Math.round(p.top)}px)`;
     }
@@ -391,6 +392,7 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
   };
 
   let scheduled = false;
+  let detached = false;
   const changed = (): void => {
     compiled = null;
     listDirty = true;
@@ -541,6 +543,7 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
     },
     stats,
     detach() {
+      detached = true;
       unsubscribe();
       host.claim?.(api, []);
       element.removeEventListener("pointermove", onMove);
