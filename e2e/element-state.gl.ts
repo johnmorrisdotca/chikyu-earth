@@ -77,3 +77,25 @@ for (const [address, tag] of [["/chikyu-earth/?look=realistic", "chikyu-earth-re
     expect(errors).toEqual([]);
   });
 }
+
+for (const [address, tag] of [["/chikyu-earth/?look=realistic", "chikyu-earth-realistic"], ["/chikyu-earth/?look=space", "chikyu-space"]] as const) {
+  test(`${tag}: moved while it loads, it does not say on the way that it cannot draw`, async ({ page }) => {
+    await page.goto(address);
+    await page.locator(`${tag}[data-state=live]`).waitFor({ timeout: 60_000 });
+    const states = await page.evaluate(async (name) => {
+      const el = document.createElement(name);
+      const seen: (string | null)[] = [];
+      new MutationObserver(() => seen.push(el.getAttribute("data-state"))).observe(el, { attributes: true, attributeFilter: ["data-state"] });
+      document.body.prepend(el);
+      document.body.prepend(el);
+      const end = performance.now() + 30_000;
+      while (el.getAttribute("data-state") !== "live" && performance.now() < end) await new Promise((done) => setTimeout(done, 50));
+      await new Promise((done) => setTimeout(done, 500));
+      seen.push(el.getAttribute("data-state"));
+      el.remove();
+      return seen;
+    }, tag);
+    expect(states.at(-1)).toBe("live");
+    expect(states.filter((state) => state !== "loading" && state !== "live")).toEqual([]);
+  });
+}

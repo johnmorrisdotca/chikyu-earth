@@ -457,7 +457,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
     });
     this.#view = taken.renderer.view(this.#stage, item, { still: null });
     this.#set("loading");
-    void this.#view.focus().then((live) => {
+    const view = this.#view;
+    void view.focus().then((live) => {
+      // the answer of a view this element has since let go (it was moved) says nothing about the one it has now
+      if (this.#view !== view) return;
       if (live) {
         this.#set("live");
         this.dispatchEvent(new CustomEvent("chikyu-ready"));
