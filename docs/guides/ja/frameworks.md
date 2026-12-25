@@ -100,7 +100,7 @@ Vite を使うなら、同じ設定を `vue({ template: { compilerOptions: { isC
 スタンドアロンのコンポーネントで、`CUSTOM_ELEMENTS_SCHEMA` を使い、テンプレートに未知のタグを書けるようにします。要素は属性を読むので、`[attr.look]` で渡します。
 
 ```ts no-run
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, OnInit } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, type OnInit } from "@angular/core";
 
 @Component({
   selector: "app-chikyu-earth",

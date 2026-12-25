@@ -100,7 +100,7 @@ With Vite, the same option goes in `vue({ template: { compilerOptions: { isCusto
 Use a standalone component with `CUSTOM_ELEMENTS_SCHEMA` so that the template accepts an unknown tag. Bind the attribute with `[attr.look]`, because the element reads attributes:
 
 ```ts no-run
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, OnInit } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, type OnInit } from "@angular/core";
 
 @Component({
   selector: "app-chikyu-earth",
