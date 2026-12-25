@@ -21,7 +21,7 @@ export interface NameLayersOptions {
   places(): PlaceLayer | undefined;
   /** What every name keeps off besides the layers here: the bodies' names and the compass, or the markers over the Earth. */
   taken(): readonly NameBox[];
-  /** The part of `taken` the places' own late names keep off (all of it when not given). */
+  /** The part of `taken` the cities' and the places' late names keep off (all of it when not given): they are written beside their own dots, which a marker may sit on. */
   takenNames?(): readonly NameBox[];
   /** The stars' names keep off nothing until the Earth's place in the picture is known. */
   skyWaitsForFrame?: boolean;
@@ -52,7 +52,7 @@ export function createNameLayers(element: HTMLElement, options: NameLayersOption
   const placeBoxes = (): readonly NameBox[] => options.places()?.boxes ?? [];
   const boxesBeforeCities = (): readonly NameBox[] => {
     beforeCities.length = 0;
-    beforeCities.push(...options.taken(), ...(options.places()?.earlyBoxes ?? []));
+    beforeCities.push(...(options.takenNames ?? options.taken)(), ...(options.places()?.earlyBoxes ?? []));
     return beforeCities;
   };
   const boxesBeforeSky = (): readonly NameBox[] => {
