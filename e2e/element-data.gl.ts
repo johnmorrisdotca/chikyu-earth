@@ -121,3 +121,24 @@ test("chikyu-space: the chosen satellite is still named after the element is put
   });
   await expect.poll(named, { timeout: 20_000 }).toBe(true);
 });
+
+test("chikyu-passes: the focused row and the list's scroll are kept when a pass is pressed", async ({ page }) => {
+  await page.goto("/chikyu-earth/passes.html");
+  await page.waitForFunction(() => customElements.get("chikyu-passes"));
+  await page.evaluate((sets) => {
+    const el = document.createElement("chikyu-passes") as HTMLElement & { elements: unknown };
+    el.id = "kept";
+    for (const [name, value] of [["latitude", "51.5"], ["longitude", "0"], ["from", "2026-11-02T12:00:00Z"], ["days", "14"], ["show", "all"], ["min-altitude", "0"]] as const) el.setAttribute(name, value);
+    document.body.append(el);
+    el.elements = sets;
+  }, SETS);
+  const list = page.locator("#kept .list");
+  const last = page.locator("#kept .row").last();
+  await last.focus();
+  const before = await list.evaluate((node) => node.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  await page.keyboard.press("Enter");
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toBeFocused();
+  expect(await list.evaluate((node) => node.scrollTop)).toBe(before);
+});

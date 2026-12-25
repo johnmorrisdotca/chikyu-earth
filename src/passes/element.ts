@@ -452,7 +452,13 @@ export class ChikyuPasses extends HTMLElement {
     // the `credit` attribute stays as the page's own words; the sources of the door add their credit line, with the licences, after it
     const credit = [this.getAttribute("credit") ?? "", creditLine(this.#door.credits(), lang)].filter((part) => part.trim() !== "").join(" ");
     const list = this.#passes.length === 0 ? `<p class="empty" role="status">${escapeHtml(say(all ? "noneAll" : "none", { days }))}</p>` : `<ul class="list" aria-label="${escapeHtml(say("list"))}">${rows}</ul>`;
+    // the list is written again, so a reader's place in it (the focused row and how far it is scrolled) is put back
+    const focused = (root.activeElement as HTMLElement | null)?.dataset["i"];
+    const scrolled = holder.querySelector(".list")?.scrollTop ?? 0;
     holder.innerHTML = `${note}<div class="layout"><div>${list}</div><div class="detail">${this.#chosen ? this.#detail(this.#chosen, f, say, lang) : ""}</div></div>${credit ? `<p class="credit">${escapeHtml(credit)}</p>` : ""}`;
+    const rowList = holder.querySelector(".list");
+    if (rowList) rowList.scrollTop = scrolled;
+    if (focused !== undefined) holder.querySelector<HTMLElement>(`[data-i="${focused}"]`)?.focus({ preventScroll: true });
     this.dispatchEvent(new CustomEvent("chikyu-passes", { detail: { passes: this.#passes, ageDays: oldest }, bubbles: true, composed: true }));
     // tell the page which pass is shown when that changed (the page draws its own pictures of it)
     const shown = this.#chosen?.highest.ms;
