@@ -252,7 +252,7 @@
   },
   "dependencies": {
     "@johnmorrisdotca/chizu": "^2.4.0",
-    "@johnmorrisdotca/kazoku-ui": "^1.15.0",
+    "@johnmorrisdotca/kazoku-ui": "^1.19.0",
     "d3-geo": "^3.1.1"
   },
   "peerDependencies": {

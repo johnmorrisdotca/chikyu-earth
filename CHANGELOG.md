@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The package needs kazoku-ui 1.19.0 or later. / このパッケージには kazoku-ui 1.19.0 以降が必要です。
+- The site has a site map, so search engines can find every page. / サイトマップを追加し、検索エンジンがすべてのページを見つけられるようにしました。
+
 ### Fixed
 
 - A TLE with an unreadable epoch loses that record only. / TLEの時刻が読めないときは、その1件だけを読み飛ばします。
