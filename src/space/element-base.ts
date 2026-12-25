@@ -50,7 +50,7 @@ import { IMMERSIVE_STYLE, immersiveWheel } from "../realistic/immersive.ts";
 import type { AuroraStatus } from "../aurora/forecast.ts";
 import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
 import { readMeteorStrength } from "../meteors/strength.ts";
-import { METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
+import { connectMeteors, meteorsAsked, METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
 import { MAX_TEXTURE, type Layer } from "../realistic/tiers.ts";
 import type { SatelliteInfo, SatelliteRef, Satellites } from "../satellites/types.ts";
 import type { SatelliteHistory } from "../satellites/history.ts";
@@ -524,10 +524,7 @@ export class ChikyuSpace extends HTMLElement {
     setAirNote(this.#airNote, this, this.#model.airThickness);
     this.#showBodiesCredit();
     this.#played = false;
-    this.#model.meteors.on = this.#meteorsAsked();
-    this.#model.meteors.strength = readMeteorStrength(this.getAttribute("meteors-strength"));
-    this.#model.meteors.running = () => this.#speed !== 0 && document.visibilityState !== "hidden" && (this.#played || !prefersLessMotion());
-    this.#model.meteors.onShower = (shower, zhr) => this.dispatchEvent(new CustomEvent("chikyu-meteors", { detail: { shower, zhr } }));
+    connectMeteors(this, this.#model.meteors, () => ({ speed: this.#speed, played: this.#played }));
     setMeteorNote(this.#note, this, this.#model.meteors.on);
     this.#pool.clear();
     this.#chosenLabel = undefined;
@@ -694,7 +691,7 @@ export class ChikyuSpace extends HTMLElement {
     else if (name === "earth-x") this.earthX = readNumber(value, 0.5, -2, 3);
     else if (name === "earth-y") this.earthY = readNumber(value, 0.5, -2, 3);
     else if (name === "aurora") this.#auroraHost.sync();
-    else if (name === "meteors") this.meteors = this.#meteorsAsked();
+    else if (name === "meteors") this.meteors = meteorsAsked(this);
     else if (name === "meteors-strength") {
       this.#model.meteors.strength = readMeteorStrength(value);
       this.#gate?.request();
@@ -827,10 +824,6 @@ export class ChikyuSpace extends HTMLElement {
     else this.removeAttribute("aurora");
   }
 
-  #meteorsAsked(): boolean {
-    return this.hasAttribute("meteors") && this.getAttribute("meteors") !== "off";
-  }
-
   /**
    * Meteors seen from space, on or off (the attribute `meteors`): short streaks where meteors burn, on the dark side of the Earth and in its twilight, more of them under an active shower, only while the
    * clock runs, and for a reader who prefers reduced motion only once the page has set a `speed` (a Play). Each streak's place and moment are drawn at random, and a line under the picture says so
@@ -841,7 +834,7 @@ export class ChikyuSpace extends HTMLElement {
     return this.#model.meteors.on;
   }
   set meteors(value: boolean) {
-    if (value !== this.#meteorsAsked()) {
+    if (value !== meteorsAsked(this)) {
       if (value) this.setAttribute("meteors", "");
       else this.removeAttribute("meteors");
       return;

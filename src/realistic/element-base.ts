@@ -27,7 +27,7 @@ import { hoverPathOn, namesOnHover as namesHoverOn, type SatelliteHover } from "
 import type { AuroraStatus } from "../aurora/forecast.ts";
 import { auroraEnabled, createAuroraHost } from "../aurora/host.ts";
 import { readMeteorStrength } from "../meteors/strength.ts";
-import { METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
+import { connectMeteors, meteorsAsked, METEOR_NOTE_STYLE, prefersLessMotion, setMeteorNote } from "../meteors/note.ts";
 import type { Credit, DataSource } from "../data-door.ts";
 import { createDoorHost, type DoorHost } from "../door/host.ts";
 import { createFinerHolder, GIBS_ID } from "../door/gibs.ts";
@@ -259,10 +259,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#model.grid.onError = tellError(this, "chikyu-grid-unavailable");
     this.#layers.connect(root, this.#model.borders);
     this.#played = false;
-    this.#model.meteors.on = this.#meteorsAsked();
-    this.#model.meteors.strength = readMeteorStrength(this.getAttribute("meteors-strength"));
-    this.#model.meteors.running = () => this.speed !== 0 && document.visibilityState !== "hidden" && (this.#played || !prefersLessMotion());
-    this.#model.meteors.onShower = (shower, zhr) => this.dispatchEvent(new CustomEvent("chikyu-meteors", { detail: { shower, zhr } }));
+    connectMeteors(this, this.#model.meteors, () => ({ speed: this.speed, played: this.#played }));
     this.#meteorNote();
     setAirNote(this.#airNote, this, this.#model.airThickness);
     this.#stage.addEventListener("webglcontextlost", this.#lost, true);
@@ -426,7 +423,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       this.#gate?.soon();
     }
     else if (name === "aurora") this.#auroraHost.sync();
-    else if (name === "meteors") this.meteors = this.#meteorsAsked();
+    else if (name === "meteors") this.meteors = meteorsAsked(this);
     else if (name === "meteors-strength") {
       this.#model.meteors.strength = readMeteorStrength(value);
       this.#gate?.soon();
@@ -478,10 +475,6 @@ export class ChikyuEarthRealistic extends HTMLElement {
     else this.removeAttribute("aurora");
   }
 
-  #meteorsAsked(): boolean {
-    return this.hasAttribute("meteors") && this.getAttribute("meteors") !== "off";
-  }
-
   /** The line under the picture that says the streaks are an illustration, in the language of the element or the page. */
   #meteorNote(): void {
     setMeteorNote(this.#note, this, this.#model.meteors.on);
@@ -505,7 +498,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     return this.#model.meteors.on;
   }
   set meteors(value: boolean) {
-    if (value !== this.#meteorsAsked()) {
+    if (value !== meteorsAsked(this)) {
       if (value) this.setAttribute("meteors", "");
       else this.removeAttribute("meteors");
       return;
