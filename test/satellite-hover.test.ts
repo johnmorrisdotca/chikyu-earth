@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { fadeLeft, HOVER_FADE_MS } from "../src/space/satellite-layer.ts";
-import { hoverOpacityOf, hoverPathOn, namesOnHover } from "../src/space/satellite-hover.ts";
+import { bindSatelliteHover, hoverOpacityOf, hoverPathOn, namesOnHover } from "../src/space/satellite-hover.ts";
 import { bindPaths } from "../src/space/path-controls.ts";
 
 test("the faint orbit fades across a short span and is gone at the end", () => {
@@ -44,6 +44,33 @@ test("a frame waiting when the pointer controls are stopped does nothing", () =>
   } } as unknown as Parameters<typeof bindPaths>[0]);
   handlers.get("pointermove")!({ pointerType: "mouse", buttons: 0, clientX: 5, clientY: 5 });
   controls.stop();
+  for (const run of frames) run();
+  assert.equal(asked, 0);
+});
+
+test("a hover frame waiting when the names are stopped writes no name", () => {
+  const handlers = new Map<string, (event: unknown) => void>();
+  const frames: (() => void)[] = [];
+  const element = {
+    addEventListener: (name: string, fn: (event: unknown) => void) => void handlers.set(name, fn),
+    removeEventListener: () => undefined,
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    ownerDocument: { defaultView: { requestAnimationFrame: (run: () => void) => frames.push(run) } },
+  };
+  let asked = 0;
+  const host = {
+    element,
+    state: { hover: { ref: null, fade: 0, enabled: true, color: "", opacity: 0 } },
+    pick: () => {
+      asked += 1;
+      return null;
+    },
+    pathOn: () => true,
+    namesOn: () => true,
+  };
+  const hover = bindSatelliteHover(host as unknown as Parameters<typeof bindSatelliteHover>[0]);
+  handlers.get("pointermove")!({ pointerType: "mouse", buttons: 0, clientX: 5, clientY: 5 });
+  hover.stop();
   for (const run of frames) run();
   assert.equal(asked, 0);
 });
