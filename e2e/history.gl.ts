@@ -2,6 +2,7 @@
 // with a trail of its last N orbits drawn as one line, rebuilt only when the clock moves; nothing is drawn at rest, and nothing once the view is off. The clock is the test's own (`speed=0`, the view's controls paused).
 // With HISTORY_THROTTLE set the browser's CPU is slowed by that factor, for the repeats under load.
 import { expect, test, type Page } from "@playwright/test";
+import { MOON_KEEP_MS } from "../src/space/scene.ts";
 import { COUNT_SCRIPT, untilStill } from "./gl.ts";
 import { routeElements } from "./recorded.ts";
 
@@ -81,7 +82,8 @@ test("the history places the ISS, not before its launch and shaded as a predicti
   expect(later.satellites.trailPoints).toBeLessThanOrEqual(3 * 96 + 2);
   expect(later.satellites.trailBuilds).toBeGreaterThan(on.satellites.trailBuilds);
 
-  // nothing is drawn at rest, and no trail is rebuilt
+  // nothing is drawn at rest, and no trail is rebuilt (a body that left the view is let go MOON_KEEP_MS after, with one more draw: that is waited out first)
+  await page.waitForTimeout(MOON_KEEP_MS + 500);
   await untilStill(page);
   const held = await statsOf(page);
   await page.evaluate(async () => {
@@ -100,6 +102,7 @@ test("the history places the ISS, not before its launch and shaded as a predicti
   const off = await change(page, (el) => void (el as unknown as { observe(id: null): boolean }).observe(null));
   expect(off.satellites.trailPoints).toBe(0);
   expect(await page.locator(SPACE).evaluate((el) => (el as unknown as { observing: unknown }).observing)).toBeNull();
+  await page.waitForTimeout(MOON_KEEP_MS + 500);
   await untilStill(page);
   const quiet = await statsOf(page);
   await page.waitForTimeout(600);
