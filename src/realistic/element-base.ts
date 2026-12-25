@@ -4,9 +4,11 @@
 import { upgradeProperties } from "../upgrade.ts";
 import { carryControls, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
+import { languageOf, tellError, writeNote } from "../element-context.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
 import type { GeoPoint, GlobeView } from "../types.ts";
 import { airFor, readAirThickness } from "./air.ts";
+import { readCamera, readCentre, readLight, readSpeed, readTime } from "./attributes.ts";
 import { IMMERSIVE_STYLE, immersiveWheel } from "./immersive.ts";
 import { NOTES_STYLE, setAirNote } from "./air-note.ts";
 import { cameraCentre, type CameraMode, createEarthItem, discRadius, lookAt, newModel, type EarthModel, type LightMode, type ThreeParts } from "./earth.ts";
@@ -61,6 +63,7 @@ import { framesPerSecond, readSmoothFps, smoothCap, SMOOTH_UP_TO, waitFor, watch
 import { setSharedRenderer, setThreeLoader, takeRenderer } from "./shared.ts";
 export { setSharedRenderer, setThreeLoader };
 export type { CameraMode };
+export { readSpeed, readTime } from "./attributes.ts";
 import type { OverlayHost, OverlayPose } from "../markers/layer.ts";
 import { MAX_TEXTURE, TIERS, type Layer } from "./tiers.ts";
 import { readCloudFade } from "./cloud-fade.ts";
@@ -100,15 +103,6 @@ type Flight = { plan: FlyPlan; phase: FlyPhase; why: "fly" | "place"; box: { wid
 /** What the controls say a reader's own hand did: any of these ends a fly-to where it is. */
 const HANDS = new Set(["drag", "pinch", "wheel", "key", "zoom", "pan", "front", "fit"]);
 
-const readCentre = (value: string | null): GeoPoint | null => {
-  if (!value) return null;
-  const [lon, lat] = value.split(",").map((part) => Number(part.trim()));
-  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon!) > 180 || Math.abs(lat!) > 90) return null;
-  return { lon: lon!, lat: lat! };
-};
-
-/** A `camera` attribute: `ground` or `sun`, else the camera held in the stars (the default: the Earth turns beneath it). */
-const readCamera = (value: string | null): CameraMode => (value === "ground" || value === "sun" ? value : "space");
 /** A `cloud-drift` attribute: degrees an hour the clouds are made to move eastward against the ground (0, the default: where the picture has them). */
 const readDrift = (value: string | null): number => (value !== null && Number.isFinite(Number(value)) ? Number(value) : 0);
 /** The fastest a satellite orbits, degrees a second (a low orbit: 88 minutes). */
@@ -116,50 +110,9 @@ const SATELLITE_RATE = 360 / (88 * 60);
 const SATELLITE_COLORS = ["#ffd54f", "#7fd4ff", "#ff8fa3", "#9ef0a8"];
 type SatelliteStats = { groups: number; placed: number; segments: number; tooFast: boolean; dotScale: number; longestStreakPx: number; streakCapPx: number; weight: number; fade: number; earthPx: number; epochMs: number; propagations: number; lastBatchMs: number; maxBatchMs: number; updateMs: number; maxUpdateMs: number; averageUpdateMs: number; updates: number; selectedRing: boolean; hoverPath: boolean; hoverOpacity: number; selectedOpacity: number; orbitLines: number; estimated: number };
 
-/** A `light` attribute: `lit` or `boost`, else the true sun. */
-const readLight = (value: string | null): LightMode => (value === "lit" || value === "boost" ? value : "sun");
-
 const readRatio = (value: string | null): number | undefined => {
   const ratio = Number(value);
   return value !== null && Number.isFinite(ratio) && ratio > 0 ? Math.min(ratio, 2) : undefined;
-};
-
-/**
- * A `speed` attribute: how many seconds pass for each real second.
- *
- * @param value - The attribute's text, or `null` when it is not there.
- * @returns The speed, or `null` when the value is empty or not a number (the clock then follows `time`: real time for "now", held for a date).
- *
- * @example
- * ```ts no-run
- * import { readSpeed } from "@johnmorrisdotca/chikyu-earth/realistic/element";
- *
- * console.log(readSpeed("86400"), readSpeed("-3600"), readSpeed(null));
- * ```
- */
-export const readSpeed = (value: string | null): number | null => {
-  if (value === null || value.trim() === "") return null;
-  const speed = Number(value);
-  return Number.isFinite(speed) ? speed : null;
-};
-
-/**
- * A `time` attribute: "now" (or none) follows the clock, else an ISO date such as 2026-06-21T12:00:00Z.
- *
- * @param value - The attribute's text, or `null` when it is not there.
- * @returns The moment in milliseconds since the Unix epoch, or `"now"` when the value is empty, `"now"` or not a date.
- *
- * @example
- * ```ts no-run
- * import { readTime } from "@johnmorrisdotca/chikyu-earth/realistic/element";
- *
- * console.log(readTime("2026-06-21T12:00:00Z"), readTime(null), readTime("tomorrow"));
- * ```
- */
-export const readTime = (value: string | null): number | "now" => {
-  if (value === null || value === "" || value === "now") return "now";
-  const ms = Date.parse(value);
-  return Number.isFinite(ms) ? ms : "now";
 };
 
 /**
@@ -324,8 +277,8 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#sky = createSkyHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-sky-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-sky-unavailable"),
       loadFont: loadMicromaJP,
       taken: () => this.#boxesBeforeSky(),
     });
@@ -339,32 +292,32 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#placeLayer.look = readPlaceLook(this.getAttribute("places-look"));
     this.#placeLayer.grouping = readPlaceGroups(this.getAttribute("place-groups"));
     this.#placeLayer.layers = readPlaceLayers(this.getAttribute("place-layers"));
-    this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"), this.#ownRole);
+    this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => languageOf(this), this.#ownRole);
     this.#placeKeys.sync(this.#placeList.length);
     this.#cities = createCityHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-city-names-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-city-names-unavailable"),
       onLayout: () => this.#relayNames(false, true),
     });
     this.#cities.setStyle(this.#citiesStyle);
     if (this.#keepOut.length > 0) this.#cities.setKeepOut(this.#keepOut);
     Object.assign(this.#model.borders, readBorders(this.getAttribute("borders")));
-    this.#model.borders.onError = (error) => this.dispatchEvent(new CustomEvent("chikyu-borders-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } }));
+    this.#model.borders.onError = tellError(this, "chikyu-borders-unavailable");
     this.#model.grid.on = readGrid(this.getAttribute("grid"));
-    this.#model.grid.onError = (error) => this.dispatchEvent(new CustomEvent("chikyu-grid-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } }));
+    this.#model.grid.onError = tellError(this, "chikyu-grid-unavailable");
     this.#countries = createCountryHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-country-names-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-country-names-unavailable"),
     });
     this.#countries.setStyle(this.#countriesStyle);
     this.#regions = createCountryHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
       onError: () => undefined,
       layer: REGION_LAYER,
     });
@@ -372,7 +325,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
     this.#seas = createSeaHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
     });
     this.#played = false;
     this.#model.meteors.on = this.#meteorsAsked();
@@ -421,7 +374,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
       },
       ahead: () => this.#flyAhead(),
       onSky: (sky) => this.#sky?.frame(sky),
-      onLabelError: (error) => this.dispatchEvent(new CustomEvent("chikyu-body-label-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onLabelError: tellError(this, "chikyu-body-label-unavailable"),
       placeSprites: () => this.#placeLayer?.sprites ?? null,
       onPose: (pose) => {
         if (this.#hands) this.#hands.controller.grabRadius = discRadius(pose.width, pose.height, 1);
@@ -440,7 +393,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
         this.#cityFrame();
       },
       onPlaceRings: (drawn) => this.#ringsDrawn(drawn),
-      onSatellitesError: (error) => this.dispatchEvent(new CustomEvent("chikyu-satellites-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onSatellitesError: tellError(this, "chikyu-satellites-unavailable"),
       onHover: (place) => this.#hover?.follow(place),
       paint: {
         data: () => this.#paint.data,
@@ -842,11 +795,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** The cities for `here-city`, asked for only when the attribute is on. */
   #openHereCity(): HereCityHost {
     const host = createHereCity({
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
       onChange: () => {
         if (this.isConnected) this.#applyPlaces();
       },
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-here-city-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onError: tellError(this, "chikyu-here-city-unavailable"),
     });
     host.setLimit(readHereCity(this.getAttribute("here-city")));
     return host;
@@ -1340,7 +1293,7 @@ export class ChikyuEarthRealistic extends HTMLElement {
   /** Puts the name's settings and text right from the attributes (`body-label` and its family, `lang`). */
   #applyBodyLabel(): void {
     this.#model.bodyLabel.settings = readBodyLabel((name) => this.getAttribute(name));
-    this.#model.bodyLabel.text = bodyLabelText((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en");
+    this.#model.bodyLabel.text = bodyLabelText(languageOf(this));
     this.#gate?.soon();
   }
 
@@ -1363,12 +1316,10 @@ export class ChikyuEarthRealistic extends HTMLElement {
     const note = this.#finerNote;
     if (!note) return;
     const count = this.#model.tiles?.stats.used[GIBS_ID] ?? 0;
-    const lang = (this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    const lang = languageOf(this);
     const finer = this.#finerHold.source((attr) => this.getAttribute(attr), this.getAttribute("data") === "own");
     const text = count > 0 && finer ? finer.info.credit[lang] : "";
-    if (note.textContent !== text) note.textContent = text;
-    if (note.lang !== lang) note.lang = lang;
-    if (note.hidden !== (text === "")) note.hidden = text === "";
+    writeNote(note, text, lang);
   }
 
   /** The package's own credits for the last drawn frame: its pictures while it is drawn, and its finer tiles when a window of them is in view (unless a page added the folder itself, which the door counts). */

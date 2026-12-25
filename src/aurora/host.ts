@@ -1,3 +1,4 @@
+import { languageOf } from "../element-context.ts";
 import { fetchAuroraForecast, FORECAST_PAGE, type AuroraForecast, type AuroraStatus } from "./forecast.ts";
 
 const REFRESH_AGE_MS = 30 * 60_000;
@@ -24,7 +25,7 @@ export function createAuroraHost(owner: HTMLElement, changed: (snapshot: AuroraF
   function renderNote(): void {
     if (!note) return;
     note.hidden = status.state === "off";
-    const language = (owner.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    const language = languageOf(owner);
     note.lang = language;
     const label = words[language];
     if (status.state === "ready") {

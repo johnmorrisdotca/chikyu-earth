@@ -1,4 +1,5 @@
 // The line an element shows under its picture while meteors are on, so nobody takes a streak for a meteor that was seen.
+import { languageOf } from "../element-context.ts";
 /** The line, in the two languages the family's pages are written in. */
 export const METEOR_NOTE = {
   en: "Meteor streaks are an illustration. How often they appear, and where, how high and when, follow real data.",
@@ -12,7 +13,7 @@ export const METEOR_NOTE_STYLE =
 /** Put the line right: its words in the language of the element or the page, shown only while meteors are on and `meteors-label` is not `off`. */
 export function setMeteorNote(note: HTMLElement | undefined, host: HTMLElement, on: boolean): void {
   if (!note) return;
-  const lang = (host.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+  const lang = languageOf(host);
   note.textContent = METEOR_NOTE[lang];
   note.lang = lang;
   note.hidden = !on || host.getAttribute("meteors-label") === "off";

@@ -4,8 +4,10 @@ import { upgradeProperties } from "../upgrade.ts";
 import type { SharedRenderer, View } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { carryControls, wrapYaw, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "../adopt.ts";
+import { languageOf, tellError, writeNote } from "../element-context.ts";
 import type { GeoPoint } from "../types.ts";
 import { airFor, readAirThickness } from "../realistic/air.ts";
+import { readCamera, readCentre, readLight, readTime } from "../realistic/attributes.ts";
 import { readCloudFade } from "../realistic/cloud-fade.ts";
 import { BODY_LABEL_ATTRIBUTES, bodyLabelText, loadMicromaJP, readBodyLabel, type BodyLabelSettings } from "../realistic/body-label.ts";
 import { createSkyHost, SKY_ATTRIBUTES, SKY_STYLE, type SkyHost } from "../sky/host.ts";
@@ -309,11 +311,7 @@ const FACE_KEYS: Record<string, RideFace> = { w: "ahead", s: "behind", a: "left"
 
 type SatelliteStats = { groups: number; placed: number; segments: number; tooFast: boolean; dotScale: number; longestStreakPx: number; streakCapPx: number; weight: number; fade: number; earthPx: number; epochMs: number; propagations: number; lastBatchMs: number; maxBatchMs: number; updateMs: number; maxUpdateMs: number; averageUpdateMs: number; updates: number; selectedRing: boolean; hoverPath: boolean; hoverOpacity: number; selectedOpacity: number; orbitLines: number; estimated: number; trailPoints: number; trailBuilds: number };
 
-/** A `light` attribute: `lit` or `boost`, else the true sun. */
-const readLight = (value: string | null): LightMode => (value === "lit" || value === "boost" ? value : "sun");
 const RAD = Math.PI / 180;
-/** A `camera` attribute: `ground` or `sun`, else the camera held in the stars (the default: the Earth turns beneath it). */
-const readCamera = (value: string | null): CameraMode => (value === "ground" || value === "sun" ? value : "space");
 /** A number attribute within a range, or the fallback. */
 const readNumber = (value: string | null, fallback: number, min: number, max: number): number => {
   if (value === null || value.trim() === "") return fallback;
@@ -361,18 +359,6 @@ function clampFrame(value: number | undefined, min: number, max: number): number
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
 }
 const RIDE_ZOOM = { "zoom-min": "0.5", "zoom-max": "40" };
-
-const readCentre = (value: string | null): GeoPoint | null => {
-  if (!value) return null;
-  const [lon, lat] = value.split(",").map((part) => Number(part.trim()));
-  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon!) > 180 || Math.abs(lat!) > 90) return null;
-  return { lon: lon!, lat: lat! };
-};
-const readTime = (value: string | null): number | "now" => {
-  if (value === null || value === "" || value === "now") return "now";
-  const ms = Date.parse(value);
-  return Number.isFinite(ms) ? ms : "now";
-};
 
 const STYLE = `:host{display:block;aspect-ratio:1/1;position:relative;overflow:hidden;isolation:isolate}${IMMERSIVE_STYLE}#stage,#labels{position:absolute;inset:0}#labels{pointer-events:none;overflow:hidden}:host([data-state="lost"]) #stage~*{visibility:hidden}.sp-label{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:12px/16px system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;will-change:transform;pointer-events:none}.sp-label:focus-visible{outline:2px solid #6cd0ff;outline-offset:2px;border-radius:4px}.sp-label::before{content:"";display:inline-block;width:5px;height:5px;margin:0 5px 1px -2px;border-radius:50%;background:#fff}.sp-label[hidden]{display:none}.sp-sat{position:absolute;left:0;top:0;font:12px/16px system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000;will-change:transform;pointer-events:none}.sp-sat[hidden]{display:none}.sp-sat[data-hover]{transition:opacity 180ms linear}@media (prefers-reduced-motion: reduce){.sp-sat[data-hover]{transition:none}}${PLACE_STYLE}${SKY_STYLE}${COUNTRY_NAMES_STYLE}${REGION_NAMES_STYLE}${SEA_NAMES_STYLE}${CITY_NAMES_STYLE}${METEOR_NOTE_STYLE}${NOTES_STYLE}${COMPASS_STYLE}#labels,button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}`;
 
@@ -550,8 +536,8 @@ export class ChikyuSpace extends HTMLElement {
     this.#sky = createSkyHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-sky-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-sky-unavailable"),
       loadFont: loadMicromaJP,
       taken: () => this.#boxesBeforeSky(),
     });
@@ -565,35 +551,35 @@ export class ChikyuSpace extends HTMLElement {
     this.#placeLayer.look = readPlaceLook(this.getAttribute("places-look"));
     this.#placeLayer.grouping = readPlaceGroups(this.getAttribute("place-groups"));
     this.#placeLayer.layers = readPlaceLayers(this.getAttribute("place-layers"));
-    this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"), this.#ownRole);
+    this.#placeKeys = bindPlaceKeys(this, () => this.#placeLayer, () => root.getElementById("place-live"), () => languageOf(this), this.#ownRole);
     this.#placeKeys.sync(this.#placeList.length);
     this.#placeLayer.dimOccluded = this.#dimOccluded;
     this.#cities = createCityHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-city-names-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-city-names-unavailable"),
       onLayout: () => this.#relayNames(false, true),
     });
     this.#cities.setStyle(this.#citiesStyle);
     if (this.#keepOut.length > 0) this.#cities.setKeepOut(this.#keepOut);
     Object.assign(this.#model.borders, readBorders(this.getAttribute("borders")));
-    this.#model.borders.onError = (error) => this.dispatchEvent(new CustomEvent("chikyu-borders-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } }));
+    this.#model.borders.onError = tellError(this, "chikyu-borders-unavailable");
     this.#model.grid.on = readGrid(this.getAttribute("grid"));
     this.#applyBeam();
-    this.#model.beam.onError = (error) => this.dispatchEvent(new CustomEvent("chikyu-beam-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } }));
-    this.#model.grid.onError = (error) => this.dispatchEvent(new CustomEvent("chikyu-grid-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } }));
+    this.#model.beam.onError = tellError(this, "chikyu-beam-unavailable");
+    this.#model.grid.onError = tellError(this, "chikyu-grid-unavailable");
     this.#countries = createCountryHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-country-names-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      language: () => languageOf(this),
+      onError: tellError(this, "chikyu-country-names-unavailable"),
     });
     this.#countries.setStyle(this.#countriesStyle);
     this.#regions = createCountryHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
       onError: () => undefined,
       layer: REGION_LAYER,
     });
@@ -601,7 +587,7 @@ export class ChikyuSpace extends HTMLElement {
     this.#seas = createSeaHost({
       root,
       attribute: (name) => this.getAttribute(name),
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
     });
     this.#model.airThickness = readAirThickness(this.getAttribute("air-thickness"));
     this.#applyBodyLabel();
@@ -648,14 +634,14 @@ export class ChikyuSpace extends HTMLElement {
       onPlaces: (view) => this.#drawPlaces(view),
       placeSprites: () => this.#placeLayer?.sprites ?? null,
       onCities: (frame) => this.#nameFrame(frame),
-      onLabelError: (error) => this.dispatchEvent(new CustomEvent("chikyu-body-label-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onLabelError: tellError(this, "chikyu-body-label-unavailable"),
       onSatelliteMarks: (marks) => this.#showMarks(marks),
       onSelected: (place) => this.#placeChosen(place),
       onHover: (place) => this.#hover?.follow(place),
       onMoving: () => this.#gate?.request(),
       onRideLost: () => this.#rideLost(),
       onPlaceRings: (drawn) => this.#ringsDrawn(drawn),
-      onSatellitesError: (error) => this.dispatchEvent(new CustomEvent("chikyu-satellites-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onSatellitesError: tellError(this, "chikyu-satellites-unavailable"),
       paint: {
         data: () => this.#paint.data,
         width: this.#paint.width,
@@ -666,7 +652,7 @@ export class ChikyuSpace extends HTMLElement {
       },
       ...(painter ? { painter } : {}),
       satellitePainter: () => satellitePainter,
-      onPainterError: (error) => this.dispatchEvent(new CustomEvent("chikyu-bodies-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onPainterError: tellError(this, "chikyu-bodies-unavailable"),
       sources: () => this.#tileSources(),
       onTiles: (layers) => this.dispatchEvent(new CustomEvent("chikyu-tiles", { detail: { layers } })),
       onTilesDrawn: () => this.#showFinerCredit(),
@@ -900,12 +886,10 @@ export class ChikyuSpace extends HTMLElement {
     const note = this.#finerNote;
     if (!note) return;
     const count = this.#model.tiles?.stats.used[GIBS_ID] ?? 0;
-    const lang = (this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    const lang = languageOf(this);
     const finer = this.#finerHold.source((attr) => this.getAttribute(attr), false);
     const text = count > 0 && finer ? finer.info.credit[lang] : "";
-    if (note.textContent !== text) note.textContent = text;
-    if (note.lang !== lang) note.lang = lang;
-    if (note.hidden !== (text === "")) note.hidden = text === "";
+    writeNote(note, text, lang);
   }
 
   #tileSources(): TileSources {
@@ -942,7 +926,7 @@ export class ChikyuSpace extends HTMLElement {
   #showBodiesCredit(): void {
     const note = this.#bodiesNote;
     if (!note) return;
-    const lang = (this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    const lang = languageOf(this);
     // read again at each redraw a body asks for (a picture arrived, a window of tiles changed): a painter's credit names the pictures on the screen now. Written only when the text changed, never at every frame.
     const given = painter?.credit;
     // a page that writes the credit itself (`bodies-credit="off"`) hears when the painter's credit changed
@@ -952,11 +936,9 @@ export class ChikyuSpace extends HTMLElement {
       this.dispatchEvent(new CustomEvent("chikyu-bodies-credit", { detail: given ? { en: given.en, ja: given.ja } : null }));
     }
     const credit = given?.[lang] ?? "";
-    if (note.textContent !== credit) note.textContent = credit;
-    if (note.lang !== lang) note.lang = lang;
     // the painter holds no picture while no body is big enough in the view for its map: a painter that has made nothing names all its pictures, so no line then
     const hidden = credit === "" || this.#model.painted.mapped === 0 || this.bodies === "plain" || this.getAttribute("bodies-credit") === "off";
-    if (note.hidden !== hidden) note.hidden = hidden;
+    writeNote(note, credit, lang, hidden);
   }
 
   /**
@@ -1150,11 +1132,11 @@ export class ChikyuSpace extends HTMLElement {
   /** The cities for `here-city`, asked for only when the attribute is on. */
   #openHereCity(): HereCityHost {
     const host = createHereCity({
-      language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+      language: () => languageOf(this),
       onChange: () => {
         if (this.isConnected) this.#applyPlaces();
       },
-      onError: (error) => this.dispatchEvent(new CustomEvent("chikyu-here-city-unavailable", { detail: { reason: error instanceof Error ? error.message : String(error) } })),
+      onError: tellError(this, "chikyu-here-city-unavailable"),
     });
     host.setLimit(readHereCity(this.getAttribute("here-city")));
     return host;
@@ -1730,7 +1712,7 @@ export class ChikyuSpace extends HTMLElement {
   /** Puts the name's settings and text right from the attributes (`body-label` and its family, `lang`). */
   #applyBodyLabel(): void {
     this.#model.bodyLabel.settings = readBodyLabel((name) => this.getAttribute(name));
-    this.#model.bodyLabel.text = bodyLabelText((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en");
+    this.#model.bodyLabel.text = bodyLabelText(languageOf(this));
     this.#gate?.request();
   }
 
@@ -2411,7 +2393,7 @@ export class ChikyuSpace extends HTMLElement {
   /** Shows the compass for the last draw (the language, the mode of the attribute `compass`), and tells the page when the heading changed by a whole degree, or the satellite went into or out of the Earth's shadow. Called with the draw. */
   #showCompass(): void {
     const track = this.#model.rideTrack;
-    const lang = (this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    const lang = languageOf(this);
     this.#compass?.update(track, lang, readCompass(this.getAttribute("compass")));
     this.#compassBox = this.#compass?.box ?? null;
     const key = track ? `${Math.round(track.bearingDeg) % 360}|${track.ascending}|${track.sunlit}` : "";
@@ -3047,7 +3029,7 @@ export class ChikyuSpace extends HTMLElement {
 
   /** The page's language for a satellite name: Japanese when the nearest `lang` starts with `ja`, otherwise English. Read once per pass, not once per satellite. */
   #readSatLabelLang(): "en" | "ja" {
-    return (this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+    return languageOf(this);
   }
 
   /** Remember the page's language and drop cached names when it changes. One `closest("[lang]")` for the pass. */

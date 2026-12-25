@@ -1,4 +1,5 @@
 // The line an element shows under its picture while the air is drawn thicker than it is, so nobody takes the ring for the true size of the atmosphere.
+import { languageOf } from "../element-context.ts";
 
 /**
  * The line, in the two languages the family's pages are written in; `{n}` is how many times its real thickness the air is drawn.
@@ -26,7 +27,7 @@ export function airNoteText(lang: "en" | "ja", thickness: number): string {
 /** Put the line right: its words in the language of the element or the page, shown only while the air is thicker than it is (`air-thickness` above 1) and `air-label` is not `off`. */
 export function setAirNote(note: HTMLElement | undefined, host: HTMLElement, thickness: number): void {
   if (!note) return;
-  const lang = (host.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en";
+  const lang = languageOf(host);
   note.textContent = airNoteText(lang, thickness);
   note.lang = lang;
   note.hidden = thickness <= 1 || host.getAttribute("air-label") === "off";

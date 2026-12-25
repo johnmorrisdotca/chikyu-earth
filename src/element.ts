@@ -1,5 +1,6 @@
 // <chikyu-earth>: the globe as a web component. A shared view controller supplies its yaw, tilt, zoom and pan;
 // it opens centred on the `center` attribute (0,0 without one) and never asks the browser where the reader is. Importing registers it once.
+import { languageOf } from "./element-context.ts";
 import { upgradeProperties } from "./upgrade.ts";
 import { carryControls, type ElementControls, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { adoptStyles } from "./adopt.ts";
@@ -256,7 +257,7 @@ export class ChikyuEarth extends HTMLElement {
       this.#seas = createSeaHost({
         root,
         attribute: (name) => this.getAttribute(name),
-        language: () => ((this.closest("[lang]")?.getAttribute("lang") ?? "").toLowerCase().startsWith("ja") ? "ja" : "en"),
+        language: () => languageOf(this),
       });
     }
     this.#seas.refresh();
