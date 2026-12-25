@@ -11,7 +11,7 @@
 
 - A TLE with an unreadable epoch loses that record only.
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer.
-- Passes and ground tracks give nothing for a time that is not a number, and no longer run without end.
+- `findPasses` throws a `TypeError` for a span without an end, and `groundTrack` for a first or last moment that is not a time; before, they ran without end or threw late. A pass table for `NaN` is empty.
 - The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once.
 - What a page sets on an element by property stays: set before the element is on the page or before its tag is registered, and through removal and return.
 - A time property that is not a time reads as "now", and a centre that is not a place is ignored.

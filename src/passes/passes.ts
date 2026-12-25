@@ -9,6 +9,7 @@ import { magnitude, STANDARD_MAGNITUDES } from "./magnitudes.ts";
 
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
+const LAST_DATE_MS = 8.64e15;
 /** The Earth's equatorial radius, kilometres (WGS84): the radius of the shadow's cylinder. */
 const EARTH_RADIUS_KM = 6378.137;
 /** The Sun's altitude at sunrise and sunset, degrees: its upper edge on the horizon, with the usual refraction. Below it begins civil twilight. */
@@ -370,6 +371,7 @@ export function satelliteAt(set: ElementSet, observer: Observer, ms: number, opt
  * @param observer - Where the watcher stands.
  * @param window - The span to look in, `from` to `to` in milliseconds since the Unix epoch; a pass is listed when its highest point is in it.
  * @param options - The lowest altitude, the lightest sky, whether to list the passes that cannot be seen, the limiting magnitude and your own standard magnitudes.
+ * @throws {TypeError} For a span without an end: `from` or `to` infinite or past the last moment a `Date` holds.
  * @returns The passes, earliest first, each with its start, highest point and end, the part that can be seen and why not when none can.
  *
  * @example
@@ -404,7 +406,9 @@ export function findPasses(sets: ElementSet | readonly ElementSet[], observer: O
   const maxAgeMs = (options.maxAgeDays ?? DEFAULT_MAX_AGE_DAYS) * DAY_MS;
   const standards = { ...STANDARD_MAGNITUDES, ...options.magnitudes };
   const found: SatellitePass[] = [];
-  if (!Number.isFinite(window.from) || !Number.isFinite(window.to)) return found;
+  // past the last moment a Date holds there is no span to walk through
+  if (Math.abs(window.from) > LAST_DATE_MS || Math.abs(window.to) > LAST_DATE_MS) throw new TypeError("findPasses needs a span with an end: `from` and `to` in milliseconds since the Unix epoch");
+  if (Number.isNaN(window.from) || Number.isNaN(window.to)) return found;
 
   for (const set of list) {
     // a satellite that goes round more slowly than once in about 7 hours (up past the GPS ring) does not rise and set in a way a pass table can use
@@ -639,6 +643,7 @@ export interface GroundPoint {
  * @param set - The satellite's elements.
  * @param fromMs - The first moment, milliseconds since the Unix epoch.
  * @param toMs - The last moment.
+ * @throws {TypeError} When either moment is not a time.
  * @param stepSeconds - Seconds between points (10 by default).
  * @returns The points, in time order; a moment SGP4 gives no place for is left out.
  *
@@ -669,7 +674,7 @@ export function groundTrack(set: ElementSet, fromMs: number, toMs: number, stepS
   const rec = json2satrec(set as never);
   const epoch = epochOf(set.EPOCH);
   const out: GroundPoint[] = [];
-  if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) return out;
+  if (!(Math.abs(fromMs) <= LAST_DATE_MS && Math.abs(toMs) <= LAST_DATE_MS)) throw new TypeError("groundTrack needs a first and a last moment: milliseconds since the Unix epoch");
   const step = Math.max(1, Number.isNaN(stepSeconds) ? 10 : stepSeconds) * 1000;
   for (let ms = fromMs; ; ms += step) {
     const t = Math.min(ms, toMs);
