@@ -93,6 +93,27 @@ test("hovering a figure lights it and shows its name, with an event; leaving let
   await expect.poll(async () => (await lit(page)).hidden, { message: "and the name goes" }).toBe(true);
 });
 
+test("a pointer that leaves before the next frame leaves no figure lit", async ({ page }) => {
+  await open(page, "&constellation-lines=0.3");
+  const at = (await aLine(page))!;
+  const hovered = await page.locator(SPACE).evaluate(async (el, at) => {
+    const rect = el.getBoundingClientRect();
+    const init = { bubbles: true, composed: true, pointerType: "mouse", clientX: rect.left + at.x, clientY: rect.top + at.y };
+    const frames = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const hover = (): string | null => (Reflect.get(el, "stats") as { sky: Sky }).sky.hover;
+    el.dispatchEvent(new PointerEvent("pointermove", init));
+    await frames();
+    const stayed = hover();
+    el.dispatchEvent(new PointerEvent("pointerleave", init));
+    el.dispatchEvent(new PointerEvent("pointermove", init));
+    el.dispatchEvent(new PointerEvent("pointerleave", init));
+    await frames();
+    return { stayed, left: hover() };
+  }, at);
+  expect(hovered.stayed, "a pointer that stays lights the figure").not.toBeNull();
+  expect(hovered.left).toBeNull();
+});
+
 test("a click picks a figure and the name stays; a click on the Earth, Escape or the property lets it go; the property picks without an event", async ({ page }) => {
   await open(page, "&constellation-lines=0.3");
   const at = (await aLine(page))!;

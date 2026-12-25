@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- Sky layer: a constellation is no longer left lit when the pointer leaves the view before the next frame is drawn.
 - A TLE with an unreadable epoch loses that record only.
 - Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer.
 - `closeApproach` also throws a `TypeError` for a span without an end, and states its uncertainty for a moment before the elements' epoch as it does after it (it stated 1 km).

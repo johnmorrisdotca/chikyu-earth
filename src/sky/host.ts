@@ -284,6 +284,7 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
     // a mouse lights the figure it rests on, shows its name and lets go when it leaves (the hit test runs once a frame at most, and only when the pointer has moved); a click or a tap picks the figure it is on, or lets the pick go on empty sky
     const rest = { x: 0, y: 0 };
     let queued = false;
+    let away = false;
     let down: { id: number; x: number; y: number; at: number } | undefined;
     host.addEventListener("pointermove", (event) => {
       // a button held is a drag, a turn of the view: nothing is hit then
@@ -291,17 +292,19 @@ export function createSkyHost(options: SkyHostOptions): SkyHost {
       const here = place(event);
       rest.x = here.x;
       rest.y = here.y;
+      away = false;
       if (queued) return;
       queued = true;
       const run = (): void => {
         queued = false;
-        setHover(figureAt(rest.x, rest.y));
+        if (!away) setHover(figureAt(rest.x, rest.y));
       };
       if (typeof globalThis.requestAnimationFrame === "function") globalThis.requestAnimationFrame(run);
       else setTimeout(run, 16);
     }, { signal: gone.signal });
     host.addEventListener("pointerleave", (event) => {
       if (event.pointerType === "touch") return;
+      away = true;
       setHover(null);
     }, { signal: gone.signal });
     host.addEventListener("pointerdown", (event) => {
