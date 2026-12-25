@@ -4,23 +4,23 @@
 
 ### Changed
 
-- The package needs kazoku-ui 1.19.0 or later. / このパッケージには kazoku-ui 1.19.0 以降が必要です。
-- The site has a site map, so search engines can find every page. / サイトマップを追加し、検索エンジンがすべてのページを見つけられるようにしました。
+- The package needs kazoku-ui 1.19.0 or later.
+- The site has a site map, so search engines can find every page.
 
 ### Fixed
 
-- A TLE with an unreadable epoch loses that record only. / TLEの時刻が読めないときは、その1件だけを読み飛ばします。
-- Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer. / 同じアドレスへの同時の呼び出しは、提供元への問い合わせを1回にします。途中で切れた応答は、応答がないときと同じに扱います。
-- Passes and ground tracks give nothing for a time that is not a number, and no longer run without end. / 時刻が数値でないとき、通過予報と地上の軌跡は空になり、処理が終わらないこともなくなりました。
-- The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once. / 星の名前を表示する地球と宇宙の表示を取り外すたびに残っていた処理がなくなり、選んだ星の通知は1回になります。
-- What a page sets on an element by property stays: set before the element is on the page or before its tag is registered, and through removal and return. / ページがプロパティで設定した値は残ります。要素をページに置く前やタグを登録する前に設定した値も、取り外して戻した後も同じです。
-- A time property that is not a time reads as "now", and a centre that is not a place is ignored. / 時刻のプロパティに時刻でない値を入れると「現在」として扱い、場所でない中心は無視します。
-- A pointer frame still waiting when a view is removed does nothing. / 表示を取り外したとき、待っていたポインターの処理は何もしません。
-- A `size` that is not a width gives the usual globe. / `size` に幅ではない値を渡すと、標準の大きさの地球になります。
-- Giving an element a new list of data sources reads each one once. / 要素に新しいデータ提供元の一覧を渡すと、それぞれを1回だけ読み込みます。
-- Element sets given by property are no longer replaced by an `elements-src` answer that arrives later. / プロパティで渡した軌道データは、後から届く `elements-src` の応答に置き換えられません。
-- A very large `utc-offset` no longer leaves the pass list empty. / 極端に大きい `utc-offset` でも、通過の一覧が表示されます。
-- A satellite group whose id has a colon is named in full, and the chosen satellite is still named after the space view is put back. / IDにコロンがある衛星のグループ名が正しく通知されます。宇宙の表示を戻した後も、選んだ衛星の名前が表示されます。
+- A TLE with an unreadable epoch loses that record only.
+- Two calls for one address at once ask the source once, and an answer cut off on the way is handled like no answer.
+- Passes and ground tracks give nothing for a time that is not a number, and no longer run without end.
+- The realistic Earth and the space view with star names no longer leave listeners behind each time they are removed, so a picked star is reported once.
+- What a page sets on an element by property stays: set before the element is on the page or before its tag is registered, and through removal and return.
+- A time property that is not a time reads as "now", and a centre that is not a place is ignored.
+- A pointer frame still waiting when a view is removed does nothing.
+- A `size` that is not a width gives the usual globe.
+- Giving an element a new list of data sources reads each one once.
+- Element sets given by property are no longer replaced by an `elements-src` answer that arrives later.
+- A very large `utc-offset` no longer leaves the pass list empty.
+- A satellite group whose id has a colon is named in full, and the chosen satellite is still named after the space view is put back.
 
 ## 0.79.2 - 2026-12-24
 

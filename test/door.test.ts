@@ -667,8 +667,14 @@ test("an element's new list of sources reads each records source once", async ()
     kind: "records",
     info: { id: "counted", name: { en: "a", ja: "a" }, credit: { en: "a", ja: "a" }, licence: { name: "x", url: "https://x.test" }, url: "https://x.test", retrieved: "2026-01-01" },
     need: () => ["k"],
-    load: async () => ((reads += 1), []),
-    records: async () => ((reads += 1), []),
+    load: async () => {
+      reads += 1;
+      return [];
+    },
+    records: async () => {
+      reads += 1;
+      return [];
+    },
   };
   host.setSources([source]);
   await host.book.ready();

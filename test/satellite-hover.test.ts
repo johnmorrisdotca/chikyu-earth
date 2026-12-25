@@ -38,7 +38,10 @@ test("a frame waiting when the pointer controls are stopped does nothing", () =>
   };
   let asked = 0;
   const state = { paths: { info: [{}] } };
-  const controls = bindPaths({ element, state, riding: () => false, pick: () => null, pathAt: () => (asked += 1, null) } as unknown as Parameters<typeof bindPaths>[0]);
+  const controls = bindPaths({ element, state, riding: () => false, pick: () => null, pathAt: () => {
+    asked += 1;
+    return null;
+  } } as unknown as Parameters<typeof bindPaths>[0]);
   handlers.get("pointermove")!({ pointerType: "mouse", buttons: 0, clientX: 5, clientY: 5 });
   controls.stop();
   for (const run of frames) run();

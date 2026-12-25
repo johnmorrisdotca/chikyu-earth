@@ -336,10 +336,10 @@ Chikyu（地球、ちきゅう）は、英語の Earth にあたる日本語で�
 ## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
-Chikyu Earth is one of forty-nine packages, all made for the same site. Each is at
+Chikyu Earth is one of fifty packages, all made for the same site. Each is at
 [github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). Each is MIT unless it says otherwise.
 
-Chikyu Earth は、同じサイトのために作られた 49 個のパッケージの一つです。どのパッケージも上の2つのアカウントのどちらかにあります。特に書かれていなければ、ライセンスは MIT です。
+Chikyu Earth は、同じサイトのために作られた 50 個のパッケージの一つです。どのパッケージも上の2つのアカウントのどちらかにあります。特に書かれていなければ、ライセンスは MIT です。
 
 **Games — board / ボードゲーム**
 
@@ -405,6 +405,8 @@ Chikyu Earth は、同じサイトのために作られた 49 個のパッケー
   日本語の単語と漢字。
 - [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉), [demo](https://johnmorrisdotca.github.io/kotoba/): word lists and word-game rules.
   単語リストとことば遊びのルール。
+- [Ludishtein Match](https://github.com/johnmorrisdotca/ludishtein-match) (ルーディシュタイン・マッチ), [demo](https://johnmorrisdotca.github.io/ludishtein-match/): the closest word in a list.
+  いちばん近い単語の検索。
 - [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り), [demo](https://johnmorrisdotca.github.io/nanori/): Japanese names for test data.
   テストデータ用の日本人の名前。
 
@@ -421,8 +423,8 @@ Chikyu Earth は、同じサイトのために作られた 49 個のパッケー
 
 **Geography & data / 地理とデータ**
 
-- [Address Plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): postal addresses of seven countries.
-  7か国の住所。
+- [Address Plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス), [demo](https://johnmorrisdotca.github.io/address-plus/): address parsing and formatting.
+  住所の解析と整形。
 - [Chizu](https://github.com/johnmorrisdotca/chizu) (地図), [demo](https://johnmorrisdotca.github.io/chizu/): maps of the world and its regions.
   世界と各地域の地図。
 - [Hako Devices](https://github.com/johnmorrisdotca/hako-devices) (箱), [demo](https://johnmorrisdotca.github.io/hako-devices/): computer, phone and console drawings.
@@ -473,9 +475,9 @@ Chikyu Earth は、同じサイトのために作られた 49 個のパッケー
   チケットとテレメトリーのクライアント。
 
 
-**This package is Chikyu Earth.** All forty-nine demos share one header and footer and link to each other.
+**This package is Chikyu Earth.** All fifty demos share one header and footer and link to each other.
 
-**このパッケージは Chikyu Earth です。** 49 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
+**このパッケージは Chikyu Earth です。** 50 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->
 
 ## The rest / 関連資料
