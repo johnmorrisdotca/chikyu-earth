@@ -29,6 +29,7 @@ await writeFile(at("site/kazoku-parts.src.js"), `import "@johnmorrisdotca/kazoku
 await build({ entryPoints: [at("site/kazoku-parts.src.js")], outfile: at("site/kazoku-parts.js"), bundle: true, format: "esm", minify: true, logLevel: "silent", absWorkingDir: at("") });
 await rm(at("site/kazoku-parts.src.js"));
 await cp(at("demo/demo.css"), at("site/demo.css"));
+await cp(at("demo/family"), at("site/family"), { recursive: true });
 // the Wide layout's rule, from kazoku-ui, as a stylesheet so the page lays out right before any script runs
 await writeFile(at("site/wide.css"), `${wideCss({ side: "22rem" })}\n`, "utf8");
 await cp(at("textures"), at("site/textures"), { recursive: true });

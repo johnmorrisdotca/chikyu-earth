@@ -25,7 +25,7 @@ const pkg = JSON.parse(read("package.json")) as { description: string; scripts: 
 
 const RECORDED = {
   version: "2026-11-29-tabs-parts",
-  "e2e/docs-site.demo.mjs": "ee2405f2e4350420491151e77d54e1a2613966e269fa14d304a176c49ca8d350",
+  "e2e/docs-site.demo.mjs": "080a8db25a3d3f42e787fcf42c3123230237f30a2a324dd677612f4c8c5fbb21",
 };
 
 test("a sidebar name keeps a short clause and uses the export path when the title is still a sentence", () => {

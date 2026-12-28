@@ -26,7 +26,7 @@ jsDelivr は、アドレスの最後に `/+esm` を付けると、パッケー�
 </html>
 ```
 
-アドレスはパッケージのエントリーポイントを指します。`.../chikyu-earth/element/+esm` は `./element` で、`<chikyu-earth>` を登録します。バージョンを書かないと最新が使われます。内容が変わっては困るページでは、`@johnmorrisdotca/chikyu-earth@0.79.3/element/+esm` のようにバージョンを固定してください。
+アドレスはパッケージのエントリーポイントを指します。`.../chikyu-earth/element/+esm` は `./element` で、`<chikyu-earth>` を登録します。バージョンを書かないと最新が使われます。内容が変わっては困るページでは、`@johnmorrisdotca/chikyu-earth@0.79.4/element/+esm` のようにバージョンを固定してください。
 
 ## unpkg から
 

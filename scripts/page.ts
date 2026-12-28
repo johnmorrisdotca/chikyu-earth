@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { pageCreditsHtml, pageHeaderHtml, type PageTexts } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { WORDS } from "../demo/words.ts";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed, withFamilyTabs } from "@johnmorrisdotca/kazoku-ui/family-template";
 
 const id = "chikyu-earth";
 const TITLE = "Chikyu Earth 地球: a line-drawn globe for the web";
@@ -13,29 +13,29 @@ const DESCRIPTION = "A line-drawn globe of the world's countries that turns at t
 /** Where every credit is written in full. */
 const NOTICE = "https://github.com/johnmorrisdotca/chikyu-earth/blob/main/NOTICE.md";
 
-/** The family's footer, with a link to every credit beside the one-line credit, so a reader need not open anything to find the sources. */
-const footer = (): string => familyFooter({ id }).replace('<span data-say="foot"></span>', `<span><span data-say="foot"></span> <a href="${NOTICE}" data-say="creditsAll"></a></span>`);
+const said = WORDS as { en: Record<string, string>; ja: Record<string, string> };
+
+/** Where the family's picture cards are: with the site, so a page asks nothing of another address. */
+const cards = "family/";
+
+/** The family's footer, with the page's credits and a link to every one of them, so a reader need not open anything to find the sources. */
+const footer = familyFooter({ id, credits: said.en.credits, creditsJa: said.ja.credits, creditsHref: NOTICE, cards });
 
 const LINKS = [
-  { href: "index.html", say: "pageMap" },
   { href: "flat.html", say: "pageFlat" },
   { href: "track.html", say: "pageTrack" },
   { href: "passes.html", say: "pagePasses" },
-  { href: "kids.html", say: "pageKids", group: "resources" as const },
   { href: "docs/index.html", say: "pageDocs" },
-  { href: "embed.html", say: "pageEmbed" },
 ];
 
 /** The family's header for one built page. */
-const header = (current: string): string => familyHeader({ id, links: LINKS, current });
+const header = (current: string): string => familyHeader({ id, links: current === "index.html" ? LINKS : [{ href: "./", say: "pageMap" }, ...LINKS], current });
 
 /** The family's script and the language chooser, then the page's own module. */
 const scripts = (script: string): string =>
   `<script>${FAMILY_SCRIPT}</script>\n<script>window.chikyuLanguage = familyLanguage({ id: ${JSON.stringify(id)}, words: ${JSON.stringify(WORDS)} });</script>\n<script type="module" src="kazoku-parts.js"></script>\n<script type="module" src="${script}"></script>`;
 
-const said = WORDS as { en: Record<string, string>; ja: Record<string, string> };
-
-/** The family's page frame, in place of `<!--frame:header-->` and `<!--frame:credits-->`. A Japanese title is one the page already has. */
+/** The family's page frame, in place of `<!--frame:header-->` and `<!--frame:credits-->` (a page with the family's footer has its credits there). A Japanese title is one the page already has. */
 function frame(html: string, title: string, description: string, ja?: { title: string; description: string }, embed = false, creditLine?: { en: string; ja: string }): string {
   const name = "Chikyu Earth 地球";
   const jaName = "地球 Chikyu Earth";
@@ -47,18 +47,19 @@ function frame(html: string, title: string, description: string, ja?: { title: s
     ? pageCreditsHtml(creditLine, { embed: true })
     : pageCreditsHtml({ en: said.en.credits!, ja: said.ja.credits! }, { href: embed ? undefined : NOTICE, embed });
   const header = embed ? "" : pageHeaderHtml(texts, { meta: true, sheets: "kids.html" });
-  return html.replace("<!--frame:header-->", header).replace("<!--frame:credits-->", credits);
+  return html.replace("<!--frame:header-->", header).replace("<!--frame:credits-->", html.includes("<!--family:footer-->") ? "" : credits);
 }
 
 /** The page's text with the family's blocks put in where its comments say. */
 export function renderIndex(): string {
   const html = readFileSync(new URL("../demo/index.html", import.meta.url), "utf8");
-  return frame(html, TITLE, DESCRIPTION, { title: "地球 Chikyu Earth: 線画の地球儀", description: WORDS.ja.pitch! })
+  const page = frame(html, TITLE, DESCRIPTION, { title: "地球 Chikyu Earth: 線画の地球儀", description: WORDS.ja.pitch! })
     .replace("<!--family:head-->", familyHead({ id, title: TITLE, description: DESCRIPTION }))
     .replace("<!--family:header-->", header("index.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", footer())
+    .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
+  return withFamilyTabs(page, { id, own: [{ id: "earth", en: said.en.tabEarth!, ja: said.ja.tabEarth! }], cards });
 }
 
 /** The page for printable sheets, made like the demo's, with the family's blocks and its own script. */
@@ -68,7 +69,7 @@ export function renderKids(): string {
     .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.kd_title, description: WORDS.en.kd_description }))
     .replace("<!--family:header-->", header("kids.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", footer())
+    .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
 }
 
@@ -79,7 +80,7 @@ export function renderPasses(): string {
     .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.ps_title, description: WORDS.en.ps_description }))
     .replace("<!--family:header-->", header("passes.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", footer())
+    .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
 }
 
@@ -90,7 +91,7 @@ export function renderTrack(): string {
     .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.tr_title, description: WORDS.en.tr_description }))
     .replace("<!--family:header-->", header("track.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", footer())
+    .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
 }
 
@@ -101,7 +102,7 @@ export function renderFlat(): string {
     .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.fl_title, description: WORDS.en.fl_description }))
     .replace("<!--family:header-->", header("flat.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", footer())
+    .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
 }
 
@@ -117,10 +118,16 @@ export function renderEmbed(): string {
   return frame(html, "Chikyu Earth 地球: embed", "A globe in a frame for another page.", undefined, true, { en: "Outlines: Natural Earth.", ja: "輪郭：Natural Earth。" });
 }
 
-/** The code builder, which is its own page and still gets the family's page frame. */
+/** The code builder's page, made like the demo's, with the family's blocks and its own script. */
 export function renderBuilder(): string {
   const html = readFileSync(new URL("../demo/builder.html", import.meta.url), "utf8");
-  return frame(html, "Chikyu Earth 地球: code builder", "Choose a place, how the globe is drawn and its size, and copy the code that puts exactly that in your page.");
+  const title = `Chikyu Earth 地球: ${said.en.bl_heading!.toLowerCase()}`;
+  return frame(html, title, said.en.bl_lede!, { title: `地球 Chikyu Earth: ${said.ja.bl_heading}`, description: said.ja.bl_lede! })
+    .replace("<!--family:head-->", familyHead({ id, title, description: said.en.bl_lede! }))
+    .replace("<!--family:header-->", header("builder.html"))
+    .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
+    .replace("<!--family:footer-->", () => footer)
+    .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
 }
 
 /** The full-screen Earth, with the page frame in its top bar. */

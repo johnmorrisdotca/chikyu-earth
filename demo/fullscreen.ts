@@ -17,8 +17,8 @@ import { fetchGroup, GROUP_STYLE, setsOfGroup } from "./groups.ts";
 
 const query = new URLSearchParams(location.search);
 const WORDS = {
-  en: { title: "Chikyu Earth, full screen", back: "The demo", play: "Play", pause: "Pause", clock: "Clock", camera: "Camera", sats: "Satellites", air: "Air", air_true: "True air thickness", cam_space: "In the stars", cam_sun: "Sun side", cam_ground: "Ground", sats_all: "All satellites", sats_off: "Hide satellites", label: "The Earth from space, with its sunlit and dark sides", label_space: "The Earth, the Moon, the Sun and the planets where they are now", help: "Drag to turn. Wheel or pinch to zoom.", loading: "Loading satellites", shown: "{n} satellites shown" },
-  ja: { title: "地球 (全画面)", back: "デモ", play: "再生", pause: "一時停止", clock: "時計", camera: "カメラ", sats: "人工衛星", air: "大気", air_true: "大気を実際の厚さで", cam_space: "星に固定", cam_sun: "太陽側", cam_ground: "地上", sats_all: "すべての人工衛星", sats_off: "人工衛星を隠す", label: "宇宙から見た地球。昼の側と夜の側", label_space: "今の位置にある地球、月、太陽、惑星", help: "ドラッグで回転します。ホイールかピンチで拡大・縮小します。", loading: "人工衛星を読み込み中", shown: "{n} 機の人工衛星を表示中" },
+  en: { title: "Chikyu Earth, full screen", back: "The demo", credits: "Data and credits", play: "Play", pause: "Pause", clock: "Clock", camera: "Camera", sats: "Satellites", air: "Air", air_true: "True air thickness", cam_space: "In the stars", cam_sun: "Sun side", cam_ground: "Ground", sats_all: "All satellites", sats_off: "Hide satellites", label: "The Earth from space, with its sunlit and dark sides", label_space: "The Earth, the Moon, the Sun and the planets where they are now", help: "Drag to turn. Wheel or pinch to zoom.", loading: "Loading satellites", shown: "{n} satellites shown" },
+  ja: { title: "地球 (全画面)", back: "デモ", credits: "データと出典", play: "再生", pause: "一時停止", clock: "時計", camera: "カメラ", sats: "人工衛星", air: "大気", air_true: "大気を実際の厚さで", cam_space: "星に固定", cam_sun: "太陽側", cam_ground: "地上", sats_all: "すべての人工衛星", sats_off: "人工衛星を隠す", label: "宇宙から見た地球。昼の側と夜の側", label_space: "今の位置にある地球、月、太陽、惑星", help: "ドラッグで回転します。ホイールかピンチで拡大・縮小します。", loading: "人工衛星を読み込み中", shown: "{n} 機の人工衛星を表示中" },
 };
 type Key = keyof (typeof WORDS)["en"];
 const lang = (query.get("lang") ?? navigator.language).toLowerCase().startsWith("ja") ? "ja" : "en";
@@ -27,6 +27,7 @@ document.documentElement.lang = lang;
 for (const node of document.querySelectorAll<HTMLElement>("[data-say]")) node.textContent = say(node.dataset["say"] as Key);
 for (const node of document.querySelectorAll<HTMLElement>("[data-say-label]")) node.setAttribute("aria-label", say(node.dataset["sayLabel"] as Key));
 document.title = say("title");
+document.querySelector("kazoku-page-credits a")!.textContent = say("credits");
 
 const space = query.get("look") === "space";
 let earth: ChikyuEarthRealistic | ChikyuSpace;

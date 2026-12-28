@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.79.4 - 2026-12-28
+
+### Changed
+
+- The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1.
+
 ## 0.79.3 - 2026-12-25
 
 ### Changed

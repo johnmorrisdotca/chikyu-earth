@@ -97,21 +97,23 @@ kazoku-view-controls, kazoku-speed-buttons, #replay, #mission-scrubber { --kazok
 .controls .box { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .controls .box:not(:has(> :not([hidden]))) { display: none; }
 @media (max-width: 640px) {
-  /* Keep the family links and their tap targets while giving the globe and its bar room above the fold. */
-  .globe-home > header { row-gap: 8px; margin-bottom: 12px; }
-  .globe-home > header > .intro { min-height: 0; }
-  .globe-home > header > nav { row-gap: 4px; }
   .kazoku-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .kazoku-stage > .kazoku-view, .kazoku-stage > kazoku-view-controls, .kazoku-stage > .audience-nav, .kazoku-stage > .kazoku-side { grid-column: 1; grid-row: auto; }
-  /* The family's header and the page header take the top of a phone. The line globe gives up width so it, and the bar's first row, stay in the first screen, with room for a taller font. */
-  .earth-stage:not([data-look="realistic"], [data-look="space"]) { padding-block: 12px; }
-  .globe-view { width: min(420px, 100%, calc(100dvh - 670px)); }
+  .earth-stage:not([data-look="realistic"], [data-look="space"]) { padding: 4px 2px; }
+  /* The stage goes to the edges of the tab, so the globe keeps the width it has on a page without tabs. */
+  .kazoku-stage > .kazoku-view { margin-inline: -14px; border-radius: 0; }
+}
+@media (min-width: 701px) {
+  /* The stage takes some of the tab's own margin, so the globe keeps the size it has on a page without tabs. */
+  html:not([data-wide="on"]) #earth :is(.stage-tools, .kazoku-stage) { margin-inline: -22px; }
+  html:not([data-wide="on"]) #earth .kazoku-stage { grid-template-columns: minmax(0, 1fr) 330px; }
 }
 @media (min-width: 641px) {
   [data-wide="on"] .kazoku-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   [data-wide="on"] .kazoku-stage > .kazoku-view, [data-wide="on"] .kazoku-stage > kazoku-view-controls, [data-wide="on"] .kazoku-stage > .audience-nav, [data-wide="on"] .kazoku-stage > .kazoku-side { grid-column: 1; grid-row: auto; }
   /* the globe takes the largest square the felt holds: its content box, never taller than the view */
   [data-wide="on"] .earth-stage { container-type: size; }
+  [data-wide="on"] .earth-stage:not([data-look="realistic"], [data-look="space"]) { padding-block: 10px; }
   [data-wide="on"] .globe-view { width: min(100cqw, 100cqh); }
   [data-wide="on"] .earth-stage[data-look="realistic"] .globe-view, [data-wide="on"] .earth-stage[data-look="space"] .globe-view { width: 100%; height: 100%; }
   [data-wide="on"] kazoku-view-controls { max-width: 1040px; }
@@ -182,3 +184,8 @@ chikyu-flat { display: flex; width: 100%; --chikyu-flat-sea: #0b1830; }
 .flat-table { border-collapse: collapse; font-size: .9rem; width: 100%; font-variant-numeric: tabular-nums; }
 .flat-table th, .flat-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
 .flat-call pre { overflow-x: auto; padding: 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.route-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

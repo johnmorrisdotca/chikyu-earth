@@ -12,7 +12,8 @@ interface Template {
   FAMILY_TEMPLATE_VERSION: string;
   familyRepo(id: string): string;
   familyHeader(options: { id: string }): string;
-  familyFooter(options: { id: string }): string;
+  familyFooter(options: { id: string; credits: string }): string;
+  familyUse(options: { id: string }): string;
 }
 interface Writer {
   familyBlockOf(readme: string): string | null;
@@ -39,10 +40,11 @@ test("it lists every package of the family, in order, each with its Japanese nam
   assert.ok(template.FAMILY.some((one) => one.id === id));
 });
 
-test("this package is on npm: the header has the npm pill and the footer the install line", () => {
+test("this package is on npm: the header, the footer and the Use it tab link to it", () => {
   assert.ok(!template.FAMILY_NOT_ON_NPM.includes(id));
   assert.ok(template.familyHeader({ id }).includes(`https://www.npmjs.com/package/@johnmorrisdotca/${id}`));
-  assert.ok(template.familyFooter({ id }).includes(`npm install @johnmorrisdotca/${id}`));
+  assert.ok(template.familyFooter({ id, credits: "Own work." }).includes(`https://www.npmjs.com/package/@johnmorrisdotca/${id}`));
+  assert.ok(template.familyUse({ id }).includes(`npm install @johnmorrisdotca/${id}`));
 });
 
 test("the demo page is made with the family's header and footer, with the kazoku-ui language picker and theme switch in the header", () => {

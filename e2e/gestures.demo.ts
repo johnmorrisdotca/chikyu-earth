@@ -10,6 +10,6 @@ test.beforeEach(({ viewport }) => {
 test("the demo's line globe answers every gesture", async ({ page }) => {
   await page.goto("/chikyu-earth/?look=line");
   await expect(page.locator("chikyu-earth svg").first()).toBeVisible();
-  const report = await checkGestures(page, "#earth", { picture: "#globe" });
+  const report = await checkGestures(page, "#globe-earth", { picture: "#globe" });
   expect(report.filter((r) => r.result === "lacks")).toEqual([]);
 });
