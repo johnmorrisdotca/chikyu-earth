@@ -6,6 +6,8 @@ const CONTROLS = "kazoku-view-controls";
 const READOUT = `${CONTROLS} [data-b="level"] [data-o="zoom"]`;
 const TOGGLE = "kazoku-wide-toggle";
 
+/** The width inside an element's padding: the column its content has. */
+const inner = (page: Page, selector: string) => page.locator(selector).evaluate((el) => { const css = getComputedStyle(el); return el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight); });
 const rect = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
 async function open(page: Page, query = ""): Promise<void> {
@@ -49,9 +51,9 @@ test.describe("the layout", () => {
     const globe = await rect(page, "#globe");
     const viewport = page.viewportSize()!;
     const wideMain = await rect(page, "main");
-    const pad = await page.locator("main").evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+    const column = await inner(page, "main .fam-page:not([hidden])");
     expect(wideMain.width, "the page keeps its width (Wide is not the window's width)").toBeCloseTo(mainBox.width, 0);
-    expect(view.width, "the view takes the page's own column").toBeCloseTo(wideMain.width - 2 * pad, 0);
+    expect(view.width, "the view takes the page's own column").toBeCloseTo(column, 0);
     expect(Math.abs(view.x - wideMain.x - (wideMain.x + wideMain.width - view.x - view.width)), "and is centred").toBeLessThanOrEqual(1);
     expect(view.height, "no taller than 80vh").toBeLessThanOrEqual(viewport.height * 0.8 + 1);
     expect(bar.y, "the bar stays with the view, under it").toBeGreaterThanOrEqual(view.y + view.height - 1);
@@ -76,9 +78,8 @@ test.describe("the layout", () => {
     await page.setViewportSize({ width: 1440, height: 700 });
     await open(page, "?wide=on");
     const view = await rect(page, ".kazoku-view");
-    const wideMain = await rect(page, "main");
-    const pad = await page.locator("main").evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
-    expect(view.width, "the view takes the page's own column").toBeCloseTo(wideMain.width - 2 * pad, 0);
+    const column = await inner(page, "main .fam-page:not([hidden])");
+    expect(view.width, "the view takes the page's own column").toBeCloseTo(column, 0);
   });
 
   test("the view and the bar stay inside the page at the smaller desk size, Normal and Wide", async ({ page }) => {
@@ -174,7 +175,7 @@ test.describe("the phone", () => {
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
       }
-      expect(Math.abs(side.x - view.x), "one column").toBeLessThan(1);
+      expect(Math.abs(side.x + side.width / 2 - (view.x + view.width / 2)), "one column").toBeLessThan(1);
       const doc = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
       expect(doc.scroll).toBeLessThanOrEqual(doc.client);
     });

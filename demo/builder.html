@@ -1,33 +1,25 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Chikyu Earth code builder</title>
-    <meta name="description" content="Choose a place, how the globe is drawn and its size, and copy the code that puts exactly that in your page: HTML, a module, React, Vue, Angular, Svelte or an iframe." />
+    <!--family:head-->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1424'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%2313203a' stroke='%238fa1b8' stroke-width='4'/%3E%3Cpath d='M30 38Q44 30 56 40T70 52M34 60Q46 54 58 66' fill='none' stroke='%238fa1b8' stroke-width='3'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="family.css" />
-    <style>
-      main.builder { max-width: 1040px; margin: 0 auto; padding: 16px 12px 40px; }
-      .builder h1 { margin: 8px 0 4px; font-size: 1.6rem; }
-      .builder .lede { margin: 0 0 14px; color: var(--muted); }
-      .builder footer { margin: 24px 0 0; }
-      .builder .fam-seg button, .builder .embed-places .fam-button { min-height: 48px; min-width: 48px; font: inherit; }
-      .builder .fam-seg button[aria-checked="true"] { background: var(--ink); color: var(--surface); }
-    </style>
+    <link rel="stylesheet" href="demo.css" />
   </head>
   <body>
-    <!--frame:header-->
-    <main class="builder">
-      <h1>Code builder <span lang="ja">地球</span></h1>
-      <p class="lede">Choose a place, how the globe is drawn and its size. Copy the code that puts exactly that in your page. <a href="./">The full demo</a> · <a href="docs/index.html">The documentation</a></p>
+    <main>
+      <!--family:header--><!--frame:header-->
+      <!--family:unreviewed-->
+      <h1 class="kids-title" data-say="bl_heading">Code builder</h1>
+      <p class="fam-fine" data-say="bl_lede">Choose a place, how the globe is drawn and its size. Copy the code that puts exactly that in your page.</p>
       <div class="fam-panels">
         <div class="fam-panel">
           <kazoku-embed-panel id="embed-panel" data-testid="embed-panel"></kazoku-embed-panel>
         </div>
       </div>
-      <footer class="fam-fine">Code under the MIT licence.</footer>
-    </main>
-    <script type="module" src="builder.js"></script>
       <!--frame:credits-->
+      <!--family:footer-->
+    </main>
+    <!--family:scripts builder.js-->
   </body>
 </html>

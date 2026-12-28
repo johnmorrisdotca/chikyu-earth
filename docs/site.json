@@ -9,6 +9,11 @@
     "ja": "「地球」(ちきゅう) は、私たちが住む星の名前です。"
   },
   "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1424'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%2313203a' stroke='%238fa1b8' stroke-width='4'/%3E%3Cpath d='M30 38Q44 30 56 40T70 52M34 60Q46 54 58 66' fill='none' stroke='%238fa1b8' stroke-width='3'/%3E%3C/svg%3E",
+  "credits": {
+    "en": "Outlines and names: chizu (Natural Earth, public domain; names from kuni). Projection: d3-geo. Realistic look: NASA Blue Marble, Black Marble and cloud maps (public domain). Satellites: orbital elements from CelesTrak (celestrak.org) and, when it does not answer, Space-Track.org (USSPACECOM), positions by SGP4 (satellite.js, MIT).",
+    "ja": "輪郭と名前: chizu (Natural Earth、パブリックドメイン。名前は kuni)。投影: d3-geo。リアルな見た目: NASA の Blue Marble、Black Marble、雲の地図 (パブリックドメイン)。人工衛星: 軌道要素は CelesTrak (celestrak.org) と、CelesTrak が答えないときは Space-Track.org (USSPACECOM)、位置の計算は SGP4 (satellite.js、MIT)。",
+    "href": "https://github.com/johnmorrisdotca/chikyu-earth/blob/main/NOTICE.md"
+  },
   "entries": {
     ".": {
       "en": "The globe as an SVG string",

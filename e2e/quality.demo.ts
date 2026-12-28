@@ -14,7 +14,7 @@ const pages = [
   realistic,
   passes,
   sheets,
-  { name: "code builder", path: "builder.html", ready: '#embed-panel [part="code"]', englishOnly: true },
+  { name: "code builder", path: "builder.html", ready: '#embed-panel [part="code"]' },
   { name: "flat satellite map", path: "flat.html", ready: "chikyu-flat canvas" },
   { name: "embed", path: "embed.html", ready: "chikyu-earth svg", creditOnly: true },
   { name: "documentation", path: "docs/index.html", ready: "h1" },
@@ -23,7 +23,7 @@ const pages = [
 test.use({ colorScheme: "light", timezoneId: "UTC" });
 
 for (const view of pages) {
-  for (const lang of "englishOnly" in view ? ["en"] : ["en", "ja"]) {
+  for (const lang of ["en", "ja"]) {
     test(`${view.name} has no new axe violations in ${lang}`, async ({ page }, info) => {
       test.skip(info.project.name !== "chromium-desk", "Axe uses Chromium desktop; browser and viewport coverage is in the interaction suite.");
       await page.clock.setFixedTime(new Date(passesAt));

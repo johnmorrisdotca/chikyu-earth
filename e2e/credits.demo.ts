@@ -51,11 +51,12 @@ for (const lang of ["en", "ja"] as const) {
   for (const path of PAGES) {
     test(`${path || "the home page"} in ${lang} shows its sources and a link to every credit in the footer`, async ({ page }) => {
       await page.goto(`/chikyu-earth/${path}${path.includes("?") ? "&" : "?"}lang=${lang}`);
-      const footer = page.locator("footer");
+      const footer = page.locator("footer.fam-foot");
       await expect(footer.locator('[data-say="foot"]')).toContainText(lang === "ja" ? "Natural Earth、地球の画像はNASA" : "country outlines from Natural Earth, Earth pictures from NASA");
+      await expect(footer).toContainText(lang === "ja" ? "投影: d3-geo" : "Projection: d3-geo");
       const all = footer.locator(`a[href="${NOTICE}"]`);
       await expect(all).toBeVisible();
-      await expect(all).toContainText(lang === "ja" ? "出典" : "credit");
+      await expect(all).toContainText(lang === "ja" ? "クレジット" : "credits");
       await all.scrollIntoViewIfNeeded();
       await fits(page, `footer a[href="${NOTICE}"]`);
     });
@@ -84,9 +85,9 @@ for (const lang of ["en", "ja"] as const) {
   for (const path of ["", "kids.html", "passes.html", "flat.html", "track.html", "builder.html", "fullscreen.html"]) {
     test(`${path || "the home page"} in ${lang} writes its credits once, with a link to every credit`, async ({ page }) => {
       await page.goto(`/chikyu-earth/${path}?lang=${lang}`);
-      // the builder and the full screen keep the built HTML; the other pages' credits element draws its own
-      await expect(page.locator("p, footer").filter({ hasText: "d3-geo", visible: true })).toHaveCount(1);
-      const link = page.locator("kazoku-page-credits a").filter({ visible: true });
+      // the family's footer has them; the full screen, which has no footer, has its own line
+      await expect(page.locator("p").filter({ hasText: "d3-geo", visible: true })).toHaveCount(1);
+      const link = page.locator(path === "fullscreen.html" ? "kazoku-page-credits a" : `a[href="${NOTICE}"]`).filter({ visible: true });
       await expect(link).toHaveCount(1);
       await expect(link).toHaveAttribute("href", NOTICE);
     });
@@ -97,7 +98,7 @@ for (const lang of ["en", "ja"] as const) {
 for (const path of PAGES) {
   test(`the ${path || "globe"} page asks for presses, not zooms, on a double tap`, async ({ page }) => {
     await page.goto(`/chikyu-earth/${path}`);
-    await expect(page.locator("kazoku-page-credits, kazoku-page-header").first()).toBeVisible();
+    await expect(page.locator("footer.fam-foot")).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction)).toBe("manipulation");
   });
 }

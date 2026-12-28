@@ -116,7 +116,7 @@ test.describe("turning", () => {
 });
 
 test("the demo page shows the embed in a frame that loads", async ({ page }) => {
-  await page.goto("/chikyu-earth/");
+  await page.goto("/chikyu-earth/#embed");
   const frame = page.frameLocator("iframe.embed-frame");
   await page.locator("iframe.embed-frame").scrollIntoViewIfNeeded();
   await expect(frame.locator("chikyu-earth svg")).toBeVisible();

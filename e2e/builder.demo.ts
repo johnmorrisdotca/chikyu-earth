@@ -37,7 +37,7 @@ test("the code builder writes the code for exactly what is chosen, and nothing s
   expect(problems).toEqual([]);
 });
 
-for (const [name, url] of [["the code builder", "/chikyu-earth/builder.html"], ["the index page", "/chikyu-earth/"]] as const) {
+for (const [name, url] of [["the code builder", "/chikyu-earth/builder.html"], ["the index page", "/chikyu-earth/#embed"]] as const) {
   test(`${name} keeps everything its panel had: ten places, three looks, the graticule, four sizes, seven ways, Copy, the two links and the credit`, async ({ page }) => {
     await page.goto(url);
     const panel = page.locator(PANEL);
@@ -71,7 +71,7 @@ test("the page stays still when it opens and when the language changes, whatever
 });
 
 test("the index page's picture never runs a second realistic Earth: the flat globe stands in", async ({ page }) => {
-  await page.goto("/chikyu-earth/");
+  await page.goto("/chikyu-earth/#embed");
   await page.locator(PANEL).scrollIntoViewIfNeeded();
   await page.locator('[data-testid="embed-looks-realistic"]').click();
   await expect(page.locator(`${PANEL} [part="code"]`)).toContainText("chikyu-earth-realistic");
