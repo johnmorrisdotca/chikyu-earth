@@ -405,7 +405,7 @@ Chikyu Earth は、同じサイトのために作られた 50 個のパッケー
   日本語の単語と漢字。
 - [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉), [demo](https://johnmorrisdotca.github.io/kotoba/): word lists and word-game rules.
   単語リストとことば遊びのルール。
-- [Ludishtein Match](https://github.com/johnmorrisdotca/ludishtein-match) (ルーディシュタイン・マッチ), [demo](https://johnmorrisdotca.github.io/ludishtein-match/): the closest word in a list.
+- [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) (ルーディシュタイン), [demo](https://johnmorrisdotca.github.io/ludishtein/): the closest word in a list.
   いちばん近い単語の検索。
 - [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り), [demo](https://johnmorrisdotca.github.io/nanori/): Japanese names for test data.
   テストデータ用の日本人の名前。
