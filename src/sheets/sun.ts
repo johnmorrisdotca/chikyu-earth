@@ -218,7 +218,7 @@ export function seasonsSvg(options: SheetOptions): string {
     parts.push(`<g data-season="${stop.angle}">${earth(px, py, radius, toSun, type)}</g>`);
     if (stop.angle === 90 || stop.angle === 270) {
       // Keep the gap over the Earth even when the font changes the width of the words.
-      const base = stop.angle === 90 ? py - above : bottom;
+      const base = stop.angle === 90 ? Math.max(size, py - above) : bottom;
       parts.push(haloText(px - 1.5, base, size, stop.season, ' data-say="season"', "end"));
       parts.push(haloText(px + 1.5, base, month, stop.month, ' data-say="month"', "start"));
     } else {

@@ -118,6 +118,11 @@ for (const [paper] of PAPERS) {
           const season = labels[2 * i]!;
           const event = labels[2 * i + 1]!;
           const centre = (earth.left + earth.right) / 2;
+          for (const label of [season, event]) {
+            const gap = Math.max(earth.top - label.bottom, label.top - earth.bottom);
+            const firstLine = label === event && season.top > earth.bottom ? season.bottom - season.top : 0;
+            expect(gap, `${name}: ${words[labels.indexOf(label)]} is too far from its Earth`).toBeLessThanOrEqual(10 + firstLine);
+          }
           if (i === 1 || i === 3) {
             expect(season.right, name).toBeLessThan(centre);
             expect(event.left, name).toBeGreaterThan(centre);

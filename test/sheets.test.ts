@@ -168,6 +168,16 @@ test("every line of text is inside the room it is drawn for, on every paper, in 
   }
 });
 
+test("the seasons sheet keeps every line inside a short room", () => {
+  const room = { widthMm: 190.5, heightMm: 155 };
+  const lines = texts(seasonsSvg({ ...room, lang: "en", type: "kid" }));
+  assert.ok(lines.some((t) => t.body === "Spring"));
+  for (const t of lines) {
+    assert.ok(t.y - t.size * 0.75 >= 0, `${t.body} crosses the top edge`);
+    assert.ok(t.y + t.size * 0.3 <= room.heightMm, `${t.body} crosses the bottom edge`);
+  }
+});
+
 test("every country has a sheet that fits: outline, flag box, no flag, the star on the capital when it is given", () => {
   const room = roomOf("letter");
   for (const code of countryCodes()) {
