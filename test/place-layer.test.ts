@@ -315,6 +315,34 @@ test("a name of low priority is laid after the cities' names and is left out whe
   assert.deepEqual(names(box), ["Favourite"], "a new picture waits for the cities again");
 });
 
+test("airport and harbour names give way to cities even when one layer is switched off and back on", () => {
+  const box = fakeBox();
+  const layer = createPlaceLayer(box as unknown as HTMLElement);
+  layer.set(cleanPlaces([
+    { id: "airport", ...TOKYO, label: "Airport", layer: "airports", color: "#7cc4ff", look: "ring", namePriority: "low" },
+    { id: "harbour", lon: TOKYO.lon + 40, lat: TOKYO.lat, label: "Harbour", layer: "harbours", color: "#5fd3a6", look: "ring", namePriority: "low" },
+  ]));
+  const city = () => [{ left: 140, top: 140, width: 140, height: 140 }];
+
+  layer.frame(view());
+  layer.late(city);
+  assert.deepEqual(names(box), ["Harbour"]);
+  assert.equal(layer.pick(210, 210)?.id, "airport", "the airport is still there without its name");
+
+  layer.layers = { airports: false };
+  layer.frame(view());
+  layer.late(city);
+  assert.deepEqual(names(box), ["Harbour"]);
+  assert.equal(layer.pick(210, 210), null);
+
+  layer.layers = { airports: true };
+  layer.frame(view());
+  layer.late(city);
+  assert.deepEqual(names(box), ["Harbour"]);
+  layer.late(() => []);
+  assert.deepEqual(names(box).sort(), ["Airport", "Harbour"]);
+});
+
 test("with no low-priority name, late does nothing and the boxes are the early ones", () => {
   const layer = createPlaceLayer(fakeBox() as unknown as HTMLElement);
   layer.set(crowd(20));
