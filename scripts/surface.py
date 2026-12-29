@@ -51,8 +51,8 @@ def picture(layer, width, day=None):
 
 def usable(image):
     # A new day can start with just one strip. Wait for at least half the map.
-    grey = image.convert("L").resize((128, 64), Image.BOX)
-    return sum(grey.histogram()[20:]) >= 128 * 64 // 2 and grey.getextrema()[1] > 180
+    counts = image.convert("L").histogram()
+    return sum(counts[20:]) * 2 >= image.width * image.height and any(counts[181:])
 
 
 def clouds(out, today, fetch=picture):
@@ -120,7 +120,9 @@ def height_tiles(grid, out, width):
 def elevation_grid(source, width, approval):
     for name in ("GEBCO_2026", "GMTED2010"):
         record = approval[name]
-        if record["licence"] != "Public domain" or not record["terms"].strip() or not record["url"].startswith("https://"):
+        terms, url = record["terms"], record["url"]
+        if (record["licence"] != "Public domain" or not isinstance(terms, str) or not terms.strip()
+                or not isinstance(url, str) or not url.startswith("https://")):
             raise ValueError(f"Missing terms for {name}")
     grids = {}
     for name in ("GEBCO_2026", "GMTED2010"):
@@ -182,6 +184,14 @@ def selftest():
     partial = black.copy()
     partial.paste(white.crop((0, 0, 32, 1024)), (0, 0))
     assert not usable(partial)
+    stripes = black.copy()
+    for x in range(0, stripes.width, 16):
+        stripes.paste("white", (x, 0, x + 2, stripes.height))
+    stripes.paste("white", (0, 0, 16, 16))
+    assert not usable(stripes)
+    half = black.copy()
+    half.paste("white", (0, 0, 1024, 1024))
+    assert usable(half)
     with tempfile.TemporaryDirectory() as temp:
         out = Path(temp)
         assert clouds(out, today, lambda *_: black) is None
@@ -201,13 +211,14 @@ def selftest():
             approval[name] = dict(licence="Public domain", terms="Test only", url="https://example.org",
                                   sha256=hashlib.sha256(raw).hexdigest())
         assert elevation_grid(out, 12, approval) == b"\x00\x80" * 12 + b"\xff\xff" * 60
-        approval["GEBCO_2026"]["terms"] = ""
-        try:
-            elevation_grid(out, 12, approval)
-        except ValueError as error:
-            assert "Missing terms" in str(error)
-        else:
-            raise AssertionError("Accepted an unchecked grid")
+        for field, value in (("terms", ""), ("terms", None), ("url", None)):
+            invalid = dict(approval, GEBCO_2026={**approval["GEBCO_2026"], field: value})
+            try:
+                elevation_grid(out, 12, invalid)
+            except ValueError as error:
+                assert "Missing terms" in str(error)
+            else:
+                raise AssertionError("Accepted an unchecked grid")
     print("selftest: ok")
 
 

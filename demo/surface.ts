@@ -51,12 +51,14 @@ async function paint(): Promise<void> {
     await image.decode();
     return image;
   })).catch(() => []) : [];
-  if (images.length === 0 && !topography) {
+  let fallback = topography;
+  if (images.length === 0 && !fallback) {
     const image = new Image();
     image.src = "textures/day-4096.webp";
-    topography = await image.decode().then(() => image).catch(() => undefined);
+    fallback = await image.decode().then(() => image).catch(() => undefined);
   }
   if (draw !== current) return;
+  topography = fallback;
   failed = !topography && images.length === 0;
   ctx.clearRect(0, 0, map.width, map.height);
   keys.forEach((key, i) => {
@@ -64,12 +66,11 @@ async function paint(): Promise<void> {
     const tile = tilePlace(id);
     const size = (map.width * view.zoom * (tile.lonMax - tile.lonMin)) / 360;
     const at = projectFlat(view, tile.lonMin, tile.latMax);
-    const x = at.x >= map.width ? at.x - map.width * view.zoom : at.x;
     if (images[i]) {
-      ctx.drawImage(images[i]!, Math.round(x), Math.round(at.y), size, size);
+      ctx.drawImage(images[i]!, Math.round(at.x), Math.round(at.y), size, size);
     } else if (topography) {
       const side = 2048 / 2 ** id.level;
-      ctx.drawImage(topography, id.col * side, id.row * side, side, side, Math.round(x), Math.round(at.y), size, size);
+      ctx.drawImage(topography, id.col * side, id.row * side, side, side, Math.round(at.x), Math.round(at.y), size, size);
     }
   });
   if (point) {
@@ -106,7 +107,8 @@ async function pick(x: number, y: number): Promise<void> {
 }
 
 function zoom(factor: number): void {
-  view = clampView({ ...view, zoom: view.zoom * factor, centerLon: point?.lon ?? 0, centerLat: point?.lat ?? 0 });
+  const zoom = view.zoom * factor;
+  view = clampView({ ...view, zoom, centerLon: zoom === 1 ? 0 : point?.lon ?? 0, centerLat: point?.lat ?? 0 });
   zoomIn.disabled = view.zoom >= 2 ** maxLevel;
   zoomOut.disabled = view.zoom === 1;
   void paint();
@@ -122,7 +124,8 @@ map.addEventListener("keydown", (event) => {
   if (!move) return;
   event.preventDefault();
   const at = point ? projectFlat(view, point.lon, point.lat) : { x: map.width / 2, y: map.height / 2 };
-  void pick(Math.min(map.width - 1, Math.max(0, at.x + move[0]!)), Math.min(map.height, Math.max(0, at.y + move[1]!)));
+  const x = at.x + move[0]!;
+  void pick(view.zoom === 1 ? x : Math.min(map.width - 1, Math.max(0, x)), Math.min(map.height, Math.max(0, at.y + move[1]!)));
 });
 zoomIn.onclick = () => zoom(2);
 zoomOut.onclick = () => zoom(0.5);
