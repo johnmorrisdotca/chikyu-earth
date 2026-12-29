@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.80.0] - 2026-12-28
+
 ### Added
 
 - Open Terrain and clouds in the demo to explore shaded relief and see recent satellite pictures of clouds. The Blue Marble cloud map appears when a recent picture is unavailable.
