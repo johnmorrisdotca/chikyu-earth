@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- On the printable seasons sheet, each season and its equinox or solstice now sit together by the right Earth without overlapping.
+
 ## 0.79.4 - 2026-12-28
 
 ### Changed
