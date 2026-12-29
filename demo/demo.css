@@ -193,3 +193,10 @@ chikyu-flat { display: flex; width: 100%; --chikyu-flat-sea: #0b1830; }
   align-items: center;
   gap: 8px;
 }
+
+/* The tabs stand beside the name only, so that the slogan has the whole width and the globe's controls stay on the first screen. */
+@media (min-width: 1100px) {
+  .globe-home > header { position: relative; }
+  .globe-home > header > nav { position: absolute; top: 0; right: 0; }
+  .globe-home > header > .intro { flex: 1 1 100%; }
+}
