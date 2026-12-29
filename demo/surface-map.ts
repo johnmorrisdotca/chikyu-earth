@@ -3,7 +3,7 @@ import { wrapLongitude } from "../src/flat/geometry.ts";
 export function heightSample(lon: number, lat: number, level: number): { key: string; offset: number } {
   const width = 1024 * 2 ** level;
   const x = Math.min(width - 1, Math.floor(((wrapLongitude(lon) + 180) / 360) * width));
-  const y = Math.min(width / 2 - 1, Math.floor(((90 - lat) / 180) * width));
+  const y = Math.min(width / 2 - 1, Math.floor(((90 - lat) / 180) * (width / 2)));
   const key = `${level}/${Math.floor(x / 512)}/${Math.floor(y / 512)}`;
   return { key, offset: 2 * ((y % 512) * 512 + (x % 512)) };
 }
