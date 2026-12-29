@@ -188,8 +188,15 @@ export function seasonsSvg(options: SheetOptions): string {
   const radius = Math.max(6, Math.min(type === "kid" ? 13 : 8, free * 0.1));
   const cx = w / 2;
   const cy = free / 2;
-  const ry = Math.max(radius * 2, free / 2 - radius - 4 - size * 1.15 - 2);
-  const rx = Math.min(cx - radius - side, ry * 2.8);
+  const ry = Math.max(radius * 2, cy - radius - 4 - size * 1.4);
+  // The side labels are centred on the Earth, so they share its space across the page.
+  const rx = Math.min(cx - Math.max(radius, side), ry * 2.8);
+  const above = radius + 4 + size * 0.25;
+  const bottom = free - size * 0.4;
+  const sideSeason = cy + radius + 4 + size * 0.8;
+  const sideEvent = sideSeason + month * 1.5;
+  // On a short sheet, put the season above the side Earth to keep the event clear of autumn.
+  const split = bottom - sideEvent < size * 1.5;
   const sunRadius = Math.max(4, Math.min(type === "kid" ? 10 : 6, ry - radius - inner * 1.6 - 6));
   const at = (angle: number): [number, number] => [cx + rx * Math.cos(angle * RAD), cy - ry * Math.sin(angle * RAD)];
   const parts: string[] = [];
@@ -210,17 +217,13 @@ export function seasonsSvg(options: SheetOptions): string {
     const toSun: [number, number] = [(cx - px) / Math.hypot(cx - px, cy - py), (cy - py) / Math.hypot(cx - px, cy - py)];
     parts.push(`<g data-season="${stop.angle}">${earth(px, py, radius, toSun, type)}</g>`);
     if (stop.angle === 90 || stop.angle === 270) {
-      // above the top Earth and below the bottom one the season and the month are one line
-      const seasonW = textWidth(stop.season, size);
-      const monthW = textWidth(stop.month, month);
-      const left = px - (seasonW + 3 + monthW) / 2;
-      const base = stop.angle === 90 ? py - radius - 4 : py + radius + 4 + size * 0.8;
-      parts.push(haloText(left + seasonW / 2, base, size, stop.season, ' data-say="season"'));
-      parts.push(haloText(left + seasonW + 3 + monthW / 2, base, month, stop.month, ' data-say="month"'));
+      // Keep the gap over the Earth even when the font changes the width of the words.
+      const base = stop.angle === 90 ? Math.max(size, py - above) : bottom;
+      parts.push(haloText(px - 1.5, base, size, stop.season, ' data-say="season"', "end"));
+      parts.push(haloText(px + 1.5, base, month, stop.month, ' data-say="month"', "start"));
     } else {
-      const first = py + radius + 4 + size * 0.8;
-      parts.push(haloText(px, first, size, stop.season, ' data-say="season"'));
-      parts.push(haloText(px, first + month * 1.3, month, stop.month, ' data-say="month"'));
+      parts.push(haloText(px, split ? py - above : sideSeason, size, stop.season, ' data-say="season"'));
+      parts.push(haloText(px, split ? py + radius + 4 + month : sideEvent, month, stop.month, ' data-say="month"'));
     }
   }
   return `${svgOpen(w, h, TITLES.seasons(lang), "seasons")}${parts.join("")}<g transform="translate(0 ${h - facts.height})">${facts.markup}</g></svg>`;

@@ -79,6 +79,71 @@ test("the seasons compare the Sun path at a chosen capital in both hemispheres",
   expect(errors).toEqual([]);
 });
 
+for (const [paper] of PAPERS) {
+  test(`${paper}: each Earth has its own season and event, with no labels overlapping`, async ({ page }, testInfo) => {
+    for (const [lang, words] of [
+      ["en", ["Winter", "December solstice", "Spring", "March equinox", "Summer", "June solstice", "Autumn", "September equinox"]],
+      ["ja", ["ふゆ", "12がつ とうじ", "はる", "3がつ しゅんぶん", "なつ", "6がつ げし", "あき", "9がつ しゅうぶん"]],
+    ] as const) {
+      for (const type of ["kid", "normal"]) {
+        const name = `${paper}-${lang}-${type}`;
+        await page.goto(`${PAGE}?kind=seasons&paper=${paper}&lang=${lang}&type=${type}`);
+        const picture = page.locator('#paper-inner svg[data-chikyu-sheet="seasons"]');
+        await expect(picture.locator("text[data-say]")).toHaveText([...words]);
+        await expect(picture.locator("[data-earth]")).toHaveCount(4);
+        await page.evaluate(() => document.fonts.ready);
+        if (testInfo.project.name === "chromium-desk") {
+          await testInfo.attach(name, { body: await picture.screenshot(), contentType: "image/png" });
+        }
+        const { labels, earths } = await picture.evaluate((svg) => {
+          const box = (el: SVGGraphicsElement) => {
+            const { x, y, width, height } = el.getBBox();
+            return { left: x, right: x + width, top: y, bottom: y + height };
+          };
+          return {
+            labels: [...svg.querySelectorAll<SVGTextElement>("text[data-say]")].map(box),
+            earths: [...svg.querySelectorAll<SVGCircleElement>("[data-earth]")].map(box),
+          };
+        });
+        for (const [i, a] of labels.entries()) {
+          expect(a.right, name).toBeGreaterThan(a.left);
+          expect(a.bottom, name).toBeGreaterThan(a.top);
+          for (const [j, b] of labels.entries()) {
+            if (j <= i) continue;
+            const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+            expect(apart, `${name}: ${words[i]} and ${words[j]} overlap`).toBe(true);
+          }
+        }
+        for (const [i, earth] of earths.entries()) {
+          const season = labels[2 * i]!;
+          const event = labels[2 * i + 1]!;
+          const centre = (earth.left + earth.right) / 2;
+          for (const label of [season, event]) {
+            const gap = Math.max(earth.top - label.bottom, label.top - earth.bottom);
+            const firstLine = label === event && season.top > earth.bottom ? season.bottom - season.top : 0;
+            expect(gap, `${name}: ${words[labels.indexOf(label)]} is too far from its Earth`).toBeLessThanOrEqual(10 + firstLine);
+          }
+          if (i === 1 || i === 3) {
+            expect(season.right, name).toBeLessThan(centre);
+            expect(event.left, name).toBeGreaterThan(centre);
+            expect(event.left - season.right, name).toBeLessThan(5);
+            if (i === 1) expect(season.bottom, name).toBeLessThan(earth.top);
+            else expect(season.top, name).toBeGreaterThan(earth.bottom);
+          } else {
+            expect(season.bottom < earth.top || season.top > earth.bottom, name).toBe(true);
+            expect(event.top, name).toBeGreaterThan(earth.bottom);
+            for (const label of [season, event]) {
+              expect(label.left, name).toBeLessThan(centre);
+              expect(label.right, name).toBeGreaterThan(centre);
+            }
+            expect(season.bottom, name).toBeLessThan(event.top);
+          }
+        }
+      }
+    }
+  });
+}
+
 test("the Horizon label stays outside the seasonal curves", async ({ page }) => {
   for (const [country, language, name, label] of [
     ["JP", "en", /Tokyo.*° N/, "Horizon"],
