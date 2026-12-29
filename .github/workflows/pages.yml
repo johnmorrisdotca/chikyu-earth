@@ -105,6 +105,33 @@ jobs:
       - if: steps.tiles.outputs.cache-hit != 'true'
         timeout-minutes: 30
         run: python3 -m venv .cache/venv && .cache/venv/bin/pip install pillow && .cache/venv/bin/python -I scripts/make-earth-tiles.py build
+      - name: Keep the shaded relief tiles between builds
+        uses: actions/cache@v6
+        timeout-minutes: 5
+        with:
+          path: .cache/surface/relief
+          key: relief-${{ hashFiles('scripts/surface.py', 'scripts/make-earth-tiles.py') }}
+      - name: Keep the reviewed elevation grids between builds
+        if: hashFiles('scripts/terrain-sources.json') != ''
+        uses: actions/cache@v6
+        timeout-minutes: 5
+        with:
+          path: .cache/terrain
+          key: terrain-${{ hashFiles('scripts/terrain-sources.json') }}
+      - name: Build the terrain map and refresh the clouds every six hours
+        timeout-minutes: 5
+        env:
+          REFRESH_CLOUDS: ${{ (github.event_name == 'schedule' || inputs.refresh) && !inputs.catalogue }}
+        run: |
+          if [ ! -x .cache/venv/bin/python ]; then
+            python3 -m venv .cache/venv
+            .cache/venv/bin/pip install pillow
+          fi
+          if [ "$REFRESH_CLOUDS" = true ]; then
+            .cache/venv/bin/python -I scripts/surface.py --refresh
+          else
+            .cache/venv/bin/python -I scripts/surface.py
+          fi
       - run: pnpm site
         timeout-minutes: 10
       - run: pnpm docs:site

@@ -164,6 +164,10 @@ chikyu-passes { --chikyu-picture: 270px; }
 
 /* the flat map page */
 .flat { display: grid; gap: 10px; padding: 8px 0 16px; }
+.surface { grid-template-columns: minmax(0, 1fr); max-width: 1024px; margin-inline: auto; }
+.surface .fam-row { flex-wrap: wrap; gap: 8px; }
+.surface canvas, .surface img { width: 100%; height: auto; aspect-ratio: 2; }
+.surface canvas { cursor: crosshair; }
 .flat-picks { display: grid; gap: 10px; }
 .flat-picks .fam-row { flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .flat-picks .fam-seg { flex-wrap: wrap; }

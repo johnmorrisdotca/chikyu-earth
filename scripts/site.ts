@@ -6,7 +6,7 @@ import { build } from "esbuild";
 import { wideCss } from "@johnmorrisdotca/kazoku-ui/wide-layout";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 import { publishedManifest, type TileManifest } from "./tiles-gate.ts";
-import { renderBuilder, renderEmbed, renderFullscreen, renderIndex, renderFlat, renderKids, renderPasses, renderPassesEmbed, renderTrack } from "./page.ts";
+import { renderBuilder, renderEmbed, renderFullscreen, renderIndex, renderFlat, renderKids, renderPasses, renderPassesEmbed, renderSurface, renderTrack } from "./page.ts";
 
 const at = (path: string) => new URL(`../${path}`, import.meta.url).pathname;
 
@@ -14,7 +14,7 @@ const pkg = JSON.parse(readFileSync(at("package.json"), "utf8"));
 await rm(at("site/"), { recursive: true, force: true });
 await mkdir(at("site/"), { recursive: true });
 await build({
-  entryPoints: [at("demo/demo.ts"), at("demo/fullscreen.ts"), at("demo/embed.ts"), at("demo/builder.ts"), at("demo/kids.ts"), at("demo/passes.ts"), at("demo/passes-embed.ts"), at("demo/flat.ts"), at("demo/track.ts")],
+  entryPoints: [at("demo/demo.ts"), at("demo/fullscreen.ts"), at("demo/embed.ts"), at("demo/builder.ts"), at("demo/kids.ts"), at("demo/passes.ts"), at("demo/passes-embed.ts"), at("demo/flat.ts"), at("demo/track.ts"), at("demo/surface.ts")],
   bundle: true,
   splitting: true,
   format: "esm",
@@ -64,6 +64,19 @@ await writeFile(at("site/kids.html"), renderKids(), "utf8");
 await writeFile(at("site/passes.html"), renderPasses(), "utf8");
 await writeFile(at("site/passes-embed.html"), renderPassesEmbed(), "utf8");
 await writeFile(at("site/flat.html"), renderFlat(), "utf8");
+await writeFile(at("site/surface.html"), renderSurface(), "utf8");
+await mkdir(at("site/surface"), { recursive: true });
+const surface = at(".cache/surface/manifest.json");
+const maps = existsSync(surface) ? JSON.parse(readFileSync(surface, "utf8")) : {};
+for (const name of ["relief", "heights"]) {
+  if (maps[name] !== undefined) await cp(at(`.cache/surface/${name}`), at(`site/surface/${name}`), { recursive: true });
+}
+if (typeof maps.clouds === "string" && /^\d{4}-\d{2}-\d{2}$/.test(maps.clouds)) {
+  await mkdir(at("site/surface/clouds"));
+  const name = `surface/clouds/${maps.clouds}.webp`;
+  await cp(at(`.cache/${name}`), at(`site/${name}`));
+}
+await writeFile(at("site/surface/manifest.json"), JSON.stringify(maps), "utf8");
 await writeFile(at("site/track.html"), renderTrack(), "utf8");
 await writeFile(at("site/builder.html"), renderBuilder(), "utf8");
 await writeFile(at("site/fullscreen.html"), renderFullscreen(), "utf8");
