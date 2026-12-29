@@ -26,7 +26,7 @@ jsDelivr bundles the package and its dependencies into one module when an addres
 </html>
 ```
 
-The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. Without a version you get the latest one. For a page that must not change unexpectedly, pin a version, as in `@johnmorrisdotca/chikyu-earth@0.79.4/element/+esm`.
+The address names the package's entry point: `.../chikyu-earth/element/+esm` is the `./element` entry, which registers `<chikyu-earth>`. Without a version you get the latest one. For a page that must not change unexpectedly, pin a version, as in `@johnmorrisdotca/chikyu-earth@0.80.0/element/+esm`.
 
 ## From unpkg
 

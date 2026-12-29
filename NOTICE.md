@@ -89,6 +89,15 @@ The default layer is `Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual`
 
 The 500 m maps could fill one more level (65536 across for the day map); the pyramid stops at level 5 (day) and level 4 (night) for now. Where the pyramid is hosted: GitHub Pages of this public repository, which costs nothing (docs/guides/earth-tiles.md). It adds 3,412 files and 35.4 MB to the site (852 files and 10.3 MB before the 500 m levels; the levels above day 4 and night 3 go out only when the repository variable EARTH_TILES_ALL is yes, see docs/guides/earth-tiles.md). The source files are downloaded by the build (688 MB, once, kept by CI's cache) and are not part of the site.
 
+## Terrain and clouds
+
+The demo's Terrain and clouds page uses the same NASA terms and GIBS credit above. The build cuts a 4096 × 2048 picture of
+`BlueMarble_ShadedRelief_Bathymetry` into the day map's 512 pixel tiles at levels 0 to 2. Every six hours the build asks GIBS
+for a 2048 × 1024 picture from `VIIRS_NOAA20_CorrectedReflectance_TrueColor`. It tries today and then yesterday in UTC.
+This is a daily colour picture with clouds and gaps between passes. The date on the page is the day of the picture.
+When the picture is missing, too old or too incomplete, the page uses the Blue Marble clouds credited above.
+When the shaded relief tiles are missing, the page uses the Blue Marble day map with topography credited above.
+
 ## Pictures of the ground under a point
 
 `@johnmorrisdotca/chikyu-earth/photos` makes the address of a snapshot (a WMS GetMap request, `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi`) of NASA's Global Imagery Browse Services for a box on a day, and the demo's flat map page asks for it from the reader's browser when a button is pressed. Nothing is fetched by the package and nothing is stored or sent through this site. The terms are those of the section above (the same page, the same acknowledgement, which `photoCredit(lang, true)` returns) and of NASA's media guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/: NASA content "generally are not subject to copyright in the United States", "NASA should be acknowledged as the source of the material"); not endorsed by NASA. The layers are `VIIRS_NOAA20_CorrectedReflectance_TrueColor`, `VIIRS_SNPP_CorrectedReflectance_TrueColor` and `MODIS_Terra_CorrectedReflectance_TrueColor`, with the days NASA's WMS capabilities document (`https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0`) listed on 2026-11-17. On that day a GetMap for Suomi NPP after 2026-11-02 returned a black picture (the satellite's last day in the list), and one for NOAA-20 and MODIS Terra returned a picture; the answers carry `access-control-allow-origin: *`. NASA publishes no rate limit that this repository has read.

@@ -16,6 +16,7 @@ const pages = [
   sheets,
   { name: "code builder", path: "builder.html", ready: '#embed-panel [part="code"]' },
   { name: "flat satellite map", path: "flat.html", ready: "chikyu-flat canvas" },
+  { name: "terrain and clouds", path: "surface.html", ready: "body[data-ready=true] #map" },
   { name: "embed", path: "embed.html", ready: "chikyu-earth svg", creditOnly: true },
   { name: "documentation", path: "docs/index.html", ready: "h1" },
 ];

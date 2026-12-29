@@ -23,6 +23,7 @@ const footer = familyFooter({ id, credits: said.en.credits, creditsJa: said.ja.c
 
 const LINKS = [
   { href: "flat.html", say: "pageFlat" },
+  { href: "surface.html", say: "surface" },
   { href: "track.html", say: "pageTrack" },
   { href: "passes.html", say: "pagePasses" },
   { href: "docs/index.html", say: "pageDocs" },
@@ -101,6 +102,16 @@ export function renderFlat(): string {
   return frame(html, WORDS.en.fl_title, WORDS.en.fl_description, { title: WORDS.ja.fl_title, description: WORDS.ja.fl_description })
     .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.fl_title, description: WORDS.en.fl_description }))
     .replace("<!--family:header-->", header("flat.html"))
+    .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
+    .replace("<!--family:footer-->", () => footer)
+    .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));
+}
+
+export function renderSurface(): string {
+  const html = readFileSync(new URL("../demo/surface.html", import.meta.url), "utf8");
+  return frame(html, WORDS.en.surface, WORDS.en.surfaceIntro, { title: WORDS.ja.surface, description: WORDS.ja.surfaceIntro })
+    .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.surface, description: WORDS.en.surfaceIntro }))
+    .replace("<!--family:header-->", header("surface.html"))
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
     .replace("<!--family:footer-->", () => footer)
     .replace(/<!--family:scripts ([\w.-]+)-->/, (_, script: string) => scripts(script));

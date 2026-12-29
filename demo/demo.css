@@ -164,6 +164,10 @@ chikyu-passes { --chikyu-picture: 270px; }
 
 /* the flat map page */
 .flat { display: grid; gap: 10px; padding: 8px 0 16px; }
+.surface { grid-template-columns: minmax(0, 1fr); max-width: 1024px; margin-inline: auto; }
+.surface .fam-row { flex-wrap: wrap; gap: 8px; }
+.surface canvas, .surface img { width: 100%; height: auto; aspect-ratio: 2; }
+.surface canvas { cursor: crosshair; }
 .flat-picks { display: grid; gap: 10px; }
 .flat-picks .fam-row { flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .flat-picks .fam-seg { flex-wrap: wrap; }
@@ -188,4 +192,11 @@ chikyu-flat { display: flex; width: 100%; --chikyu-flat-sea: #0b1830; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+/* The tabs stand beside the name only, so that the slogan has the whole width and the globe's controls stay on the first screen. */
+@media (min-width: 1100px) {
+  .globe-home > header { position: relative; }
+  .globe-home > header > nav { position: absolute; top: 0; right: 0; }
+  .globe-home > header > .intro { flex: 1 1 100%; }
 }

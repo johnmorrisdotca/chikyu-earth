@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--family:head-->
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="wide.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header--><!--frame:header-->
+      <!--family:unreviewed-->
+      <section class="flat surface" aria-labelledby="surface-heading">
+        <h1 id="surface-heading" class="kids-title" data-say="surface">Terrain and clouds</h1>
+        <div class="fam-row">
+          <button type="button" class="fam-button" id="relief" aria-pressed="true" data-say="relief">Shaded relief</button>
+          <button type="button" class="fam-button" id="clouds" aria-pressed="false" data-say="recentClouds">Recent clouds</button>
+        </div>
+        <div id="terrain">
+          <div class="fam-row">
+            <button type="button" class="fam-button" id="out" data-say="surfaceOut" disabled>Zoom out</button>
+            <button type="button" class="fam-button" id="in" data-say="surfaceIn">Zoom in</button>
+            <span id="keys" class="fam-fine" data-say="surfaceKeys"></span>
+          </div>
+          <canvas width="1024" height="512" tabindex="0" id="map" aria-label="Shaded relief" data-say-label="relief" aria-describedby="keys"></canvas>
+          <p id="height" role="status"></p>
+        </div>
+        <img id="picture" alt="Recent clouds" hidden />
+        <p class="fam-fine" id="source"></p>
+        <p class="fam-fine"><a href="index.html" data-say="ps_back">The globe</a></p>
+      </section>
+      <!--frame:credits-->
+      <!--family:footer-->
+    </main>
+    <!--family:scripts surface.js-->
+  </body>
+</html>
