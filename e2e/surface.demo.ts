@@ -48,7 +48,7 @@ test("the dated cloud picture gives way to Blue Marble if the file is missing", 
   await page.route("**/surface/clouds/2026-12-27.webp", (route) => route.fulfill({ path: "textures/clouds-1024.webp" }));
   await page.goto("/chikyu-earth/surface.html?lang=ja");
   await page.locator("body[data-ready=true]").waitFor();
-  await expect(page.locator("#height")).toHaveText("標高データを利用できません。");
+  await expect(page.locator("#height")).toHaveText("");
   await page.locator("#clouds").click();
   await expect(page.locator("#source")).toContainText("2026-12-27（世界時）");
   await expect(page.locator("#picture")).toHaveJSProperty("naturalWidth", 1024);

@@ -36,9 +36,9 @@ function describe(): void {
   }
   $("source").textContent = failed ? word("surfaceUnavailable") : topography ? word("surfaceDay") : `${word("surfaceCredit")} ${GIBS_CREDIT[lang()]}`;
   if (hasHeights) $("source").textContent += ` ${word("heightCredit")}`;
-  const coords = point ? `${point.lat.toFixed(3)}°, ${point.lon.toFixed(3)}° · ` : "";
+  const coords = point ? `${point.lat.toFixed(3)}°, ${point.lon.toFixed(3)}°` : "";
   const value = height === undefined ? word("surfaceLoading") : height === null ? word("surfaceMissing") : `${word("surfaceHeight")} ${height.toLocaleString(lang())} m`;
-  $("height").textContent = coords + (!hasHeights ? word("heightMissing") : point ? value : "");
+  $("height").textContent = point && hasHeights ? `${coords} · ${value}` : coords;
 }
 
 async function paint(): Promise<void> {
