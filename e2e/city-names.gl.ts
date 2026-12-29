@@ -98,12 +98,25 @@ for (const [name, tag, look] of [
 
     test("more tiers of cities as the Earth grows on the screen, loaded when they are needed and no sooner", async ({ page }) => {
       await go(page, "&city-names=60");
-      await zoom(page, tag, 0.5);
       await expect.poll(async () => (await statsOf(page, tag)).radius).toBeGreaterThan(0);
+      const start = (await statsOf(page, tag)).radius;
+      await zoom(page, tag, 0.5);
+      await expect.poll(async () => (await statsOf(page, tag)).radius, { message: "the Earth is at the small size" }).toBeLessThan(start);
       const small = await statsOf(page, tag);
       for (const tier of cityTiersFor(small.radius)) await expect.poll(async () => (await statsOf(page, tag)).tiers, { timeout: 30_000 }).toContain(tier);
       expect((await statsOf(page, tag)).tiers, "a tier the size does not need is not loaded").not.toContain("100k");
-      const fewer = (await shown(page, tag)).length;
+      // the names of the larger size stay until the next layout, so the number is kept only once two readings agree
+      let fewer = -1;
+      await expect
+        .poll(
+          async () => {
+            const last = fewer;
+            fewer = (await shown(page, tag)).length;
+            return fewer > 0 && fewer === last;
+          },
+          { timeout: 30_000, intervals: [1000], message: "the number of names has settled at the small size" },
+        )
+        .toBe(true);
       await zoom(page, tag, 8);
       await expect.poll(async () => (await statsOf(page, tag)).radius).toBeGreaterThan(small.radius * 4);
       const big = await statsOf(page, tag);
