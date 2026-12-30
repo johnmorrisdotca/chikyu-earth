@@ -87,7 +87,8 @@ earth.addEventListener("chikyu-area-click", (event) => {
 });
 ```
 
-- **Any GeoJSON shape works:** a polygon with a `fill`, or a line with a `line` colour and a `width`.
+- **Any GeoJSON shape works:** a polygon with a `fill`, or a line with a `line` colour and a `width`. The demo's plate edges are `PLATE_EDGES` of `@johnmorrisdotca/chizu/plates`, drawn this way.
+- **A globe can have two layers:** the newer is on top, and a press gives an event from each, with its layer in `detail.areas`.
 - **Time zones need `@johnmorrisdotca/kuni`,** which knows the zone each country, state and province keeps. The browser works out the time, daylight time included.
 - **The borders are simplified,** so a town near the edge of a zone may be coloured as its neighbour. Indonesia, the Democratic Republic of the Congo and Mongolia are cut along a straight line near the real one.
 - **China is one zone,** the one it keeps by law. At sea, `seaZone(lon)` gives the zone a ship keeps.

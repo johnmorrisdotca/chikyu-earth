@@ -142,9 +142,12 @@ The same build may take a group's element sets from **Space-Track.org** (https:/
 
 The airports `<chikyu-flat airports>` marks (`src/flat/airports-data.ts`, made by `scripts/make-airports.py`) are OurAirports' open data, https://ourairports.com/data/: the files `airports.csv` and `runways.csv` of https://davidmegginson.github.io/ourairports-data/ (SHA-256 of the files read on 2026-11-23: `airports.csv` 200f6b42633c9c37e18049d5e7de5a9e347698661c68a52ee7359a0e5d128ee3, `runways.csv` aecbf51dc5aa2e1d0373297076c0cf82e62e916bbabc63f2d8c487cca4856e23). The data repository https://github.com/davidmegginson/ourairports-data carries **The Unlicense** (a public domain dedication; GitHub's licence API read 2026-11-23: `unlicense`), and the [OurAirports download terms](https://ourairports.com/data/) confirm the public-domain dedication, with no warranty of accuracy or fitness for use. The downloads page was accessible and checked on 2026-12-05. Nothing is fetched at run time: the 3,245 large and medium airports with scheduled service and an IATA code are in the package (about 200 kB, in a chunk of their own that a page loads only when it asks for the airports). The names are OurAirports', in English; the country names the tip shows are chikyu's own (Natural Earth's, see above). OurAirports welcomes optional credit.
 
-## Airports and harbours on the demo's globe
+## Airports, harbours, volcanoes, bridges and plate edges on the demo's globe
 
-The demo's Airports and Harbours buttons mark the lists of **chizu** (`@johnmorrisdotca/chizu/airports` and `/harbours`): airports from Wikidata (CC0), harbours from Natural Earth (public domain) with names from Wikidata (CC0). chizu's NOTICE.md has the terms. This package ships neither list.
+The demo's Airports, Harbours, Volcanoes and Bridges buttons mark the lists of **chizu** (`@johnmorrisdotca/chizu/airports`, `/harbours`, `/volcanoes` and `/bridges`): airports, volcanoes and bridges from Wikidata (CC0), harbours from Natural Earth (public domain) with names from Wikidata (CC0).
+
+The demo's Plate edges button draws chizu's `/plates`, which contains information from "World tectonic plates and boundaries" by Hugo Ahlenius, Nordpil (https://github.com/fraxen/tectonicplates), made available under the Open Data Commons Attribution License 1.0 (https://opendatacommons.org/licenses/by/1-0/): a conversion of Peter Bird's PB2002 (https://doi.org/10.1029/2001GC000252). The page shows the credit under the globe.
+ chizu's NOTICE.md has the terms. This package ships none of these lists.
 
 ## Time zones
 

@@ -31,7 +31,7 @@ function page(): { element: OverlayElement; calls: string[]; points: [number, nu
     getBoundingClientRect: () => ({ left: 0, top: 0 }),
     overlay: {
       pose: POSE,
-      overlayRoot: { prepend: () => { out.canvases += 1; } },
+      overlayRoot: { prepend: () => { out.canvases += 1; }, querySelectorAll: () => [] },
       subscribe: (next: (pose: OverlayPose) => void) => {
         listener = next;
         return () => { listener = null; };
@@ -98,7 +98,8 @@ test("a press gives the place and its area, a turn gives nothing, and detach lea
   made.press(210, 210, 30);
   made.press(2, 2);
   assert.equal(made.heard.length, 1);
-  const { lon, lat, area } = made.heard[0] as { lon: number; lat: number; area: AreaInput };
+  const { lon, lat, area, areas: from } = made.heard[0] as { lon: number; lat: number; area: AreaInput; areas: unknown };
+  assert.equal(from, areas);
   assert.deepEqual([Math.round(lon), Math.round(lat), area.id], [20, 10, "here"]);
   areas.detach();
   made.press(210, 210);

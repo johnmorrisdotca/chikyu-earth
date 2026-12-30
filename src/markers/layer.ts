@@ -269,6 +269,11 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
       c.lineTo(x, y + r * 1.3);
       c.lineTo(x - r * 1.3, y);
       c.closePath();
+    } else if (icon === "triangle") {
+      c.moveTo(x, y - r * 1.3);
+      c.lineTo(x + r * 1.3, y + r);
+      c.lineTo(x - r * 1.3, y + r);
+      c.closePath();
     } else c.arc(x, y, r, 0, Math.PI * 2);
     if (icon === "ring") {
       c.lineWidth = Math.max(1.5, r * 0.35);

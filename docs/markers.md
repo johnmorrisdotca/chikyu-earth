@@ -25,7 +25,7 @@ earth.addEventListener("chikyu-marker-click", (event) => console.log(event.detai
 
 ## A marker
 
-Each marker has an `id` (your own, unique), `lon` and `lat` in degrees, and any of: `label` (shown beside the dot when there is room, and its name for a screen reader), `description` (a sentence that a screen reader says instead of the label), `color` (any CSS colour), `icon` (`dot`, `ring`, `square` or `diamond`), `size` (4 to 32 pixels, default 8), `group`, `priority` (a higher one keeps its label when labels are crowded), `from` (the globe's radius in pixels from which it is shown) and `data` (your own, returned in every event).
+Each marker has an `id` (your own, unique), `lon` and `lat` in degrees, and any of: `label` (shown beside the dot when there is room, and its name for a screen reader), `description` (a sentence that a screen reader says instead of the label), `color` (any CSS colour), `icon` (`dot`, `ring`, `square`, `diamond` or `triangle`), `size` (4 to 32 pixels, default 8), `group`, `priority` (a higher one keeps its label when labels are crowded), `from` (the globe's radius in pixels from which it is shown) and `data` (your own, returned in every event).
 
 ## Groups
 

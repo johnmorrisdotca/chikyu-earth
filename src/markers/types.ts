@@ -1,5 +1,5 @@
 /**
- * The shapes a marker can be drawn as: `dot`, `ring`, `square` or `diamond`.
+ * The shapes a marker can be drawn as: `dot`, `ring`, `square`, `diamond` or `triangle`.
  *
  * @example
  * ```ts
@@ -10,7 +10,7 @@
  * console.log(stadium.icon);
  * ```
  */
-export type MarkerIcon = "dot" | "ring" | "square" | "diamond";
+export type MarkerIcon = "dot" | "ring" | "square" | "diamond" | "triangle";
 
 /**
  * A place on the Earth. Chikyu ships none: the page brings its own.

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [0.85.0] - 2026-12-30
+
+### Added
+
+- The edges of the Earth's plates on the demo's globe: press Plate edges. A red line is where one plate goes under another, a yellow one where two part or slide past each other. Press a line for the names of the two plates.
+- Volcanoes and major bridges on the demo's globe: press Volcanoes or Bridges under Places. The best known are shown first, and more appear as you zoom in. A press tells a volcano's height, or a bridge's longest span and length. The names are in English and Japanese.
+- Markers can be triangles (`icon: "triangle"`).
+- A press on a globe with two `/areas` layers says which of them it is from (`detail.areas`), and a newer layer is drawn over an older one.
+
 ## [0.84.0] - 2026-12-30
 
 ### Added
