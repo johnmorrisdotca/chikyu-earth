@@ -96,4 +96,5 @@ earth.addEventListener("chikyu-standing-click", (event) => {
 - **They lean.** Straight up from the middle of a globe, only a roof would show, so there they tip towards the top of the screen. `lean: 0` turns that off.
 - **They make room.** Of two that are too near each other, the first one added is drawn. Closer in, they stop growing and move apart.
 - **They are always lit from your side,** so you can see them on the night side too.
+- **A trimmed three.js needs lamps.** If you pass your own parts with `setThreeLoader`, include `AmbientLight` and `DirectionalLight`.
 - **The keyboard cannot reach them.** Add [markers](#markers) or a list with the same places.

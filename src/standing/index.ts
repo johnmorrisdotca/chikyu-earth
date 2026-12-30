@@ -144,6 +144,7 @@ export function attachStanding(element: StandingElement, options: StandingOption
     },
     detach() {
       state.items.clear();
+      state.options = {};
       element.removeEventListener("pointerdown", onDown);
       element.removeEventListener("pointerup", onUp);
       request();

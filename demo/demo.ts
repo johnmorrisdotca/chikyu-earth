@@ -11,6 +11,7 @@ import { mountEmbedSection } from "./embed-section.ts";
 import { attachMarkers, nearby, type MarkerEventDetail, type Markers, type Place, type PlaceLook } from "../src/markers/index.ts";
 import { readPlaceLook } from "../src/markers/place-layer.ts";
 import { crowd, PLACES, portPlaces } from "./places.ts";
+import type { StandingClickDetail } from "../src/standing/index.ts";
 import type { ChikyuEarth } from "../src/element.ts";
 import type { ChikyuEarthRealistic } from "../src/realistic/element.ts";
 import { WORDS } from "./words.ts";
@@ -95,6 +96,48 @@ if (flat && controls && stage) {
       portsCredit.textContent = loaded ? loaded.map((one) => one.credit).join(" ") : say("portsFailed");
     }
   };
+
+  // The landmarks load when their button is pressed (`landmarks=1` in the address), and stand on the realistic Earth alone.
+  const landmarksButton = document.querySelector<HTMLButtonElement>("#landmarks");
+  const landmarkGo = document.querySelector<HTMLSelectElement>("#landmark-go");
+  let landmarksOn = address.get("landmarks") === "1";
+  let landmarksUp: AbortController | null = null;
+  const showLandmarks = async (): Promise<void> => {
+    landmarksUp?.abort();
+    const up = new AbortController();
+    landmarksUp = up;
+    const earth = real;
+    landmarksButton?.setAttribute("aria-pressed", String(landmarksOn));
+    if (landmarkGo) landmarkGo.hidden = !landmarksOn;
+    if (!earth || !landmarksOn) return;
+    const loaded = await import("./landmarks.ts").catch(() => null);
+    if (up.signal.aborted) return;
+    if (!loaded) {
+      landmarksOn = false;
+      void showLandmarks();
+      if (picked) picked.textContent = say("portsFailed");
+      return;
+    }
+    const ja = say("locale").startsWith("ja");
+    const named = loaded.LANDMARK_PLACES.map((one) => ({ ...one, label: ja ? one.name.ja : one.name.en })).sort((a, b) => a.label.localeCompare(b.label, ja ? "ja" : "en"));
+    landmarkGo?.replaceChildren(new Option(say("landmarkGo"), ""), ...named.map((one) => new Option(one.label, one.id)));
+    const standing = loaded.standLandmarks(earth, up.signal);
+    const choose = async (id: string): Promise<void> => {
+      const to = named.find((one) => one.id === id);
+      if (!to) return;
+      if (landmarkGo) landmarkGo.value = id;
+      if (picked) picked.textContent = say("chose", { name: to.label });
+      void earth.flyTo(to.lat, to.lon, { height: 4200 });
+      (await standing).set({ first: id });
+    };
+    earth.addEventListener("chikyu-standing-click", (event) => void choose((event as CustomEvent<StandingClickDetail>).detail.id), { signal: up.signal });
+    landmarkGo?.addEventListener("change", () => void choose(landmarkGo.value), { signal: up.signal });
+  };
+  landmarksButton?.addEventListener("click", () => {
+    landmarksOn = !landmarksOn;
+    address.set("landmarks", landmarksOn ? "1" : null);
+    void showLandmarks();
+  });
 
   /** Put the places on whichever look is showing. */
   const mountMarkers = (element: ChikyuEarth | ChikyuEarthRealistic): void => {
@@ -1051,6 +1094,7 @@ if (flat && controls && stage) {
       }
       element.setView(state(), true);
       mountMarkers(element);
+      void showLandmarks();
     }
     if (realControls) realControls.hidden = false;
     if (lightControls) lightControls.hidden = false;
@@ -1124,7 +1168,10 @@ if (flat && controls && stage) {
     });
   }
   mountMarkers(flat);
-  document.addEventListener("kazoku-languagechange", () => queueMicrotask(() => void showPorts()));
+  document.addEventListener("kazoku-languagechange", () => queueMicrotask(() => {
+    void showPorts();
+    void showLandmarks();
+  }));
 
   const grat = document.querySelector<HTMLButtonElement>("#grat");
   grat?.addEventListener("click", () => {

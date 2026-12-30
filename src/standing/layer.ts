@@ -91,7 +91,7 @@ function free(object: THREE.Object3D): void {
 }
 
 export function createStandingLayer(three: ThreeParts, scene: THREE.Scene, state: StandingState, invalidate: () => void): StandingLayer {
-  if (!three.DirectionalLight || !three.AmbientLight || !three.Matrix4) throw new Error("the three.js passed in has no DirectionalLight, AmbientLight or Matrix4, which standing things need");
+  if (!three.DirectionalLight || !three.AmbientLight) throw new Error("the three.js passed in has no DirectionalLight or AmbientLight, which standing things need");
   // lit from the viewer's upper left wherever they are, so the ones on the night side are seen as well
   const lamp = new three.DirectionalLight(0xfff1dc, 2.6);
   lamp.position.set(-0.6, 0.8, 1);
@@ -99,7 +99,6 @@ export function createStandingLayer(three: ThreeParts, scene: THREE.Scene, state
   const root = new three.Group();
   root.add(lamp, soft);
   scene.add(root);
-  const turn = new three.Matrix4();
   const held = new Map<string, Held>();
   let loading = false;
   let gone = false;
@@ -173,8 +172,7 @@ export function createStandingLayer(three: ThreeParts, scene: THREE.Scene, state
         if (!one.object) load(one);
         if (!one.object) continue;
         const scale = height / item.tall;
-        turn.set(side[0] * scale, up[0] * scale, front[0] * scale, foot[0], side[1] * scale, up[1] * scale, front[1] * scale, foot[1], side[2] * scale, up[2] * scale, front[2] * scale, foot[2], 0, 0, 0, 1);
-        one.holder.matrix.copy(turn);
+        one.holder.matrix.set(side[0] * scale, up[0] * scale, front[0] * scale, foot[0], side[1] * scale, up[1] * scale, front[1] * scale, foot[1], side[2] * scale, up[2] * scale, front[2] * scale, foot[2], 0, 0, 0, 1);
         one.holder.matrixWorldNeedsUpdate = true;
         if (foot[2] > 0) state.spots.push({ id: item.id, x, y, topX: x + up[0] * height * radius, topY: y - up[1] * height * radius, wide: (item.wide ?? item.tall / 4) * scale * radius });
       }

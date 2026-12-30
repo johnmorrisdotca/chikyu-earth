@@ -45,6 +45,9 @@ importers:
       '@johnmorrisdotca/kuni':
         specifier: ^1.23.0
         version: 1.23.0
+      '@johnmorrisdotca/tatemono-towers':
+        specifier: ^0.2.0
+        version: 0.2.0(three@0.186.1)
       '@johnmorrisdotca/wakusei-planets':
         specifier: ^1.5.0
         version: 1.5.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
@@ -526,6 +529,15 @@ packages:
     resolution: {integrity: sha512-04gMenfg+TUe57aZ/xSxdxA72fAz2/khF0RYcoI18vtWjK4oLMp4WyaG06zDQXsfyz1Huap2FJoHQe/BG7YHVA==}
     engines: {node: '>=22'}
     hasBin: true
+
+  '@johnmorrisdotca/tatemono-towers@0.2.0':
+    resolution: {integrity: sha512-+89Y65EZqMC38UpDItaiG8U0UJdPFOM9Cu63Mu52q8c+lXLq76qA4VUDF4EPF06fwlf8Mngcy2Yf566PcPIECw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      three: '>=0.160.0'
+    peerDependenciesMeta:
+      three:
+        optional: true
 
   '@johnmorrisdotca/wakusei-planets@1.5.0':
     resolution: {integrity: sha512-gdUDqZ0hPp+To2c6cDTgiRyNLktvvTzD3ewOwjxeruh8lhfJGxYx3dHMib77g2u5STaoyHv1ju3XATUIgw5/HQ==}
@@ -1832,6 +1844,10 @@ snapshots:
   '@johnmorrisdotca/kuni@1.23.0': {}
 
   '@johnmorrisdotca/ludishtein@1.1.0': {}
+
+  '@johnmorrisdotca/tatemono-towers@0.2.0(three@0.186.1)':
+    optionalDependencies:
+      three: 0.186.1
 
   '@johnmorrisdotca/wakusei-planets@1.5.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':
     dependencies:

@@ -39,7 +39,6 @@ export type ThreeParts = {
   /** Only what stands on the Earth (`/standing`) uses these, so a subset of three.js without them still draws everything else. */
   DirectionalLight?: typeof THREE.DirectionalLight;
   AmbientLight?: typeof THREE.AmbientLight;
-  Matrix4?: typeof THREE.Matrix4;
 };
 
 /** Milliseconds a lower texture size must be enough before the larger one is let go. */
