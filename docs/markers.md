@@ -25,11 +25,23 @@ earth.addEventListener("chikyu-marker-click", (event) => console.log(event.detai
 
 ## A marker
 
-Each marker has an `id` (your own, unique), `lon` and `lat` in degrees, and any of: `label` (shown beside the dot when there is room, and its name for a screen reader), `description` (a sentence that a screen reader says instead of the label), `color` (any CSS colour), `icon` (`dot`, `ring`, `square` or `diamond`), `size` (4 to 32 pixels, default 8), `group`, `priority` (a higher one keeps its label when labels are crowded) and `data` (your own, returned in every event).
+Each marker has an `id` (your own, unique), `lon` and `lat` in degrees, and any of: `label` (shown beside the dot when there is room, and its name for a screen reader), `description` (a sentence that a screen reader says instead of the label), `color` (any CSS colour), `icon` (`dot`, `ring`, `square` or `diamond`), `size` (4 to 32 pixels, default 8), `group`, `priority` (a higher one keeps its label when labels are crowded), `from` (the globe's radius in pixels from which it is shown) and `data` (your own, returned in every event).
 
 ## Groups
 
 `groups()` lists the groups with their counts and whether each is shown, and `showGroup`, `hideGroup` and `toggleGroup(name, force?)` change that. A hidden group's markers are not drawn, labelled, clustered or listed for screen readers.
+
+## Long lists
+
+`spreadMarkers(places, gap?)` is for a list too long for the globe, such as every airport. It fills in each marker's `from`, so that a small globe shows the places of the highest `priority`, each at least `gap` pixels (40) from the next, and more appear as the reader zooms in. These markers never join a cluster.
+
+```ts
+import { attachMarkers, spreadMarkers } from "@johnmorrisdotca/chikyu-earth/markers";
+import { AIRPORTS } from "@johnmorrisdotca/chizu/airports"; // busiest first
+
+const markers = attachMarkers(document.querySelector("chikyu-earth")!);
+markers.addAll(spreadMarkers(AIRPORTS.map(({ code, lon, lat }, i) => ({ id: code!, label: code!, lon, lat, priority: -i }))));
+```
 
 ## Behaviour
 
@@ -54,4 +66,4 @@ Markers cost one 2D canvas pass and a few buttons, never a visible DOM element p
 
 The package uses a 2D canvas rather than instanced WebGL points because the same code must serve the flat SVG globe, which has no WebGL. A 2D pass of a few thousand dots is as cheap as an instanced draw at these counts, and adds no second GPU path.
 
-The pure functions (`project`, `projectAll`, `clusterPoints`, `placeLabels`, `canvasRatio`) can be imported on a server and have unit tests (10,000 markers are clustered and labelled in about 2 ms).
+The pure functions (`project`, `projectAll`, `clusterPoints`, `placeLabels`, `spreadMarkers`, `canvasRatio`) can be imported on a server and have unit tests (10,000 markers are clustered and labelled in about 2 ms).

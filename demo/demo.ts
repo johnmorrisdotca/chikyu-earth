@@ -10,7 +10,7 @@ import type { EmbedPanelElement } from "@johnmorrisdotca/kazoku-ui/embed-panel/e
 import { mountEmbedSection } from "./embed-section.ts";
 import { attachMarkers, nearby, type MarkerEventDetail, type Markers, type Place, type PlaceLook } from "../src/markers/index.ts";
 import { readPlaceLook } from "../src/markers/place-layer.ts";
-import { crowd, PLACES } from "./places.ts";
+import { crowd, PLACES, portPlaces } from "./places.ts";
 import type { ChikyuEarth } from "../src/element.ts";
 import type { ChikyuEarthRealistic } from "../src/realistic/element.ts";
 import { WORDS } from "./words.ts";
@@ -74,6 +74,27 @@ if (flat && controls && stage) {
   const picked = document.querySelector<HTMLElement>("#picked");
   const hiddenGroups = new Set((address.get("hide") ?? "").split(",").filter(Boolean));
   const crowded = Number(address.get("places")) || 0;
+  // Airports and harbours load when their button is pressed (`show=Airports,Harbours` in the address).
+  const PORTS = ["Airports", "Harbours"];
+  const shownPorts = new Set((address.get("show") ?? "").split(",").filter((group) => PORTS.includes(group)));
+  const portsCredit = document.querySelector<HTMLElement>("#ports-credit");
+  const showPorts = async (): Promise<void> => {
+    const layer = markers;
+    const ja = say("locale").startsWith("ja");
+    const loaded = await Promise.all([...shownPorts].map((group) => portPlaces(group, ja))).catch(() => null);
+    if (layer !== markers || ja !== say("locale").startsWith("ja")) return;
+    for (const { places } of loaded ?? []) layer?.addAll(places);
+    for (const group of PORTS) layer?.toggleGroup(group, loaded !== null && shownPorts.has(group));
+    if (!loaded) shownPorts.clear();
+    for (const button of document.querySelectorAll<HTMLButtonElement>("#places [data-group]")) {
+      const group = button.dataset["group"] ?? "";
+      if (PORTS.includes(group)) button.setAttribute("aria-pressed", String(shownPorts.has(group)));
+    }
+    if (portsCredit) {
+      portsCredit.hidden = loaded?.length === 0;
+      portsCredit.textContent = loaded ? loaded.map((one) => one.credit).join(" ") : say("portsFailed");
+    }
+  };
 
   /** Put the places on whichever look is showing. */
   const mountMarkers = (element: ChikyuEarth | ChikyuEarthRealistic): void => {
@@ -84,11 +105,12 @@ if (flat && controls && stage) {
     markers = attachMarkers(element);
     markers.addAll(crowded > 0 ? [...PLACES, ...crowd(Math.min(crowded, 20000))] : PLACES);
     for (const group of hiddenGroups) markers.hideGroup(group);
+    void showPorts();
     Reflect.set(globalThis, "chikyuMarkers", markers);
     const tell = (text: string): void => {
       if (picked) picked.textContent = text;
     };
-    const named = (d: MarkerEventDetail): string => d.marker?.label ?? say("together", { n: d.cluster?.length ?? 0 });
+    const named = (d: MarkerEventDetail): string => (d.marker?.data === "port" ? d.marker.description : d.marker?.label) ?? say("together", { n: d.cluster?.length ?? 0 });
     element.addEventListener("chikyu-marker-hover", (e) => {
       const d = (e as CustomEvent<MarkerEventDetail>).detail;
       if (d.marker || d.cluster) tell(say("over", { name: named(d) }));
@@ -1084,6 +1106,14 @@ if (flat && controls && stage) {
 
   for (const button of document.querySelectorAll<HTMLButtonElement>("#places [data-group]")) {
     const group = button.dataset["group"] ?? "";
+    if (PORTS.includes(group)) {
+      button.addEventListener("click", () => {
+        if (!shownPorts.delete(group)) shownPorts.add(group);
+        address.set("show", shownPorts.size ? [...shownPorts].join(",") : null);
+        void showPorts();
+      });
+      continue;
+    }
     button.setAttribute("aria-pressed", String(!hiddenGroups.has(group)));
     button.addEventListener("click", () => {
       const shown = markers?.toggleGroup(group) ?? true;
@@ -1094,6 +1124,7 @@ if (flat && controls && stage) {
     });
   }
   mountMarkers(flat);
+  document.addEventListener("kazoku-languagechange", () => queueMicrotask(() => void showPorts()));
 
   const grat = document.querySelector<HTMLButtonElement>("#grat");
   grat?.addEventListener("click", () => {

@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { canvasRatio, clusterPoints, placeLabels, project, projectAll } from "../src/markers/index.ts";
+import { canvasRatio, clusterPoints, placeLabels, project, projectAll, spreadMarkers } from "../src/markers/index.ts";
 
 const pose = { lon: 10, lat: 20, radius: 100, cx: 150, cy: 150 };
 const near = (a: number, b: number, tol: number, what: string): void => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);
@@ -98,4 +98,19 @@ test("the overlay canvas holds the same pixel budget as the 3D one", () => {
   const r = canvasRatio(2560, 1440, 2);
   assert.ok(2560 * r <= 4096 && 1440 * r <= 4096 && 2560 * 1440 * r * r <= 6_000_001);
   assert.ok(canvasRatio(8000, 4000, 2) * 8000 <= 4096);
+});
+
+test("a long list is spread: the greatest first, a near lesser one only on a larger globe", () => {
+  const spread = spreadMarkers([
+    { id: "narita", lon: 140.39, lat: 35.77, priority: 1 },
+    { id: "haneda", lon: 139.78, lat: 35.55, priority: 3 },
+    { id: "heathrow", lon: -0.46, lat: 51.47, priority: 2 },
+  ]);
+  assert.deepEqual(spread.map((m) => m.id), ["haneda", "heathrow", "narita"]);
+  assert.equal(spread[0]!.from, 0, "the greatest is always shown");
+  assert.ok(spread[1]!.from! < 40, "Heathrow is far from Haneda");
+  const from = spread[2]!.from!;
+  const at = (lon: number, lat: number) => project(lon, lat, { lon: 140, lat: 35.6, radius: from, cx: 0, cy: 0 });
+  near(Math.hypot(at(140.39, 35.77).x - at(139.78, 35.55).x, at(140.39, 35.77).y - at(139.78, 35.55).y), 40, 0.1, "on that globe they are 40 pixels apart");
+  assert.equal(spreadMarkers([{ id: "a", lon: 0, lat: 0 }, { id: "b", lon: 0, lat: 0 }])[1]!.from, Number.POSITIVE_INFINITY, "two in one place: only the first");
 });
