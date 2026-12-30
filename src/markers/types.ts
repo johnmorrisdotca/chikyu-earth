@@ -42,6 +42,8 @@ export interface MarkerInput {
   group?: string;
   /** Higher keeps its label when labels crowd. Default 0. */
   priority?: number;
+  /** Left out while the globe's radius is under this many CSS pixels, so that lesser places appear as the reader zooms in. Such a marker never joins a cluster. `spreadMarkers` fills it in. */
+  from?: number;
   /** Yours: given back in every event. */
   data?: unknown;
 }

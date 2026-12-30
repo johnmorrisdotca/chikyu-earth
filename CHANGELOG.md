@@ -6,6 +6,13 @@
 
 - Stand 3D objects on the realistic Earth, much larger than life, with the new `/standing` entry. They turn with the globe and rise over its edge, and a press tells which one it was.
 
+## [0.82.0] - 2026-12-29
+
+### Added
+
+- Airports and harbours on the demo's globe: press Airports or Harbours under Places. The largest are shown first, and more appear as you zoom in. The names are in English and Japanese.
+- `spreadMarkers` in `/markers`, for long lists: each marker gets a new `from`, the size of globe it first fits on, so that the most important places are shown first and none is gathered into a cluster.
+
 ## [0.81.0] - 2026-12-29
 
 ### Fixed

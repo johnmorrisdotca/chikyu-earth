@@ -301,10 +301,15 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
     const n = data.items.length;
     projectAll(data.lons, data.lats, n, pose, xs, ys, zs);
     const visible: number[] = [];
+    const alone: number[] = [];
     for (let i = 0; i < n; i += 1) {
-      if (zs[i]! > 0.02 && xs[i]! > -EDGE && xs[i]! < pose.width + EDGE && ys[i]! > -EDGE && ys[i]! < pose.height + EDGE) visible.push(i);
+      const from = data.items[i]!.from;
+      if (from !== undefined && !(pose.radius >= from)) continue;
+      if (zs[i]! > 0.02 && xs[i]! > -EDGE && xs[i]! < pose.width + EDGE && ys[i]! > -EDGE && ys[i]! < pose.height + EDGE) (from === undefined ? visible : alone).push(i);
     }
-    const groups: Cluster[] = clusterRadius > 0 ? clusterPoints(visible, visible.length, xs, ys, clusterRadius) : visible.map((i) => ({ x: xs[i]!, y: ys[i]!, members: [i] }));
+    const single = (i: number): Cluster => ({ x: xs[i]!, y: ys[i]!, members: [i] });
+    const groups: Cluster[] = clusterRadius > 0 ? clusterPoints(visible, visible.length, xs, ys, clusterRadius) : visible.map(single);
+    groups.unshift(...alone.map(single));
 
     hitX = [];
     hitY = [];
@@ -386,7 +391,7 @@ export function attachMarkers(element: OverlayElement, options: MarkerOptions = 
     const names = boxes.slice();
     for (let k = 0; k < hitX.length; k += 1) boxes.push({ left: hitX[k]! - hitR[k]!, top: hitY[k]! - hitR[k]!, width: hitR[k]! * 2, height: hitR[k]! * 2 });
     host.claim?.(api, boxes, names);
-    stats.markers = visible.length - groups.reduce((sum, g) => sum + (g.members.length > 1 ? g.members.length : 0), 0);
+    stats.markers = visible.length + alone.length - groups.reduce((sum, g) => sum + (g.members.length > 1 ? g.members.length : 0), 0);
     stats.clusters = clusters;
     stats.labels = placed.length;
   };
