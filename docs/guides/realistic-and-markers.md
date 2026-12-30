@@ -69,6 +69,29 @@ earth.addEventListener("chikyu-marker-click", (event) => {
 
 Thousands of markers are drawn in one canvas pass, with a pool of at most 24 buttons for the labels. On the realistic Earth, marker labels keep clear of the element's own place names and markers, and city, star and constellation names keep clear of marker labels. See [attachMarkers](api:attachMarkers) in the reference and [docs/markers.md](../markers.md).
 
+## Areas, lines and time zones
+
+Colour parts of the Earth, or draw lines on it, under the markers. This works on both globes, and the shapes turn with the globe.
+
+```ts no-run
+import { attachAreas, type AreaClickDetail } from "@johnmorrisdotca/chikyu-earth/areas";
+import { loadZoneAreas, offsetColor, utcOffset } from "@johnmorrisdotca/chikyu-earth/time-zones";
+
+const earth = document.querySelector("chikyu-earth")!;
+const areas = attachAreas(earth);
+const zones = await loadZoneAreas();
+areas.set(zones.map((zone) => ({ id: zone.id, shape: zone.shape, fill: offsetColor(utcOffset(zone.zone, new Date())), data: zone })));
+earth.addEventListener("chikyu-area-click", (event) => {
+  const { lon, lat, area } = (event as CustomEvent<AreaClickDetail>).detail;
+  console.log(area?.id ?? "the sea", lon, lat);
+});
+```
+
+- **Any GeoJSON shape works:** a polygon with a `fill`, or a line with a `line` colour and a `width`.
+- **Time zones need `@johnmorrisdotca/kuni`,** which knows the zone each country, state and province keeps. The browser works out the time, daylight time included.
+- **The borders are simplified,** so a town near the edge of a zone may be coloured as its neighbour. Indonesia, the Democratic Republic of the Congo and Mongolia are cut along a straight line near the real one.
+- **China is one zone,** the one it keeps by law. At sea, `seaZone(lon)` gives the zone a ship keeps.
+
 ## 3D objects that stand on the Earth
 
 Put any three.js object on the ground of the realistic Earth, far larger than life: a tower, a house, a flag. It turns with the globe, and the Earth hides it on the far side.

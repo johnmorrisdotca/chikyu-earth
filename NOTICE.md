@@ -146,6 +146,14 @@ The airports `<chikyu-flat airports>` marks (`src/flat/airports-data.ts`, made b
 
 The demo's Airports and Harbours buttons mark the lists of **chizu** (`@johnmorrisdotca/chizu/airports` and `/harbours`): airports from Wikidata (CC0), harbours from Natural Earth (public domain) with names from Wikidata (CC0). chizu's NOTICE.md has the terms. This package ships neither list.
 
+## Time zones
+
+`/time-zones` (`src/time-zones/`) ships no data. The shapes are **chizu**'s outlines and regions (Natural Earth, public domain), and the zone each country and region keeps is **kuni**'s (`@johnmorrisdotca/kuni/zones`): IANA's tz database (public domain) and Wikidata (CC0). The lines that divide Indonesia, the Democratic Republic of the Congo and Mongolia are this package's own, each a meridian near the provinces' edges. The offsets are those of the reader's own browser.
+
+## Launch sites on the demo's globe
+
+The demo's Launch sites button marks the list of **uchusen-rockets** (`@johnmorrisdotca/uchusen-rockets/sites`): places and names from Wikidata (CC0), launch counts and dates from GCAT, the General Catalog of Artificial Space Objects by Jonathan C. McDowell (https://planet4589.org/space/gcat), CC BY 4.0, credited on the page. This package does not ship the list.
+
 ## Landmarks on the demo's globe
 
 The demo's Landmarks button stands the models of **tatemono-towers** (`@johnmorrisdotca/tatemono-towers`, MIT) on the realistic Earth. Its NOTICE.md has the sources of the shapes, heights and places. This package ships none of the models.

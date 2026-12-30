@@ -45,8 +45,9 @@ export const PLACES: MarkerInput[] = [
   ...stadiums.map(([name, lon, lat], i): MarkerInput => ({ id: `stadium:${name}`, lon, lat, label: name, group: "Stadiums", color: "#ffb454", icon: "diamond", size: 9, priority: 10 - i, description: `${name}, a stadium` })),
 ];
 
-/** Chizu's airports or harbours as markers, the greatest first, in the page's language. Loaded only when a reader asks for them. */
+/** The places of a group a reader asks for, the greatest first, in the page's language: chizu's airports or harbours, or uchusen-rockets' launch sites. Loaded only then. */
 export async function portPlaces(group: string, ja: boolean): Promise<{ places: MarkerInput[]; credit: string }> {
+  if (group === "Launches") return launchPlaces(ja);
   const airports = group === "Airports";
   const [ports, credit] = airports
     ? await import("@johnmorrisdotca/chizu/airports").then((m) => [m.AIRPORTS, m.AIRPORTS_CREDIT] as const)
@@ -59,6 +60,24 @@ export async function portPlaces(group: string, ja: boolean): Promise<{ places: 
     };
   });
   return { places: spreadMarkers(places), credit: ja ? credit.ja : credit.en };
+}
+
+/** The launch sites, the busiest first, each with the launches made from it. */
+async function launchPlaces(ja: boolean): Promise<{ places: MarkerInput[]; credit: string }> {
+  const { sites, SITES_SOURCE } = await import("@johnmorrisdotca/uchusen-rockets/sites");
+  const places = sites().map((site): MarkerInput => {
+    const name = ja ? site.name.ja : site.name.en;
+    const { launches } = site;
+    const total = launches?.total ?? 0;
+    const years = launches ? [launches.first, launches.last].map((day) => day.slice(0, 4)) : [];
+    const span = years[0] === years[1] ? years[0] : ja ? `${years[0]}〜${years[1]}` : `${years[0]} to ${years[1]}`;
+    const said = !launches ? (ja ? "軌道への打ち上げの記録なし" : "no orbital launches on record") : ja ? `軌道への打ち上げ ${total} 回、${span}年` : `${total} orbital ${total === 1 ? "launch" : "launches"}, ${span}`;
+    return {
+      id: `launch:${site.id}`, lon: site.lon, lat: site.lat, label: name, description: ja ? `${name}（${said}）` : `${name} (${said})`, group: "Launches",
+      color: "#ff7b72", icon: "diamond", size: total >= 100 ? 9 : 7, priority: total / 1e4 - 1, data: "port",
+    };
+  });
+  return { places: spreadMarkers(places), credit: `${ja ? "発射場" : "Launch sites"}: Wikidata (CC0). ${SITES_SOURCE.gcat.credit} (CC BY 4.0).` };
 }
 
 /** `n` made-up places spread over the Earth, for checking that thousands of markers stay cheap (`?places=5000`). */

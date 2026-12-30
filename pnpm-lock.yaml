@@ -48,6 +48,9 @@ importers:
       '@johnmorrisdotca/tatemono-towers':
         specifier: ^0.2.0
         version: 0.2.0(three@0.186.1)
+      '@johnmorrisdotca/uchusen-rockets':
+        specifier: ^0.54.0
+        version: 0.54.0(@johnmorrisdotca/hata@1.37.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3)))(@johnmorrisdotca/tatemono-towers@0.2.0(three@0.186.1))(react@19.3.1)(three@0.186.1)
       '@johnmorrisdotca/wakusei-planets':
         specifier: ^1.5.0
         version: 1.5.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)
@@ -536,6 +539,24 @@ packages:
     peerDependencies:
       three: '>=0.160.0'
     peerDependenciesMeta:
+      three:
+        optional: true
+
+  '@johnmorrisdotca/uchusen-rockets@0.54.0':
+    resolution: {integrity: sha512-294uaRzjyngOvRcZsgysuQIghXl9lAIfu1jJPhpGf02ciDoQJ/Jzh9RpW1ccCbOUuVrmx4cag2+8XT1O5NinOA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@johnmorrisdotca/hata': '>=1.8.0 <2'
+      '@johnmorrisdotca/tatemono-towers': ^0.1.0
+      react: '>=18'
+      three: '>=0.170.0'
+    peerDependenciesMeta:
+      '@johnmorrisdotca/hata':
+        optional: true
+      '@johnmorrisdotca/tatemono-towers':
+        optional: true
+      react:
+        optional: true
       three:
         optional: true
 
@@ -1847,6 +1868,13 @@ snapshots:
 
   '@johnmorrisdotca/tatemono-towers@0.2.0(three@0.186.1)':
     optionalDependencies:
+      three: 0.186.1
+
+  '@johnmorrisdotca/uchusen-rockets@0.54.0(@johnmorrisdotca/hata@1.37.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3)))(@johnmorrisdotca/tatemono-towers@0.2.0(three@0.186.1))(react@19.3.1)(three@0.186.1)':
+    optionalDependencies:
+      '@johnmorrisdotca/hata': 1.37.0(react@19.3.1)(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vue@3.5.44(typescript@5.9.3))
+      '@johnmorrisdotca/tatemono-towers': 0.2.0(three@0.186.1)
+      react: 19.3.1
       three: 0.186.1
 
   '@johnmorrisdotca/wakusei-planets@1.5.0(astronomy-engine@2.1.19)(esbuild@0.25.12)(marked@18.1.2)(pagefind@1.6.0)(three@0.186.1)(typescript@5.9.3)':

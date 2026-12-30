@@ -8,9 +8,10 @@ import type { ViewChangeDetail } from "@johnmorrisdotca/kazoku-ui/view-controls/
 import "../src/element.ts";
 import type { EmbedPanelElement } from "@johnmorrisdotca/kazoku-ui/embed-panel/element";
 import { mountEmbedSection } from "./embed-section.ts";
-import { attachMarkers, nearby, type MarkerEventDetail, type Markers, type Place, type PlaceLook } from "../src/markers/index.ts";
+import { attachMarkers, nearby, type MarkerEventDetail, type MarkerInput, type Markers, type Place, type PlaceLook } from "../src/markers/index.ts";
 import { readPlaceLook } from "../src/markers/place-layer.ts";
 import { crowd, PLACES, portPlaces } from "./places.ts";
+import type { AreaClickDetail } from "../src/areas/index.ts";
 import type { StandingClickDetail } from "../src/standing/index.ts";
 import type { ChikyuEarth } from "../src/element.ts";
 import type { ChikyuEarthRealistic } from "../src/realistic/element.ts";
@@ -75,8 +76,8 @@ if (flat && controls && stage) {
   const picked = document.querySelector<HTMLElement>("#picked");
   const hiddenGroups = new Set((address.get("hide") ?? "").split(",").filter(Boolean));
   const crowded = Number(address.get("places")) || 0;
-  // Airports and harbours load when their button is pressed (`show=Airports,Harbours` in the address).
-  const PORTS = ["Airports", "Harbours"];
+  // Airports, harbours and launch sites load when their button is pressed (`show=Airports,Harbours` in the address).
+  const PORTS = ["Airports", "Harbours", "Launches"];
   const shownPorts = new Set((address.get("show") ?? "").split(",").filter((group) => PORTS.includes(group)));
   const portsCredit = document.querySelector<HTMLElement>("#ports-credit");
   const showPorts = async (): Promise<void> => {
@@ -139,6 +140,50 @@ if (flat && controls && stage) {
     void showLandmarks();
   });
 
+  // The time zones load when their button is pressed (`zones=1` in the address).
+  const zonesButton = document.querySelector<HTMLButtonElement>("#zones");
+  let zonesOn = address.get("zones") === "1";
+  let zonesUp: AbortController | null = null;
+  const showZones = async (element: ChikyuEarth | ChikyuEarthRealistic): Promise<void> => {
+    zonesUp?.abort();
+    const up = new AbortController();
+    zonesUp = up;
+    zonesButton?.setAttribute("aria-pressed", String(zonesOn));
+    const layer = markers;
+    if (!zonesOn || !layer) return;
+    const zones = await import("./time-zones.ts").then((m) => m.showTimeZones(element, layer, PLACES.filter((place) => place.group === "Cities"), say("locale"), up.signal)).catch(() => null);
+    if (up.signal.aborted) return;
+    if (!zones) {
+      zonesOn = false;
+      zonesButton?.setAttribute("aria-pressed", "false");
+      if (picked) picked.textContent = say("portsFailed");
+      return;
+    }
+    const ja = say("locale").startsWith("ja");
+    let pressed: MarkerInput | null = null;
+    element.addEventListener("chikyu-marker-click", (event) => {
+      const { marker } = (event as CustomEvent<MarkerEventDetail>).detail;
+      pressed = marker?.id === "pressed" ? null : marker;
+    }, { signal: up.signal });
+    element.addEventListener("chikyu-area-click", (event) => {
+      const place = pressed ?? (event as CustomEvent<AreaClickDetail>).detail;
+      const { zone, area } = zones.at(place.lon, place.lat);
+      const marker = pressed;
+      pressed = null;
+      const where = area ? [ja ? area.name.ja : area.name.en, area.country && (ja ? area.country.ja : area.country.en)].filter(Boolean) : [say("timeSea")];
+      const name = marker ? (PLACES.find((one) => one.id === marker.id)?.label ?? marker.description ?? marker.label ?? "") : ja ? where.reverse().join("") : where.join(", ");
+      if (!marker) zones.mark(place.lon, place.lat, area ? (ja ? area.name.ja : area.name.en) : say("timeSeaShort"), zone);
+      const ahead = zones.ahead(zone);
+      const hours = new Intl.NumberFormat(say("locale"), { style: "unit", unit: "hour", unitDisplay: "long", maximumFractionDigits: 2 }).format(Math.abs(ahead) / 60);
+      if (picked) picked.textContent = say("timeThere", { name, time: zones.clock(zone), ahead: say(ahead === 0 ? "timeSame" : ahead > 0 ? "timeAhead" : "timeBehind", { hours }) });
+    }, { signal: up.signal });
+  };
+  zonesButton?.addEventListener("click", () => {
+    zonesOn = !zonesOn;
+    address.set("zones", zonesOn ? "1" : null);
+    void showZones(real ?? flat);
+  });
+
   /** Put the places on whichever look is showing. */
   const mountMarkers = (element: ChikyuEarth | ChikyuEarthRealistic): void => {
     markers?.detach();
@@ -149,6 +194,7 @@ if (flat && controls && stage) {
     markers.addAll(crowded > 0 ? [...PLACES, ...crowd(Math.min(crowded, 20000))] : PLACES);
     for (const group of hiddenGroups) markers.hideGroup(group);
     void showPorts();
+    void showZones(element);
     Reflect.set(globalThis, "chikyuMarkers", markers);
     const tell = (text: string): void => {
       if (picked) picked.textContent = text;
@@ -230,6 +276,7 @@ if (flat && controls && stage) {
     flat!.hidden = false;
     for (const box of [realControls, cameraControls, lightControls, timeControls, spaceControls, scaleNote, bodyInfo, satControls, satInfo, satNote, rideControls, rideInfo]) if (box) box.hidden = true;
     if (placesBox) placesBox.hidden = false;
+    if (zonesButton) zonesButton.hidden = false;
     if (pickedNote) pickedNote.hidden = false;
   }
 
@@ -1020,6 +1067,8 @@ if (flat && controls && stage) {
     const restored = wanted ? chooseSatellite(wanted) : Promise.resolve(true);
     if (rideKey) void restored.then(() => startRide(rideKey!, true));
     if (placesBox) placesBox.hidden = true;
+    if (zonesButton) zonesButton.hidden = true;
+    zonesUp?.abort();
     if (pickedNote) pickedNote.hidden = true;
     return true;
   }
@@ -1171,6 +1220,7 @@ if (flat && controls && stage) {
   document.addEventListener("kazoku-languagechange", () => queueMicrotask(() => {
     void showPorts();
     void showLandmarks();
+    void showZones(real ?? flat);
   }));
 
   const grat = document.querySelector<HTMLButtonElement>("#grat");
