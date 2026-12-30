@@ -69,6 +69,29 @@ earth.addEventListener("chikyu-marker-click", (event) => {
 
 目印は、何千か所でも描画1回で済み、ラベルは最大 24 個のボタンを使い回します。リアルな地球では、目印のラベルは要素自身の場所の名前と目印を避け、都市、星、星座の名前は目印のラベルを避けます。リファレンスの [attachMarkers](api:attachMarkers) と、[docs/markers.md](../../markers.md) (英語) を見てください。
 
+## 領域、線、タイムゾーン
+
+地球の一部に色を付けたり、線を引いたりできます。どちらの地球儀でも使えます。色や線は目印の下に表示され、地球儀と一緒に回ります。
+
+```ts no-run
+import { attachAreas, type AreaClickDetail } from "@johnmorrisdotca/chikyu-earth/areas";
+import { loadZoneAreas, offsetColor, utcOffset } from "@johnmorrisdotca/chikyu-earth/time-zones";
+
+const earth = document.querySelector("chikyu-earth")!;
+const areas = attachAreas(earth);
+const zones = await loadZoneAreas();
+areas.set(zones.map((zone) => ({ id: zone.id, shape: zone.shape, fill: offsetColor(utcOffset(zone.zone, new Date())), data: zone })));
+earth.addEventListener("chikyu-area-click", (event) => {
+  const { lon, lat, area } = (event as CustomEvent<AreaClickDetail>).detail;
+  console.log(area?.id ?? "海", lon, lat);
+});
+```
+
+- **GeoJSON の図形なら何でも使えます。** 面は `fill` で塗りの色を、線は `line` で色を、`width` で太さを指定します。
+- **タイムゾーンには `@johnmorrisdotca/kuni` が必要です。** 国や州などがどのタイムゾーンを使うかは、Kuni のデータでわかります。時刻はブラウザが計算し、夏時間も反映します。
+- **境界線は簡略化しています。** 境界の近くの町は、隣のタイムゾーンの色になることがあります。インドネシア、コンゴ民主共和国、モンゴルは、実際の境界に近い直線で分けています。
+- **中国は、法律で定められた 1 つのタイムゾーンです。** 海の上で船が使うタイムゾーンは、`seaZone(lon)` で調べられます。
+
 ## 地球の上に立つ 3D モデル
 
 three.js で作ったものを、リアルな地球の地面に、実物よりずっと大きく立てられます。塔、家、旗など、何でもかまいません。立てたものは地球儀と一緒に回り、裏側では地球に隠れます。

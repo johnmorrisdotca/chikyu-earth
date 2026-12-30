@@ -95,10 +95,20 @@
       "ja": "<chikyu-flat> 要素: 世界の平面地図の上の衛星",
       "platform": "browser"
     },
+    "./areas": {
+      "en": "Areas and lines on the globe",
+      "ja": "地球儀の上の領域と線",
+      "platform": "browser"
+    },
     "./standing": {
       "en": "3D objects that stand on the Earth",
       "ja": "地球の上に立つ 3D モデル",
       "platform": "browser"
+    },
+    "./time-zones": {
+      "en": "The Earth's time zones as areas, and their clocks",
+      "ja": "世界のタイムゾーンの範囲と時刻",
+      "platform": "neutral"
     },
     "./track": {
       "en": "One satellite's ground track and the night side: the numbers",

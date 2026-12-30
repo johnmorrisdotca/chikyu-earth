@@ -76,6 +76,8 @@ Chikyu Earth はパソコンだけでなく、スマートフォンやタブレ�
   <br>ISS をいつ見られるか（`/passes`）を調べられます。ISS、天宮、ハッブル宇宙望遠鏡が指定した場所の上空を次に通る時刻、方角、地平線からの高さ、明るさ、空が暗いときに衛星に光が当たっているかが分かります。各通過を空の図に描く `<chikyu-passes>` もあります。
 - Markers with labels, groups, clusters and events (`/markers`) on either globe.
   <br>どちらの地球儀でも、ラベルやグループ、クラスタ、イベントに対応した目印（`/markers`）を使えます。
+- Coloured areas and lines on either globe (`/areas`), and the world's time zones with the time in each (`/time-zones`).
+  <br>どちらの地球儀でも、領域に色を付けたり線を引いたりできます（`/areas`）。世界のタイムゾーンと、それぞれの時刻も表示できます（`/time-zones`）。
 - Pure functions and data that run on a server: `globe()`, the rotation and view maths, `COUNTRIES` and `countryList()`.
   <br>サーバーでも動く純粋な部分として、`globe()`、回転や表示の計算、`COUNTRIES`、`countryList()` があります。
 - Every live view can be zoomed, panned and turned without a toolbar, using kazoku-ui's controls: drag, pinch, Ctrl with the mouse wheel, or the keyboard. At Fit, the wheel alone scrolls the page. The line globe zooms from a tenth of Fit to 20 times Fit ([each range and why](docs/guides/zoom-and-pan.md)). Add `<kazoku-view-controls>` for buttons and to keep the view in the page address.
@@ -271,7 +273,7 @@ Each guide has a Japanese version in [docs/guides/ja](docs/guides/ja/getting-sta
 
 ## How to cite / 引用方法
 
-> Morris, J. (2026). *Chikyu Earth* (version 0.83.0) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
+> Morris, J. (2026). *Chikyu Earth* (version 0.84.0) [Computer software]. https://github.com/johnmorrisdotca/chikyu-earth
 
 GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gives BibTeX and APA. Cite the version you used (`npm ls @johnmorrisdotca/chikyu-earth`), and credit the sources of the numbers and pictures. [NOTICE.md](NOTICE.md) lists who made each one and under what terms.
 

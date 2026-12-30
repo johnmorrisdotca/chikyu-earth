@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## [0.84.0] - 2026-12-30
+
+### Added
+
+- Time zones on the demo's globe: press Time zones to colour each country and region by the time its clocks show, daylight time included, and see the time in the cities. Press anywhere on the globe for the time there.
+- Rocket launch sites on the demo's globe: press Launch sites under Places. Each of the 55 says how many orbital launches it has had, and the busiest are shown first.
+- Colour areas and draw lines on either globe with the new `/areas` entry. A press gives the place on the Earth and the area it is in.
+- `/time-zones` gives every country and region with its time zone and shape, the offset from UTC at any moment, and the zone a ship keeps at sea. It needs `@johnmorrisdotca/kuni`.
+
 ## [0.83.0] - 2026-12-29
 
 ### Added
