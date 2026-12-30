@@ -177,6 +177,11 @@
       "import": "./dist/flat/define.js",
       "default": "./dist/flat/define.js"
     },
+    "./standing": {
+      "types": "./dist/standing/index.d.ts",
+      "import": "./dist/standing/index.js",
+      "default": "./dist/standing/index.js"
+    },
     "./track": {
       "types": "./dist/track/index.d.ts",
       "import": "./dist/track/index.js",

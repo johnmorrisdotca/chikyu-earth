@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Stand 3D objects on the realistic Earth, much larger than life, with the new `/standing` entry. They turn with the globe and rise over its edge, and a press tells which one it was.
+
 ## [0.81.0] - 2026-12-29
 
 ### Fixed

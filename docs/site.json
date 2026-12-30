@@ -95,6 +95,11 @@
       "ja": "<chikyu-flat> 要素: 世界の平面地図の上の衛星",
       "platform": "browser"
     },
+    "./standing": {
+      "en": "3D objects that stand on the Earth",
+      "ja": "地球の上に立つ3Dモデル",
+      "platform": "browser"
+    },
     "./track": {
       "en": "One satellite's ground track and the night side: the numbers",
       "ja": "衛星1機の地上軌跡と夜の側: 計算部分",
