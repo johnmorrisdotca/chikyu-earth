@@ -125,3 +125,28 @@ test("5000 markers cost under 10 ms a view change", async ({ page }) => {
   console.log(`5000 markers: ${ms.toFixed(2)} ms a view change`);
   expect(ms).toBeLessThan(10);
 });
+
+test("airports and harbours are off until asked for, show more on a closer look, and stay in the address", async ({ page }) => {
+  await open(page, "center=139,36&hide=Cities,Stadiums&show=Airports");
+  const size = () => page.evaluate(() => (Reflect.get(globalThis, "chikyuMarkers") as { size: number }).size);
+  const airports = page.locator('#places [data-group="Airports"]');
+  await expect(airports).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#ports-credit")).toContainText("Airports: Wikidata");
+  const whole = await flatStats(page);
+  const names = page.locator("chikyu-earth").locator(".cm-label:not([hidden])");
+  await expect(names.filter({ hasText: "KIX" })).toHaveCount(0);
+  expect(whole.clusters, "none is gathered into a number").toBe(0);
+  expect(whole.markers).toBeLessThan(60);
+  const loaded = await size();
+  await page.locator('#places [data-group="Harbours"]').click();
+  await expect.poll(size).toBeGreaterThan(loaded);
+  await expect(page.locator("#ports-credit")).toContainText("Harbours: Natural Earth");
+  await expect.poll(() => page.evaluate(() => new URLSearchParams(location.search).get("show"))).toBe("Airports,Harbours");
+  await page.locator('#places [data-group="Harbours"]').click();
+  await airports.click();
+  await expect.poll(async () => (await flatStats(page)).markers).toBe(0);
+  await expect(page.locator("#ports-credit")).toBeHidden();
+  await open(page, "center=135.4,34.6&zoom=6&hide=Cities,Stadiums&show=Airports&lang=ja");
+  await expect(page.locator("#ports-credit")).toContainText("空港");
+  await expect(names.filter({ hasText: "KIX" })).toHaveAttribute("aria-label", "関西国際空港 (KIX)");
+});

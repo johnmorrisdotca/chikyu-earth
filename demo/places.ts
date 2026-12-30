@@ -1,6 +1,6 @@
 // The demo's own places, to show markers: city centres and stadiums, as longitude and latitude to two decimals. Coordinates are facts, taken from Wikidata (CC0);
 // the package ships none of them.
-import type { MarkerInput } from "../src/markers/index.ts";
+import { type MarkerInput, spreadMarkers } from "../src/markers/index.ts";
 
 const cities: [string, number, number][] = [
   ["Tokyo", 139.69, 35.69],
@@ -44,6 +44,22 @@ export const PLACES: MarkerInput[] = [
   ...cities.map(([name, lon, lat], i): MarkerInput => ({ id: `city:${name}`, lon, lat, label: name, group: "Cities", color: "#6cd0ff", priority: 30 - i, description: `${name}, a city` })),
   ...stadiums.map(([name, lon, lat], i): MarkerInput => ({ id: `stadium:${name}`, lon, lat, label: name, group: "Stadiums", color: "#ffb454", icon: "diamond", size: 9, priority: 10 - i, description: `${name}, a stadium` })),
 ];
+
+/** Chizu's airports or harbours as markers, the greatest first, in the page's language. Loaded only when a reader asks for them. */
+export async function portPlaces(group: string, ja: boolean): Promise<{ places: MarkerInput[]; credit: string }> {
+  const airports = group === "Airports";
+  const [ports, credit] = airports
+    ? await import("@johnmorrisdotca/chizu/airports").then((m) => [m.AIRPORTS, m.AIRPORTS_CREDIT] as const)
+    : await import("@johnmorrisdotca/chizu/harbours").then((m) => [m.HARBOURS, m.HARBOURS_CREDIT] as const);
+  const places = ports.map((port, i): MarkerInput => {
+    const name = (ja && port.name.ja) || port.name.en;
+    return {
+      id: `${port.kind}:${port.id}`, lon: port.lon, lat: port.lat, label: port.code ?? name, description: port.code ? `${name} (${port.code})` : name, group,
+      color: airports ? "#d9b3ff" : "#5fe3b0", icon: airports ? "ring" : "square", size: port.tier === 1 ? 8 : 6, priority: -1 - i, data: "port",
+    };
+  });
+  return { places: spreadMarkers(places), credit: ja ? credit.ja : credit.en };
+}
 
 /** `n` made-up places spread over the Earth, for checking that thousands of markers stay cheap (`?places=5000`). */
 export function crowd(n: number): MarkerInput[] {
