@@ -97,7 +97,7 @@
     },
     "./standing": {
       "en": "3D objects that stand on the Earth",
-      "ja": "地球の上に立つ3Dモデル",
+      "ja": "地球の上に立つ 3D モデル",
       "platform": "browser"
     },
     "./track": {

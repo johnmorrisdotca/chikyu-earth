@@ -68,3 +68,32 @@ earth.addEventListener("chikyu-marker-click", (event) => {
 ```
 
 目印は、何千か所でも描画1回で済み、ラベルは最大 24 個のボタンを使い回します。リアルな地球では、目印のラベルは要素自身の場所の名前と目印を避け、都市、星、星座の名前は目印のラベルを避けます。リファレンスの [attachMarkers](api:attachMarkers) と、[docs/markers.md](../../markers.md) (英語) を見てください。
+
+## 地球の上に立つ 3D モデル
+
+three.js で作ったものを、リアルな地球の地面に、実物よりずっと大きく立てられます。塔、家、旗など、何でもかまいません。立てたものは地球儀と一緒に回り、裏側では地球に隠れます。
+
+```ts no-run
+import { BoxGeometry, Mesh, MeshStandardMaterial } from "three";
+import { attachStanding, type StandingClickDetail, type StandingElement } from "@johnmorrisdotca/chikyu-earth/standing";
+
+const earth = document.querySelector("chikyu-earth-realistic") as StandingElement;
+const standing = attachStanding(earth, { apartPixels: 15 });
+standing.add({
+  id: "tower",
+  lon: 2.2945,
+  lat: 48.8583,
+  height: 0.15, // 地球の半径を 1 とした高さ。約 950 km
+  tall: 4, // 3D モデル自体の高さ (モデル内の単位)
+  object: () => new Mesh(new BoxGeometry(1, 4, 1).translate(0, 2, 0), new MeshStandardMaterial({ color: "#c96" })),
+});
+earth.addEventListener("chikyu-standing-click", (event) => {
+  const { id } = (event as CustomEvent<StandingClickDetail>).detail;
+  standing.set({ first: id }); // 選んだものは、混み合う場所でも表示します
+});
+```
+
+- **傾けて表示します。** 地球儀の真ん中では、まっすぐ立てると屋根しか見えません。そのため、真ん中に近いものは画面の上のほうへ傾けます。`lean: 0` にすると傾きません。
+- **重ならないようにします。** 2 つのモデルが近すぎるときは、先に追加したほうだけを表示します。ある程度まで拡大すると、それ以上は大きくならず、間隔だけが広がります。
+- **見る人の側から、いつも光が当たります。** 夜の面にあっても見えます。
+- **キーボードでは選べません。** 同じ場所に[目印](#目印)を付けるか、その場所の一覧を用意してください。
