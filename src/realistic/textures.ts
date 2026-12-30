@@ -35,6 +35,10 @@ export type ThreeParts = {
 } & {
   /** Only the borders (`borders`) use it, so a subset of three.js without it still draws everything else. */
   LineSegments?: typeof THREE.LineSegments;
+} & {
+  /** Only what stands on the Earth (`/standing`) uses these, so a subset of three.js without them still draws everything else. */
+  DirectionalLight?: typeof THREE.DirectionalLight;
+  AmbientLight?: typeof THREE.AmbientLight;
 };
 
 /** Milliseconds a lower texture size must be enough before the larger one is let go. */

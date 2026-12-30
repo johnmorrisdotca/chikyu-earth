@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## [0.83.0] - 2026-12-29
+
+### Added
+
+- Stand 3D objects on the realistic Earth, much larger than life, with the new `/standing` entry. They turn with the globe and rise over its edge, and a press tells which one it was.
+- Famous towers and monuments on the demo's realistic Earth: press Landmarks beside City lights, then press one or choose it from the list to fly there. Their names are in English and Japanese.
+
 ## [0.82.0] - 2026-12-29
 
 ### Added

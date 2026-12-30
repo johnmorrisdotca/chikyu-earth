@@ -68,3 +68,33 @@ earth.addEventListener("chikyu-marker-click", (event) => {
 ```
 
 Thousands of markers are drawn in one canvas pass, with a pool of at most 24 buttons for the labels. On the realistic Earth, marker labels keep clear of the element's own place names and markers, and city, star and constellation names keep clear of marker labels. See [attachMarkers](api:attachMarkers) in the reference and [docs/markers.md](../markers.md).
+
+## 3D objects that stand on the Earth
+
+Put any three.js object on the ground of the realistic Earth, far larger than life: a tower, a house, a flag. It turns with the globe, and the Earth hides it on the far side.
+
+```ts no-run
+import { BoxGeometry, Mesh, MeshStandardMaterial } from "three";
+import { attachStanding, type StandingClickDetail, type StandingElement } from "@johnmorrisdotca/chikyu-earth/standing";
+
+const earth = document.querySelector("chikyu-earth-realistic") as StandingElement;
+const standing = attachStanding(earth, { apartPixels: 15 });
+standing.add({
+  id: "tower",
+  lon: 2.2945,
+  lat: 48.8583,
+  height: 0.15, // in Earth radii: about 950 km
+  tall: 4, // the object's own height, in its own units
+  object: () => new Mesh(new BoxGeometry(1, 4, 1).translate(0, 2, 0), new MeshStandardMaterial({ color: "#c96" })),
+});
+earth.addEventListener("chikyu-standing-click", (event) => {
+  const { id } = (event as CustomEvent<StandingClickDetail>).detail;
+  standing.set({ first: id }); // the chosen one is drawn even where it is crowded
+});
+```
+
+- **They lean.** Straight up from the middle of a globe, only a roof would show, so there they tip towards the top of the screen. `lean: 0` turns that off.
+- **They make room.** Of two that are too near each other, the first one added is drawn. Closer in, they stop growing and move apart.
+- **They are always lit from your side,** so you can see them on the night side too.
+- **A trimmed three.js needs lamps.** If you pass your own parts with `setThreeLoader`, include `AmbientLight` and `DirectionalLight`.
+- **The keyboard cannot reach them.** Add [markers](#markers) or a list with the same places.

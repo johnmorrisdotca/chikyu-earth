@@ -146,6 +146,10 @@ The airports `<chikyu-flat airports>` marks (`src/flat/airports-data.ts`, made b
 
 The demo's Airports and Harbours buttons mark the lists of **chizu** (`@johnmorrisdotca/chizu/airports` and `/harbours`): airports from Wikidata (CC0), harbours from Natural Earth (public domain) with names from Wikidata (CC0). chizu's NOTICE.md has the terms. This package ships neither list.
 
+## Landmarks on the demo's globe
+
+The demo's Landmarks button stands the models of **tatemono-towers** (`@johnmorrisdotca/tatemono-towers`, MIT) on the realistic Earth. Its NOTICE.md has the sources of the shapes, heights and places. This package ships none of the models.
+
 ## Satellite owners' countries
 
 `src/satellites/owners.ts` gives each owner code of the satellite catalogue the country it stands for, as an ISO 3166-1 alpha-2 code, or none for an organisation, several countries, an unknown owner, or a code the list does not give to one country. The codes and what each stands for were typed from CelesTrak's list of SATCAT sources (https://celestrak.org/satcat/sources.php, T.S. Kelso, read 2026-11-12, 132 codes); a code and the name of a country are facts. The two-letter codes are ISO 3166-1's, also facts. `CIS` is left unset: the list calls it "Commonwealth of Independent States (former USSR)" and does not name Russia. `ISRO` is India, that country's space agency. No flag is drawn or shipped.

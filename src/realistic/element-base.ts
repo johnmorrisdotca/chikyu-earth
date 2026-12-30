@@ -69,6 +69,7 @@ export { setSharedRenderer, setThreeLoader };
 export type { CameraMode };
 export { readSpeed, readTime } from "./attributes.ts";
 import type { OverlayHost, OverlayPose } from "../markers/layer.ts";
+import type { StandingHost } from "../standing/index.ts";
 import { MAX_TEXTURE, TIERS, type Layer } from "./tiers.ts";
 import { readCloudFade } from "./cloud-fade.ts";
 import { TILE_AHEAD_MS, type TileSources, type TileStats } from "./tile-set.ts";
@@ -657,6 +658,11 @@ export class ChikyuEarthRealistic extends HTMLElement {
   set route(value: { from: GeoPoint; to: GeoPoint } | null) {
     if (!value) this.removeAttribute("route");
     else this.setAttribute("route", routeText(value));
+  }
+
+  /** What `attachStanding` (`@johnmorrisdotca/chikyu-earth/standing`) puts on the ground, and a way to ask for a draw. */
+  get standing(): StandingHost {
+    return { state: this.#model.standing, request: () => this.#gate?.soon() };
   }
 
   /** The distance, bearings and flight-time estimate for `route`, or null when none is set. The flight time assumes 900 km/h. */

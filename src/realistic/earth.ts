@@ -26,6 +26,7 @@ import { createMeteorLayer, newMeteorState, type MeteorLayer, type MeteorState }
 import { createBorderLayer, newBorderState, type BorderLayer, type BorderState } from "../borders/layer.ts";
 import { CLOUD_SHELL_NEAR } from "../space/cloud-shell.ts";
 import { createGridLayer, newGridState, type GridLayer, type GridState } from "../grid/layer.ts";
+import { createStandingLayer, newStandingState, type StandingLayer, type StandingState } from "../standing/layer.ts";
 import { createRouteLayer, newRouteState, type RouteLayer, type RouteState } from "../route/layer.ts";
 import { pointOnEarth } from "./tiles.ts";
 import { paintMinute } from "../paint/buffer.ts";
@@ -134,6 +135,8 @@ export interface EarthModel {
   grid: GridState;
   /** A route between two places (src/route/layer.ts): off unless the element sets it. */
   route: RouteState;
+  /** The things that stand on the ground (src/standing/layer.ts): none unless a page adds them. */
+  standing: StandingState;
 }
 
 export interface EarthDeps {
@@ -202,6 +205,7 @@ export const newModel = (): EarthModel => ({
   borders: newBorderState(),
   grid: newGridState(),
   route: newRouteState(),
+  standing: newStandingState(),
 });
 
 /**
@@ -368,6 +372,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
       const placeRings: { sprites: PlaceSprites | null; tried: boolean } = { sprites: null, tried: false };
       let gridLayer: GridLayer | null = null;
       let routeLayer: RouteLayer | null = null;
+      let standing: StandingLayer | null = null;
 
       return {
         scene,
@@ -508,6 +513,15 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
             }
           }
           routeLayer?.sync();
+          if (model.standing.items.size > 0 && !standing && !model.standing.failed) {
+            try {
+              standing = createStandingLayer(three, scene, model.standing, deps.invalidate);
+            } catch (error) {
+              model.standing.failed = true;
+              console.warn(error instanceof Error ? error.message : error);
+            }
+          }
+          standing?.sync({ look, radius, cx: size.width / 2 + view.panX, cy: size.height / 2 + view.panY });
           if (deps.paint) {
             const changed = deps.paint.step(model.time);
             paint.sync(deps.paint.on(), changed);
@@ -538,6 +552,7 @@ export function createEarthItem(model: EarthModel, deps: EarthDeps): Item3D<Thre
           placeRings.sprites?.dispose();
           gridLayer?.dispose();
           routeLayer?.dispose();
+          standing?.dispose();
           model.tiles = null;
           tiles.dispose();
           textures.dispose();
