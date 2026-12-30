@@ -4,8 +4,18 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+# A newer push to a pull request ends the older run. Runs on main never end each other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 jobs:
+  # When the pull request already passed with exactly these files, main does not test them again.
+  tested:
+    uses: johnmorrisdotca/kazoku-ui/.github/workflows/tested.yml@67791a72962f350622fc230677a8b77c7850c412
+    permissions: { actions: read, contents: read }
   check:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,6 +35,8 @@ jobs:
         run: .cache/venv/bin/python -I scripts/finer-coverage.py selftest
       - run: pnpm check
   package:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -42,6 +54,8 @@ jobs:
       - name: The package as npm packs it installs and imports
         run: pnpm test:package
   demo:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
     # The browser suite was one job of 21 minutes, then slices of it each reached 25 (MODULES-1528): the realistic Earth's WebGL tests are now six parts (--shard), the update-cost check one job of its own (one worker, nothing beside it), the graphics-memory file (freeze, 15 minutes in one job) four parts of the Chromium desk, every other file in Chromium desk and phone one job, then WebKit. Each part may take 25 minutes. Every test still runs once.
     name: demo (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -83,6 +97,8 @@ jobs:
         env:
           DEMO_SET: ${{ matrix.set }}
   usage:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
     runs-on: ubuntu-latest
     # In the Playwright image at the lockfile's version, which has the browsers' system libraries: no apt mirror (down on 2026-11-11).
     container:
