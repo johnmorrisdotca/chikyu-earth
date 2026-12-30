@@ -7,6 +7,7 @@ import { loadZoneAreas, offsetColor, offsetText, seaZone, utcOffset, type ZoneAr
 const COAST = [0.4, 0.9];
 
 export interface TimeZones {
+  layer: Areas;
   /** The zone at a place, and what to call it; `sea` where a ship's clock is kept. */
   at(lon: number, lat: number): { zone: string; area: ZoneArea | null };
   /** "17:41, Wednesday, December 30 (UTC+9)". */
@@ -64,6 +65,7 @@ export async function showTimeZones(element: OverlayElement, markers: Markers, c
     signal.addEventListener("abort", stop, { once: true });
   }
   return {
+    layer,
     at,
     clock: (zone) => `${new Intl.DateTimeFormat(locale, { timeZone: zone, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date())} (${offsetText(utcOffset(zone, new Date()))})`,
     mark(lon, lat, name, zone) {

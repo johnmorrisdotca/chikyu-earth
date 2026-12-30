@@ -45,9 +45,10 @@ export const PLACES: MarkerInput[] = [
   ...stadiums.map(([name, lon, lat], i): MarkerInput => ({ id: `stadium:${name}`, lon, lat, label: name, group: "Stadiums", color: "#ffb454", icon: "diamond", size: 9, priority: 10 - i, description: `${name}, a stadium` })),
 ];
 
-/** The places of a group a reader asks for, the greatest first, in the page's language: chizu's airports or harbours, or uchusen-rockets' launch sites. Loaded only then. */
+/** The places of a group a reader asks for, the greatest first, in the page's language: chizu's airports, harbours, volcanoes or bridges, or uchusen-rockets' launch sites. Loaded only then. */
 export async function portPlaces(group: string, ja: boolean): Promise<{ places: MarkerInput[]; credit: string }> {
   if (group === "Launches") return launchPlaces(ja);
+  if (group === "Volcanoes" || group === "Bridges") return sights(group, ja);
   const airports = group === "Airports";
   const [ports, credit] = airports
     ? await import("@johnmorrisdotca/chizu/airports").then((m) => [m.AIRPORTS, m.AIRPORTS_CREDIT] as const)
@@ -57,6 +58,30 @@ export async function portPlaces(group: string, ja: boolean): Promise<{ places: 
     return {
       id: `${port.kind}:${port.id}`, lon: port.lon, lat: port.lat, label: port.code ?? name, description: port.code ? `${name} (${port.code})` : name, group,
       color: airports ? "#d9b3ff" : "#5fe3b0", icon: airports ? "ring" : "square", size: port.tier === 1 ? 8 : 6, priority: -1 - i, data: "port",
+    };
+  });
+  return { places: spreadMarkers(places), credit: ja ? credit.ja : credit.en };
+}
+
+/** The volcanoes with their height, or the bridges with their span and length, the best known first. */
+async function sights(group: "Volcanoes" | "Bridges", ja: boolean): Promise<{ places: MarkerInput[]; credit: string }> {
+  const volcanoes = group === "Volcanoes";
+  const [list, credit] = volcanoes
+    ? await import("@johnmorrisdotca/chizu/volcanoes").then((m) => [m.VOLCANOES, m.VOLCANOES_CREDIT] as const)
+    : await import("@johnmorrisdotca/chizu/bridges").then((m) => [m.BRIDGES, m.BRIDGES_CREDIT] as const);
+  const metres = (n: number): string => `${n.toLocaleString(ja ? "ja" : "en")} m`;
+  const places = list.map((one, i): MarkerInput => {
+    const name = (ja && one.name.ja) || one.name.en;
+    const { elevation, span, length } = one;
+    const said = [
+      volcanoes && (ja ? "火山" : "volcano"),
+      elevation !== undefined && (elevation < 0 ? (ja ? `山頂は海面下 ${metres(-elevation)}` : `its top ${metres(-elevation)} under the sea`) : ja ? `標高 ${metres(elevation)}` : metres(elevation)),
+      span !== undefined && (ja ? `最大スパン ${metres(span)}` : `longest span ${metres(span)}`),
+      length !== undefined && (ja ? `全長 ${metres(length)}` : `${metres(length)} long`),
+    ].filter(Boolean).join(ja ? "、" : ", ");
+    return {
+      id: `${one.kind}:${one.id}`, lon: one.lon, lat: one.lat, label: name, description: said ? (ja ? `${name}（${said}）` : `${name} (${said})`) : name, group,
+      color: volcanoes ? "#ff8f5a" : "#8fd3ff", icon: volcanoes ? "triangle" : "square", size: one.tier === 1 ? 9 : 7, priority: -1 - i, data: "port",
     };
   });
   return { places: spreadMarkers(places), credit: ja ? credit.ja : credit.en };

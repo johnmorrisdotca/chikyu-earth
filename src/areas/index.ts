@@ -55,6 +55,8 @@ export interface AreaClickDetail {
   lon: number;
   lat: number;
   area: AreaInput | null;
+  /** The layer that tells it. A globe with two has one of these events from each. */
+  areas: Areas;
 }
 
 /**
@@ -175,7 +177,10 @@ export function attachAreas(element: OverlayElement): Areas {
   canvas.className = "ca-canvas";
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none" });
-  host.overlayRoot.prepend(canvas);
+  // over the layers already there, and under the markers
+  const below = [...host.overlayRoot.querySelectorAll(":scope > .ca-canvas")].at(-1);
+  if (below) below.after(canvas);
+  else host.overlayRoot.prepend(canvas);
   // many small shapes on every turn are drawn faster by the processor than sent to the graphics card
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let list: { area: AreaInput; shape: Geometry; bounds: [[number, number], [number, number]]; middle: [number, number]; far: number; lines: Float64Array[] }[] = [];
@@ -255,7 +260,7 @@ export function attachAreas(element: OverlayElement): Areas {
     if (!last || Math.hypot(event.clientX - downX, event.clientY - downY) > PRESS_PX) return;
     const box = element.getBoundingClientRect();
     const place = placeUnder(event.clientX - box.left, event.clientY - box.top, last);
-    if (place) element.dispatchEvent(new CustomEvent<AreaClickDetail>("chikyu-area-click", { detail: { ...place, area: at(place.lon, place.lat) }, bubbles: true, composed: true }));
+    if (place) element.dispatchEvent(new CustomEvent<AreaClickDetail>("chikyu-area-click", { detail: { ...place, area: at(place.lon, place.lat), areas: layer }, bubbles: true, composed: true }));
   };
   const onDown = (event: PointerEvent): void => {
     window.removeEventListener("pointerup", onUp, true);
@@ -268,7 +273,7 @@ export function attachAreas(element: OverlayElement): Areas {
   element.addEventListener("pointerdown", onDown);
   const stop = host.subscribe(render);
 
-  return {
+  const layer: Areas = {
     set(areas) {
       list = areas.map((area) => {
         const shape = prepared(area.shape);
@@ -287,4 +292,5 @@ export function attachAreas(element: OverlayElement): Areas {
       canvas.remove();
     },
   };
+  return layer;
 }

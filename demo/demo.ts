@@ -76,8 +76,8 @@ if (flat && controls && stage) {
   const picked = document.querySelector<HTMLElement>("#picked");
   const hiddenGroups = new Set((address.get("hide") ?? "").split(",").filter(Boolean));
   const crowded = Number(address.get("places")) || 0;
-  // Airports, harbours and launch sites load when their button is pressed (`show=Airports,Harbours` in the address).
-  const PORTS = ["Airports", "Harbours", "Launches"];
+  // Airports, harbours, launch sites, volcanoes and bridges load when their button is pressed (`show=Airports,Harbours` in the address).
+  const PORTS = ["Airports", "Harbours", "Launches", "Volcanoes", "Bridges"];
   const shownPorts = new Set((address.get("show") ?? "").split(",").filter((group) => PORTS.includes(group)));
   const portsCredit = document.querySelector<HTMLElement>("#ports-credit");
   const showPorts = async (): Promise<void> => {
@@ -166,6 +166,7 @@ if (flat && controls && stage) {
       pressed = marker?.id === "pressed" ? null : marker;
     }, { signal: up.signal });
     element.addEventListener("chikyu-area-click", (event) => {
+      if ((event as CustomEvent<AreaClickDetail>).detail.areas !== zones.layer) return;
       const place = pressed ?? (event as CustomEvent<AreaClickDetail>).detail;
       const { zone, area } = zones.at(place.lon, place.lat);
       const marker = pressed;
@@ -178,6 +179,45 @@ if (flat && controls && stage) {
       if (picked) picked.textContent = say("timeThere", { name, time: zones.clock(zone), ahead: say(ahead === 0 ? "timeSame" : ahead > 0 ? "timeAhead" : "timeBehind", { hours }) });
     }, { signal: up.signal });
   };
+  // The edges of the Earth's plates load when their button is pressed (`plates=1` in the address).
+  const platesButton = document.querySelector<HTMLButtonElement>("#plates");
+  const platesCredit = document.querySelector<HTMLElement>("#plates-credit");
+  let platesOn = address.get("plates") === "1";
+  let platesUp: AbortController | null = null;
+  const showPlates = async (element: ChikyuEarth | ChikyuEarthRealistic): Promise<void> => {
+    platesUp?.abort();
+    const up = new AbortController();
+    platesUp = up;
+    platesButton?.setAttribute("aria-pressed", String(platesOn));
+    if (platesCredit) platesCredit.hidden = !platesOn;
+    if (!platesOn) return;
+    const loaded = await import("./plates.ts").catch(() => null);
+    if (up.signal.aborted) return;
+    if (!loaded) {
+      platesOn = false;
+      void showPlates(element);
+      if (picked) picked.textContent = say("portsFailed");
+      return;
+    }
+    const plates = loaded.showPlates(element, say("locale").startsWith("ja"), up.signal);
+    if (platesCredit) platesCredit.textContent = `${say("platesKey")} ${plates.credit}`;
+    let onMarker = false;
+    element.addEventListener("chikyu-marker-click", () => (onMarker = true), { signal: up.signal });
+    element.addEventListener("chikyu-area-click", (event) => {
+      const { lon, lat, areas } = (event as CustomEvent<AreaClickDetail>).detail;
+      if (areas !== plates.layer) return;
+      const marker = onMarker;
+      onMarker = false;
+      // with the time zones on, a press tells the time
+      const meet = marker || zonesOn ? null : plates.at(lon, lat);
+      if (meet && picked) picked.textContent = meet.under ? say("platesUnder", { under: meet.under, over: meet.over ?? "" }) : say("platesMeet", { a: meet.a, b: meet.b });
+    }, { signal: up.signal });
+  };
+  platesButton?.addEventListener("click", () => {
+    platesOn = !platesOn;
+    address.set("plates", platesOn ? "1" : null);
+    void showPlates(real ?? flat);
+  });
   zonesButton?.addEventListener("click", () => {
     zonesOn = !zonesOn;
     address.set("zones", zonesOn ? "1" : null);
@@ -195,6 +235,7 @@ if (flat && controls && stage) {
     for (const group of hiddenGroups) markers.hideGroup(group);
     void showPorts();
     void showZones(element);
+    void showPlates(element);
     Reflect.set(globalThis, "chikyuMarkers", markers);
     const tell = (text: string): void => {
       if (picked) picked.textContent = text;
@@ -1221,6 +1262,7 @@ if (flat && controls && stage) {
     void showPorts();
     void showLandmarks();
     void showZones(real ?? flat);
+    void showPlates(real ?? flat);
   }));
 
   const grat = document.querySelector<HTMLButtonElement>("#grat");
